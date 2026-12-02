@@ -1,15 +1,28 @@
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3';
+import { Link, usePage } from '@inertiajs/vue3';
 import { CalendarDays, LogIn } from '@lucide/vue';
+import { computed } from 'vue';
 import LokamitraLogo from '@/components/LokamitraLogo.vue';
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { Toaster } from '@/components/ui/sonner';
+import UserMenuContent from '@/components/UserMenuContent.vue';
+import { useInitials } from '@/composables/useInitials';
 import { login } from '@/routes';
 import type { BreadcrumbItem } from '@/types';
 
-// Kerangka halaman publik: header tanpa login, pengunjung bisa melihat event.
+// Kerangka halaman publik: tamu melihat tombol Masuk, pengguna yang sudah
+// login melihat menu akun.
 withDefaults(defineProps<{ breadcrumbs?: BreadcrumbItem[] }>(), {
     breadcrumbs: () => [],
 });
+
+const page = usePage();
+const user = computed(() => page.props.auth.user);
+const { getInitials } = useInitials();
 
 const tahun = new Date().getFullYear();
 
@@ -86,15 +99,35 @@ const kolomFooter = [
                 </div>
 
                 <nav class="flex items-center gap-2 sm:gap-3">
-                    <!-- Header publik selalu menampilkan "Masuk": pengunjung yang
-                         sudah login akan diarahkan ke dashboard oleh halaman login. -->
-                    <Link
-                        :href="login()"
-                        class="inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-sm font-semibold text-foreground transition-colors hover:text-primary"
-                        data-test="tombol-masuk"
-                    >
-                        <LogIn class="size-4" /> Masuk
-                    </Link>
+                    <template v-if="user">
+                        <DropdownMenu>
+                            <DropdownMenuTrigger as-child>
+                                <button
+                                    type="button"
+                                    class="flex size-9 items-center justify-center rounded-full bg-primary text-xs font-bold text-white"
+                                    data-test="sidebar-menu-button"
+                                >
+                                    {{ getInitials(user.name) }}
+                                </button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent
+                                class="min-w-56 rounded-lg"
+                                align="end"
+                                :side-offset="8"
+                            >
+                                <UserMenuContent :user="user" />
+                            </DropdownMenuContent>
+                        </DropdownMenu>
+                    </template>
+                    <template v-else>
+                        <Link
+                            :href="login()"
+                            class="inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-sm font-semibold text-foreground transition-colors hover:text-primary"
+                            data-test="tombol-masuk"
+                        >
+                            <LogIn class="size-4" /> Masuk
+                        </Link>
+                    </template>
                     <a
                         href="/#event"
                         class="inline-flex h-10 items-center gap-2 rounded-md bg-[#141414] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#2e2e2e] dark:bg-white dark:text-[#141414] dark:hover:bg-white/90"
