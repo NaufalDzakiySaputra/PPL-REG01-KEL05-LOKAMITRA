@@ -10,37 +10,99 @@ import type { BreadcrumbItem } from '@/types';
 withDefaults(defineProps<{ breadcrumbs?: BreadcrumbItem[] }>(), {
     breadcrumbs: () => [],
 });
+
+const tahun = new Date().getFullYear();
+
+const kolomFooter = [
+    {
+        judul: 'Jelajahi',
+        tautan: [
+            { label: 'Semua event', href: '/#event' },
+            { label: 'Event terverifikasi', href: '/#event' },
+            { label: 'Fitur Lokamitra', href: '/#fitur' },
+            { label: 'Tentang platform', href: '/#tentang' },
+        ],
+    },
+    {
+        judul: 'Untuk Penyelenggara',
+        tautan: [
+            { label: 'Kelola event', href: '/login' },
+            { label: 'Verifikasi event', href: '/login' },
+            { label: 'Stakeholder', href: '/login' },
+            { label: 'Forum diskusi', href: '/login' },
+        ],
+    },
+    {
+        judul: 'Bantuan',
+        tautan: [
+            { label: 'Masuk ke akun', href: '/login' },
+            { label: 'Buat akun', href: '/register' },
+            { label: 'Lupa kata sandi', href: '/forgot-password' },
+            { label: 'Kebijakan privasi', href: '/#tentang' },
+        ],
+    },
+];
 </script>
 
 <template>
-    <div class="min-h-svh bg-[#F6F4F2]">
+    <div class="min-h-svh bg-background text-foreground">
         <header
-            class="sticky top-0 z-40 border-b border-[#E5E2DF] bg-[#F6F4F2]/95 backdrop-blur"
+            class="sticky top-0 z-40 border-b border-border/70 bg-background/85 backdrop-blur-md"
         >
             <div
-                class="flex h-16 w-full items-center justify-between px-6 md:px-10"
+                class="mx-auto flex h-[72px] max-w-[1200px] items-center justify-between gap-6 px-6"
             >
-                <Link href="/" class="flex items-center">
-                    <LokamitraLogo />
-                </Link>
-
-                <nav class="flex items-center gap-4">
+                <div class="flex min-w-0 items-center gap-10">
                     <Link
-                        href="/events"
-                        class="flex items-center gap-1.5 text-sm font-semibold text-[#0D443D] transition-colors hover:text-[#216B60]"
+                        href="/"
+                        class="flex shrink-0 items-center"
+                        aria-label="Beranda Lokamitra"
                     >
-                        <CalendarDays class="size-4" /> Event
+                        <LokamitraLogo />
                     </Link>
 
+                    <nav
+                        class="hidden items-center gap-7 text-[15px] font-medium text-muted-foreground lg:flex"
+                    >
+                        <a
+                            href="/#event"
+                            class="transition-colors hover:text-primary"
+                        >
+                            Event
+                        </a>
+                        <a
+                            href="/#fitur"
+                            class="transition-colors hover:text-primary"
+                        >
+                            Fitur
+                        </a>
+                        <a
+                            href="/#tentang"
+                            class="transition-colors hover:text-primary"
+                        >
+                            Tentang
+                        </a>
+                    </nav>
+                </div>
+
+                <nav class="flex items-center gap-2 sm:gap-3">
                     <!-- Header publik selalu menampilkan "Masuk": pengunjung yang
                          sudah login akan diarahkan ke dashboard oleh halaman login. -->
                     <Link
                         :href="login()"
-                        class="flex items-center gap-1.5 rounded-full bg-[#216B60] px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#18584F]"
+                        class="inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-sm font-semibold text-foreground transition-colors hover:text-primary"
                         data-test="tombol-masuk"
                     >
                         <LogIn class="size-4" /> Masuk
                     </Link>
+                    <a
+                        href="/#event"
+                        class="inline-flex h-10 items-center gap-2 rounded-md bg-[#141414] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#2e2e2e] dark:bg-white dark:text-[#141414] dark:hover:bg-white/90"
+                    >
+                        <CalendarDays class="size-4" />
+                        <span class="hidden sm:inline">Jelajahi Event</span>
+                        <span class="sm:hidden">Event</span>
+                    </a>
                 </nav>
             </div>
         </header>
@@ -49,12 +111,66 @@ withDefaults(defineProps<{ breadcrumbs?: BreadcrumbItem[] }>(), {
             <slot />
         </main>
 
-        <footer class="border-t border-[#E5E2DF] py-6">
-            <div
-                class="w-full px-6 text-center text-xs text-neutral-500 md:px-10"
-            >
-                &copy; {{ new Date().getFullYear() }} Lokamitra &middot;
-                Platform event kota
+        <footer class="border-t border-border bg-secondary/50 dark:bg-card/40">
+            <div class="mx-auto max-w-[1140px] px-6 py-16">
+                <div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-5">
+                    <div class="lg:col-span-2">
+                        <LokamitraLogo />
+                        <p
+                            class="mt-4 max-w-xs text-sm leading-relaxed text-muted-foreground"
+                        >
+                            Platform yang menghubungkan penyelenggara,
+                            pemerintah daerah, vendor, komunitas, akademisi, dan
+                            media dalam satu ruang kerja event.
+                        </p>
+                    </div>
+
+                    <div
+                        v-for="kolom in kolomFooter"
+                        :key="kolom.judul"
+                        class="text-sm"
+                    >
+                        <h4 class="mb-3.5 font-semibold text-foreground">
+                            {{ kolom.judul }}
+                        </h4>
+                        <ul class="space-y-2.5 text-muted-foreground">
+                            <li
+                                v-for="tautan in kolom.tautan"
+                                :key="tautan.label"
+                            >
+                                <a
+                                    :href="tautan.href"
+                                    class="transition-colors hover:text-foreground hover:underline"
+                                >
+                                    {{ tautan.label }}
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div
+                    class="mt-12 flex flex-col gap-4 border-t border-border pt-6 text-[13px] text-muted-foreground sm:flex-row sm:items-center sm:justify-between"
+                >
+                    <p>
+                        &copy; {{ tahun }} Lokamitra &middot; Platform event
+                        kota
+                    </p>
+                    <div class="flex flex-wrap items-center gap-5">
+                        <a href="/#event" class="hover:text-foreground">
+                            Event
+                        </a>
+                        <a href="/#fitur" class="hover:text-foreground">
+                            Fitur
+                        </a>
+                        <a href="/#tentang" class="hover:text-foreground">
+                            Tentang
+                        </a>
+                        <Link :href="login()" class="hover:text-foreground">
+                            Masuk
+                        </Link>
+                    </div>
+                </div>
             </div>
         </footer>
 

@@ -1,6 +1,18 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3';
-import { ArrowRight, MapPin, Search } from '@lucide/vue';
+import {
+    ArrowRight,
+    ArrowUpRight,
+    BadgeCheck,
+    CalendarDays,
+    FileText,
+    MapPin,
+    MessagesSquare,
+    Search,
+    ShieldCheck,
+    Sparkles,
+    Users,
+} from '@lucide/vue';
 import { ref } from 'vue';
 import AppPublikLayout from '@/layouts/app/AppPublikLayout.vue';
 
@@ -29,13 +41,69 @@ const props = defineProps<{
     pilihan: { kategori: string[]; kota: string[] };
 }>();
 
-const palet = [
-    '#4CC95F',
-    '#F5333A',
-    '#F58A1F',
-    '#3DC1E8',
-    '#3CC9B5',
-    '#F72554',
+// Foto Unsplash untuk kartu event; gradient di belakang kartu jadi fallback
+// kalau gambar gagal dimuat (misalnya saat offline).
+const fotoEvent = [
+    'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=900&q=80',
+    'https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?auto=format&fit=crop&w=900&q=80',
+    'https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=900&q=80',
+    'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=900&q=80',
+    'https://images.unsplash.com/photo-1505373877841-8d25f7d46678?auto=format&fit=crop&w=900&q=80',
+    'https://images.unsplash.com/photo-1523580494863-6f3031224c94?auto=format&fit=crop&w=900&q=80',
+];
+
+const fitur = [
+    {
+        ikon: BadgeCheck,
+        judul: 'Event terverifikasi',
+        teks: 'Setiap event diperiksa admin sebelum tampil, jadi jadwal dan lokasinya bisa dipercaya.',
+    },
+    {
+        ikon: Users,
+        judul: 'Semua pihak terhubung',
+        teks: 'Penyelenggara, pemerintah daerah, vendor, komunitas, akademisi, dan media dalam satu ruang.',
+    },
+    {
+        ikon: FileText,
+        judul: 'Dokumen & rundown',
+        teks: 'Informasi acara, dokumen, dan susunan acara tersedia jelas untuk pengunjung.',
+    },
+    {
+        ikon: MessagesSquare,
+        judul: 'Forum diskusi',
+        teks: 'Tanya jawab dan koordinasi tiap event terdokumentasi rapi di satu tempat.',
+    },
+    {
+        ikon: ShieldCheck,
+        judul: 'Transparan',
+        teks: 'Status event dan keterlibatan stakeholder ditampilkan secara terbuka.',
+    },
+    {
+        ikon: Sparkles,
+        judul: 'Mudah ditemukan',
+        teks: 'Cari event berdasarkan nama, kategori, dan kota tanpa perlu membuat akun.',
+    },
+];
+
+const langkah = [
+    {
+        tag: 'Temukan',
+        judul: 'Semua event kota dalam satu tempat',
+        teks: 'Temukan festival, pameran, konferensi, dan acara komunitas yang sedang atau akan berlangsung di kotamu. Filter berdasarkan kategori dan kota, lalu buka detailnya.',
+        aksi: 'Lihat daftar event',
+        href: '#event',
+        gambar: 'https://images.unsplash.com/photo-1531058020387-3be344556be6?auto=format&fit=crop&w=1200&q=80',
+        alt: 'Keramaian pengunjung di sebuah festival',
+    },
+    {
+        tag: 'Terhubung',
+        judul: 'Penyelenggara dan stakeholder bertemu di sini',
+        teks: 'Event bukan kerja satu pihak. Lokamitra menyatukan penyelenggara, pemerintah daerah, vendor, komunitas, akademisi, dan media agar koordinasi berjalan rapi.',
+        aksi: 'Masuk ke Lokamitra',
+        href: '/login',
+        gambar: 'https://images.unsplash.com/photo-1517457373958-b7bdd4587205?auto=format&fit=crop&w=1200&q=80',
+        alt: 'Beberapa orang berdiskusi dalam sebuah acara',
+    },
 ];
 
 const q = ref(props.filter.q);
@@ -59,172 +127,204 @@ function terapkan(perubahan: Partial<typeof props.filter> = {}) {
     <Head title="Event Publik" />
 
     <AppPublikLayout>
-        <!-- hero -->
-        <section
-            class="relative overflow-hidden bg-[#0D443D] px-6 py-16 text-white"
-        >
-            <!-- dekorasi: glow blobs -->
+        <!-- Hero -->
+        <section class="relative overflow-hidden">
             <div
-                class="pointer-events-none absolute -top-24 -right-24 h-96 w-96 rounded-full bg-[#216B60]/50 blur-3xl"
-            ></div>
-            <div
-                class="pointer-events-none absolute -bottom-32 -left-16 h-80 w-80 rounded-full bg-[#F5B52E]/15 blur-3xl"
-            ></div>
-            <!-- dekorasi: grid dots -->
-            <div
-                class="pointer-events-none absolute inset-0 opacity-[0.07]"
-                style="
-                    background-image: radial-gradient(
-                        white 1px,
-                        transparent 1px
-                    );
-                    background-size: 24px 24px;
-                "
+                class="pointer-events-none absolute -top-32 left-1/2 h-96 w-[42rem] -translate-x-1/2 rounded-full bg-[#EBF7EE] blur-3xl dark:bg-primary/10"
             ></div>
 
-            <div class="relative mx-auto max-w-6xl">
+            <div
+                class="relative mx-auto max-w-[1140px] px-6 pt-16 pb-10 text-center sm:pt-20"
+            >
                 <span
-                    class="inline-block animate-pulse rounded-full bg-white/10 px-3 py-1 text-xs font-semibold tracking-wide text-[#F5B52E] uppercase"
+                    class="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3.5 py-1.5 text-xs font-semibold text-muted-foreground"
                 >
-                    ✦ Event Lokamitra
+                    <Sparkles class="size-3.5 text-primary" />
+                    Platform event kota
                 </span>
+
                 <h1
-                    class="mt-4 max-w-xl text-3xl leading-tight font-extrabold md:text-4xl"
+                    class="mx-auto mt-5 max-w-3xl text-4xl leading-[1.08] font-bold tracking-[-1.5px] sm:text-5xl lg:text-6xl"
                     data-test="event-publik-title"
                 >
-                    Temukan event yang sedang dan
-                    <span class="text-[#F5B52E]">akan berlangsung</span>
+                    Temukan event kota,
+                    <span class="text-primary">satukan semua pihak</span>
                 </h1>
-                <p class="mt-3 max-w-xl text-sm text-white/80">
-                    Semua event di sini sudah diverifikasi admin. Tanpa perlu
-                    akun, Anda bisa melihat jadwal, lokasi, dan stakeholder yang
-                    terlibat.
+
+                <p
+                    class="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg"
+                >
+                    Jadwal, lokasi, dan stakeholder tiap event sudah
+                    terverifikasi. Tanpa perlu akun, kamu bisa menjelajah dan
+                    menemukan acara yang tepat.
                 </p>
 
-                <form
-                    class="mt-8 flex max-w-xl gap-3"
-                    @submit.prevent="terapkan()"
+                <div
+                    class="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row"
                 >
-                    <label class="relative flex-1">
-                        <Search
-                            class="absolute top-1/2 left-4 size-4 -translate-y-1/2 text-neutral-400"
-                        />
-                        <input
-                            v-model="q"
-                            type="search"
-                            placeholder="Cari nama event"
-                            class="h-12 w-full rounded-full bg-white pr-4 pl-11 text-sm text-neutral-900 shadow-lg outline-none placeholder:text-neutral-400 focus:ring-2 focus:ring-[#F5B52E]"
-                        />
-                    </label>
-                    <button
-                        type="submit"
-                        class="rounded-full bg-[#F5B52E] px-7 text-sm font-bold text-neutral-900 shadow-lg transition-all hover:-translate-y-0.5 hover:bg-[#e5a81e] active:translate-y-0"
+                    <a
+                        href="#event"
+                        class="inline-flex h-12 items-center justify-center gap-2 rounded-md bg-primary px-7 text-base font-semibold text-white shadow-sm transition-colors hover:bg-[#008f26]"
                     >
-                        Cari
-                    </button>
-                </form>
+                        Jelajahi event
+                        <ArrowRight class="size-4" />
+                    </a>
+                    <Link
+                        href="/login"
+                        class="inline-flex h-12 items-center justify-center rounded-md border border-[#c8c5be] px-7 text-base font-semibold text-foreground transition-colors hover:border-foreground hover:bg-card dark:border-input"
+                    >
+                        Masuk
+                    </Link>
+                </div>
 
-                <!-- statistik singkat -->
-                <div class="mt-10 flex flex-wrap gap-8">
-                    <div>
-                        <p class="text-2xl font-extrabold text-[#F5B52E]">
-                            {{ events.total }}
-                        </p>
-                        <p class="text-xs text-white/70">Event terverifikasi</p>
-                    </div>
-                    <div class="border-l border-white/20 pl-8">
-                        <p class="text-2xl font-extrabold text-[#F5B52E]">
-                            {{ pilihan.kategori.length }}
-                        </p>
-                        <p class="text-xs text-white/70">Kategori acara</p>
-                    </div>
-                    <div class="border-l border-white/20 pl-8">
-                        <p class="text-2xl font-extrabold text-[#F5B52E]">
-                            {{ pilihan.kota.length }}
-                        </p>
-                        <p class="text-xs text-white/70">Kota terjangkau</p>
+                <p class="mt-4 text-sm text-muted-foreground">
+                    Sudah punya akun?
+                    <Link
+                        href="/login"
+                        class="font-medium text-foreground underline underline-offset-4"
+                    >
+                        Masuk di sini
+                    </Link>
+                </p>
+            </div>
+
+            <!-- Banner visual -->
+            <div class="relative mx-auto max-w-[1140px] px-6 pb-16">
+                <div
+                    class="rounded-2xl border border-border bg-secondary p-3 sm:p-6"
+                >
+                    <div
+                        class="relative h-[220px] overflow-hidden rounded-xl bg-gradient-to-br from-[#0D443D] via-[#216B60] to-[#00A82D] sm:h-[320px]"
+                    >
+                        <img
+                            src="https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=1600&q=80"
+                            alt="Keramaian pengunjung di sebuah festival"
+                            class="absolute inset-0 h-full w-full object-cover"
+                            @error="
+                                (
+                                    $event.target as HTMLImageElement
+                                ).style.display = 'none'
+                            "
+                        />
+                        <div
+                            class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/25 to-transparent"
+                        ></div>
+                        <div
+                            class="absolute inset-x-0 bottom-0 p-6 text-white sm:p-8"
+                        >
+                            <p
+                                class="text-[11px] font-semibold tracking-[0.18em] text-white/70 uppercase"
+                            >
+                                Lokamitra
+                            </p>
+                            <p
+                                class="mt-2 max-w-lg text-lg leading-snug font-semibold sm:text-2xl"
+                            >
+                                Satu ruang kerja untuk semua pihak di balik
+                                sebuah event.
+                            </p>
+                        </div>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- strip berjalan -->
-        <div
-            class="overflow-hidden border-b border-[#E5E2DF] bg-white py-3"
-            aria-hidden="true"
+        <!-- Pencarian -->
+        <section class="relative mx-auto -mt-8 max-w-[1140px] px-6">
+            <form
+                class="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4 shadow-[0_12px_30px_rgba(20,20,20,0.08)] sm:flex-row sm:items-center"
+                @submit.prevent="terapkan()"
+            >
+                <label class="relative flex-1">
+                    <Search
+                        class="absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground"
+                    />
+                    <input
+                        v-model="q"
+                        type="search"
+                        placeholder="Cari nama event"
+                        class="h-11 w-full rounded-md border border-border bg-background pr-4 pl-11 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/20"
+                    />
+                </label>
+                <button
+                    type="submit"
+                    class="h-11 rounded-md bg-primary px-7 text-sm font-semibold text-white transition-colors hover:bg-[#008f26]"
+                >
+                    Cari event
+                </button>
+            </form>
+        </section>
+
+        <!-- Statistik singkat -->
+        <section class="mx-auto max-w-[1140px] px-6 pt-10">
+            <div
+                class="grid grid-cols-3 divide-x divide-border rounded-2xl border border-border bg-card py-6"
+            >
+                <div class="px-4 text-center">
+                    <p class="text-2xl font-bold text-foreground sm:text-3xl">
+                        {{ events.total }}
+                    </p>
+                    <p
+                        class="mt-1 text-[11px] text-muted-foreground sm:text-xs"
+                    >
+                        Event terverifikasi
+                    </p>
+                </div>
+                <div class="px-4 text-center">
+                    <p class="text-2xl font-bold text-foreground sm:text-3xl">
+                        {{ pilihan.kategori.length }}
+                    </p>
+                    <p
+                        class="mt-1 text-[11px] text-muted-foreground sm:text-xs"
+                    >
+                        Kategori acara
+                    </p>
+                </div>
+                <div class="px-4 text-center">
+                    <p class="text-2xl font-bold text-foreground sm:text-3xl">
+                        {{ pilihan.kota.length }}
+                    </p>
+                    <p
+                        class="mt-1 text-[11px] text-muted-foreground sm:text-xs"
+                    >
+                        Kota terjangkau
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Daftar event -->
+        <section
+            id="event"
+            class="mx-auto max-w-[1140px] scroll-mt-24 px-6 py-16"
         >
-            <div class="marquee flex gap-8 whitespace-nowrap">
-                <span
-                    v-for="n in 2"
-                    :key="n"
-                    class="flex gap-8 text-xs font-semibold tracking-wide text-[#0D443D]/60 uppercase"
-                >
-                    <template v-for="i in 6" :key="i">
-                        <span class="flex items-center gap-2">
-                            <span
-                                class="size-1.5 rounded-full bg-[#F5B52E]"
-                            ></span>
-                            Event terverifikasi admin
-                        </span>
-                        <span class="flex items-center gap-2">
-                            <span
-                                class="size-1.5 rounded-full bg-[#216B60]"
-                            ></span>
-                            Gratis untuk pengunjung
-                        </span>
-                        <span class="flex items-center gap-2">
-                            <span
-                                class="size-1.5 rounded-full bg-[#F5B52E]"
-                            ></span>
-                            {{ pilihan.kota.length }} kota terjangkau
-                        </span>
-                    </template>
-                </span>
-            </div>
-        </div>
+            <div
+                class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"
+            >
+                <div>
+                    <p
+                        class="text-xs font-semibold tracking-[0.16em] text-primary uppercase"
+                    >
+                        Agenda
+                    </p>
+                    <h2
+                        class="mt-2 text-2xl font-bold tracking-[-0.8px] sm:text-3xl"
+                    >
+                        Event mendatang
+                    </h2>
+                    <p class="mt-2 text-sm text-muted-foreground">
+                        Menampilkan
+                        <strong class="text-foreground">{{
+                            events.total
+                        }}</strong>
+                        event terverifikasi
+                    </p>
+                </div>
 
-        <section class="mx-auto max-w-6xl px-6 py-10">
-            <!-- chip kategori -->
-            <div class="flex flex-wrap items-center gap-2">
-                <button
-                    type="button"
-                    :class="[
-                        'rounded-full border px-4 py-1.5 text-sm font-semibold transition-colors',
-                        filter.kategori === ''
-                            ? 'border-[#216B60] bg-[#216B60] text-white'
-                            : 'border-[#E5E2DF] bg-white text-neutral-700 hover:border-[#216B60]',
-                    ]"
-                    @click="terapkan({ kategori: '' })"
-                >
-                    Semua
-                </button>
-                <button
-                    v-for="k in pilihan.kategori"
-                    :key="k"
-                    type="button"
-                    :class="[
-                        'rounded-full border px-4 py-1.5 text-sm font-semibold transition-colors',
-                        filter.kategori === k
-                            ? 'border-[#216B60] bg-[#216B60] text-white'
-                            : 'border-[#E5E2DF] bg-white text-neutral-700 hover:border-[#216B60]',
-                    ]"
-                    @click="terapkan({ kategori: k })"
-                >
-                    {{ k }}
-                </button>
-            </div>
-
-            <!-- ringkasan & filter tambahan -->
-            <div class="mt-6 flex flex-wrap items-center justify-between gap-3">
-                <p class="text-sm text-neutral-600">
-                    Menampilkan
-                    <strong class="text-neutral-900">{{ events.total }}</strong>
-                    event terverifikasi
-                </p>
                 <div class="flex gap-2">
                     <select
                         :value="filter.kota"
-                        class="rounded-full border border-[#E5E2DF] bg-white px-4 py-1.5 text-xs text-neutral-800 outline-none"
+                        class="h-10 rounded-md border border-border bg-card px-3 text-xs font-medium text-foreground outline-none focus:border-primary"
                         @change="
                             terapkan({
                                 kota: ($event.target as HTMLSelectElement)
@@ -243,7 +343,7 @@ function terapkan(perubahan: Partial<typeof props.filter> = {}) {
                     </select>
                     <select
                         :value="filter.urut"
-                        class="rounded-full border border-[#E5E2DF] bg-white px-4 py-1.5 text-xs text-neutral-800 outline-none"
+                        class="h-10 rounded-md border border-border bg-card px-3 text-xs font-medium text-foreground outline-none focus:border-primary"
                         @change="
                             terapkan({
                                 urut: ($event.target as HTMLSelectElement)
@@ -257,23 +357,51 @@ function terapkan(perubahan: Partial<typeof props.filter> = {}) {
                 </div>
             </div>
 
-            <hr class="mt-6 border-[#E5E2DF]" />
+            <!-- chip kategori -->
+            <div class="mt-6 flex flex-wrap items-center gap-2">
+                <button
+                    type="button"
+                    :class="[
+                        'rounded-full border px-4 py-1.5 text-sm font-semibold transition-colors',
+                        filter.kategori === ''
+                            ? 'border-primary bg-primary text-white'
+                            : 'border-border bg-card text-muted-foreground hover:border-primary hover:text-primary',
+                    ]"
+                    @click="terapkan({ kategori: '' })"
+                >
+                    Semua
+                </button>
+                <button
+                    v-for="k in pilihan.kategori"
+                    :key="k"
+                    type="button"
+                    :class="[
+                        'rounded-full border px-4 py-1.5 text-sm font-semibold transition-colors',
+                        filter.kategori === k
+                            ? 'border-primary bg-primary text-white'
+                            : 'border-border bg-card text-muted-foreground hover:border-primary hover:text-primary',
+                    ]"
+                    @click="terapkan({ kategori: k })"
+                >
+                    {{ k }}
+                </button>
+            </div>
 
             <!-- kosong -->
             <div
                 v-if="events.data.length === 0"
-                class="py-20 text-center"
+                class="mt-8 rounded-2xl border border-dashed border-border bg-card py-20 text-center"
                 data-test="event-kosong"
             >
                 <div
-                    class="mx-auto flex size-16 items-center justify-center rounded-full bg-[#0D443D]/5"
+                    class="mx-auto flex size-16 items-center justify-center rounded-full bg-accent"
                 >
-                    <Search class="size-7 text-[#216B60]" />
+                    <Search class="size-7 text-primary" />
                 </div>
-                <p class="mt-4 font-semibold text-neutral-700">
+                <p class="mt-4 font-semibold text-foreground">
                     Belum ada event yang cocok
                 </p>
-                <p class="mt-1 text-sm text-neutral-500">
+                <p class="mt-1 text-sm text-muted-foreground">
                     Coba ubah kata kunci atau filter pencarian Anda.
                 </p>
             </div>
@@ -283,65 +411,70 @@ function terapkan(perubahan: Partial<typeof props.filter> = {}) {
                 <li
                     v-for="e in events.data"
                     :key="e.id"
-                    class="group overflow-hidden rounded-2xl border border-[#E5E2DF] bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
+                    class="group overflow-hidden rounded-2xl border border-border bg-card shadow-[0_1px_2px_rgba(20,20,20,0.04)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_16px_40px_rgba(20,20,20,0.10)]"
                 >
                     <div
-                        class="relative h-32 overflow-hidden"
-                        :style="{ backgroundColor: palet[e.warna] }"
+                        class="relative h-44 overflow-hidden bg-gradient-to-br from-[#0D443D] via-[#216B60] to-[#00A82D]"
                     >
-                        <!-- dekorasi lingkaran transparan -->
+                        <img
+                            :src="fotoEvent[e.warna % fotoEvent.length]"
+                            alt=""
+                            loading="lazy"
+                            class="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                            @error="
+                                (
+                                    $event.target as HTMLImageElement
+                                ).style.display = 'none'
+                            "
+                        />
                         <div
-                            class="absolute -top-6 -right-6 h-24 w-24 rounded-full bg-white/15 transition-transform duration-500 group-hover:scale-125"
+                            class="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-transparent"
                         ></div>
-                        <div
-                            class="absolute -bottom-8 left-8 h-16 w-16 rounded-full bg-white/10"
-                        ></div>
-                        <div
-                            class="absolute right-4 -bottom-4 flex w-12 flex-col items-center rounded-xl bg-white py-1 leading-tight shadow"
+                        <span
+                            class="absolute top-3 left-3 rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-bold tracking-wide text-[#007a21] uppercase"
                         >
-                            <span class="text-sm font-extrabold">{{
+                            {{ e.kategori }}
+                        </span>
+                        <div
+                            class="absolute right-3 bottom-3 flex w-12 flex-col items-center rounded-xl bg-white px-1 py-1.5 leading-tight text-neutral-900 shadow-lg"
+                        >
+                            <span class="text-base font-extrabold">{{
                                 e.tanggal.hari
                             }}</span>
                             <span
-                                class="text-[10px] font-bold text-neutral-500"
+                                class="text-[10px] font-bold text-neutral-500 uppercase"
                                 >{{ e.tanggal.bulan }}</span
                             >
                         </div>
                     </div>
-                    <div class="p-5 pt-6">
-                        <Link
-                            :href="`/events/${e.id}`"
-                            class="block text-neutral-900"
-                            data-test="kartu-event"
+
+                    <Link
+                        :href="`/events/${e.id}`"
+                        class="block p-5"
+                        data-test="kartu-event"
+                    >
+                        <h3
+                            class="text-base leading-snug font-bold text-foreground transition-colors group-hover:text-primary"
                         >
-                            <span
-                                class="inline-block rounded-full bg-[#216B60]/10 px-2.5 py-0.5 text-[11px] font-bold tracking-wide text-[#216B60] uppercase"
-                            >
-                                {{ e.kategori }}
-                            </span>
-                            <h3
-                                class="mt-1 text-base font-extrabold text-neutral-900 transition-colors group-hover:text-[#216B60]"
-                            >
-                                {{ e.nama }}
-                            </h3>
-                            <p
-                                class="mt-2 flex items-center gap-1 text-xs text-neutral-500"
-                            >
-                                <MapPin class="size-3.5" /> {{ e.lokasi }}
-                            </p>
-                            <p class="mt-1 text-[11px] text-neutral-400">
-                                {{ e.stakeholder }} stakeholder terlibat
-                            </p>
-                            <span
-                                class="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-[#155F55] transition-colors hover:text-[#0D443D]"
-                            >
-                                Lihat detail event
-                                <ArrowRight
-                                    class="size-3.5 transition-transform group-hover:translate-x-0.5"
-                                />
-                            </span>
-                        </Link>
-                    </div>
+                            {{ e.nama }}
+                        </h3>
+                        <p
+                            class="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground"
+                        >
+                            <MapPin class="size-3.5" /> {{ e.lokasi }}
+                        </p>
+                        <p class="mt-1 text-[11px] text-muted-foreground/80">
+                            {{ e.stakeholder }} stakeholder terlibat
+                        </p>
+                        <span
+                            class="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-primary"
+                        >
+                            Lihat detail event
+                            <ArrowRight
+                                class="size-3.5 transition-transform group-hover:translate-x-0.5"
+                            />
+                        </span>
+                    </Link>
                 </li>
             </ul>
 
@@ -353,39 +486,169 @@ function terapkan(perubahan: Partial<typeof props.filter> = {}) {
                 <Link
                     v-if="events.prev_page_url"
                     :href="events.prev_page_url"
-                    class="rounded-full border border-[#E5E2DF] bg-white px-5 py-1.5 font-semibold text-neutral-800 transition-colors hover:border-[#216B60]"
+                    class="rounded-md border border-border bg-card px-4 py-2 font-semibold text-foreground transition-colors hover:border-primary hover:text-primary"
                     preserve-scroll
                 >
                     &larr; Sebelumnya
                 </Link>
-                <span class="text-neutral-500">
+                <span class="text-muted-foreground">
                     Halaman {{ events.current_page }} dari
                     {{ events.last_page }}
                 </span>
                 <Link
                     v-if="events.next_page_url"
                     :href="events.next_page_url"
-                    class="rounded-full border border-[#E5E2DF] bg-white px-5 py-1.5 font-semibold text-neutral-800 transition-colors hover:border-[#216B60]"
+                    class="rounded-md border border-border bg-card px-4 py-2 font-semibold text-foreground transition-colors hover:border-primary hover:text-primary"
                     preserve-scroll
                 >
                     Berikutnya &rarr;
                 </Link>
             </nav>
         </section>
+
+        <!-- Fitur -->
+        <section
+            id="fitur"
+            class="scroll-mt-24 border-y border-border bg-secondary/40 py-20 dark:bg-card/30"
+        >
+            <div class="mx-auto max-w-[1140px] px-6">
+                <div class="mx-auto max-w-2xl text-center">
+                    <p
+                        class="text-xs font-semibold tracking-[0.16em] text-primary uppercase"
+                    >
+                        Kenapa Lokamitra
+                    </p>
+                    <h2
+                        class="mt-2 text-3xl font-bold tracking-[-1px] sm:text-4xl"
+                    >
+                        Satu platform, semua kebutuhan event
+                    </h2>
+                    <p class="mt-4 text-base text-muted-foreground">
+                        Dari pencarian event sampai koordinasi antar pihak,
+                        semuanya bisa dilakukan di tempat yang sama.
+                    </p>
+                </div>
+
+                <div class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                    <div
+                        v-for="f in fitur"
+                        :key="f.judul"
+                        class="rounded-xl border border-border bg-card p-6 transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_10px_24px_rgba(20,20,20,0.06)]"
+                    >
+                        <div
+                            class="mb-4 flex size-10 items-center justify-center rounded-lg bg-accent text-primary"
+                        >
+                            <component :is="f.ikon" class="size-5" />
+                        </div>
+                        <h3 class="text-lg font-semibold">{{ f.judul }}</h3>
+                        <p
+                            class="mt-2 text-sm leading-relaxed text-muted-foreground"
+                        >
+                            {{ f.teks }}
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Showcase -->
+        <section
+            id="tentang"
+            class="mx-auto max-w-[1140px] scroll-mt-24 px-6 py-20"
+        >
+            <div class="flex flex-col gap-10">
+                <div
+                    v-for="(l, i) in langkah"
+                    :key="l.tag"
+                    class="grid items-center gap-8 rounded-2xl border border-border bg-card p-6 sm:p-10 lg:grid-cols-2 lg:gap-12"
+                >
+                    <div :class="i === 1 ? 'lg:order-2' : ''">
+                        <span
+                            class="text-xs font-semibold tracking-[0.16em] text-primary uppercase"
+                        >
+                            {{ l.tag }}
+                        </span>
+                        <h3
+                            class="mt-3 text-2xl font-bold tracking-[-0.6px] sm:text-3xl"
+                        >
+                            {{ l.judul }}
+                        </h3>
+                        <p
+                            class="mt-4 text-sm leading-relaxed text-muted-foreground sm:text-base"
+                        >
+                            {{ l.teks }}
+                        </p>
+                        <a
+                            :href="l.href"
+                            class="mt-6 inline-flex h-10 items-center gap-2 rounded-md bg-[#141414] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#2e2e2e] dark:bg-white dark:text-[#141414] dark:hover:bg-white/90"
+                        >
+                            {{ l.aksi }}
+                            <ArrowUpRight class="size-4" />
+                        </a>
+                    </div>
+
+                    <div
+                        :class="[
+                            'relative h-[220px] overflow-hidden rounded-xl bg-gradient-to-br from-[#0D443D] via-[#216B60] to-[#00A82D] sm:h-[300px]',
+                            i === 1 ? 'lg:order-1' : '',
+                        ]"
+                    >
+                        <img
+                            :src="l.gambar"
+                            :alt="l.alt"
+                            loading="lazy"
+                            class="absolute inset-0 h-full w-full object-cover"
+                            @error="
+                                (
+                                    $event.target as HTMLImageElement
+                                ).style.display = 'none'
+                            "
+                        />
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CTA penutup -->
+        <section class="mx-auto max-w-[1140px] px-6 pb-20">
+            <div
+                class="relative overflow-hidden rounded-2xl bg-[#141414] px-8 py-14 text-center text-white sm:px-12"
+            >
+                <div
+                    class="pointer-events-none absolute -top-24 -right-16 h-64 w-64 rounded-full bg-primary/25 blur-3xl"
+                ></div>
+                <div
+                    class="pointer-events-none absolute -bottom-24 -left-16 h-64 w-64 rounded-full bg-primary/15 blur-3xl"
+                ></div>
+                <div class="relative mx-auto max-w-2xl">
+                    <CalendarDays class="mx-auto size-8 text-primary" />
+                    <h2
+                        class="mt-4 text-3xl font-bold tracking-[-1px] sm:text-4xl"
+                    >
+                        Siap membawa eventmu ke Lokamitra?
+                    </h2>
+                    <p class="mt-4 text-base text-white/70">
+                        Masuk untuk mengelola event, berkoordinasi dengan
+                        stakeholder, dan menjangkau lebih banyak pengunjung.
+                    </p>
+                    <div
+                        class="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row"
+                    >
+                        <Link
+                            href="/login"
+                            class="inline-flex h-11 items-center justify-center rounded-md bg-primary px-6 text-sm font-semibold text-white transition-colors hover:bg-[#008f26]"
+                        >
+                            Masuk ke akun
+                        </Link>
+                        <Link
+                            href="/register"
+                            class="inline-flex h-11 items-center justify-center rounded-md border border-white/25 px-6 text-sm font-semibold text-white transition-colors hover:bg-white/10"
+                        >
+                            Buat akun baru
+                        </Link>
+                    </div>
+                </div>
+            </div>
+        </section>
     </AppPublikLayout>
 </template>
-
-<style scoped>
-.marquee {
-    animation: marquee 30s linear infinite;
-}
-
-@keyframes marquee {
-    from {
-        transform: translateX(0);
-    }
-    to {
-        transform: translateX(-50%);
-    }
-}
-</style>
