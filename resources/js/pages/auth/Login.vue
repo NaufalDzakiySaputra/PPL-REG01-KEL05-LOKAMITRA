@@ -106,39 +106,39 @@ const features = [
     <main class="grid min-h-svh grid-cols-1 bg-[#F6F4F2] lg:grid-cols-2">
         <!-- Panel informasi Lokamitra -->
         <aside
-            class="relative flex min-h-[340px] flex-col justify-center overflow-hidden rounded-br-[26px] bg-[#0D443D] px-7 py-10 text-white sm:px-12 lg:min-h-svh lg:rounded-br-[28px] lg:px-[9%] lg:py-16"
+            class="relative flex min-h-[340px] flex-col justify-center overflow-hidden rounded-br-[26px] bg-[#0D443D] px-6 py-9 text-white sm:px-10 lg:min-h-svh lg:rounded-br-[28px] lg:px-[8%] lg:py-12"
         >
             <div class="relative z-10 mx-auto w-full max-w-[600px]">
                 <p
-                    class="max-w-[560px] text-3xl leading-tight font-bold tracking-tight sm:text-4xl lg:text-[42px] lg:leading-[1.2]"
+                    class="max-w-[560px] text-3xl leading-tight font-bold tracking-tight sm:text-[32px] lg:text-[34px] lg:leading-[1.2]"
                 >
                     Satu ruang kerja untuk semua pihak di balik sebuah event.
                 </p>
                 <p
-                    class="mt-7 max-w-[590px] text-base leading-relaxed text-white/80 sm:text-lg"
+                    class="mt-6 max-w-[590px] text-sm leading-relaxed text-white/80 sm:text-base"
                 >
                     Penyelenggara, Pemerintah Daerah, Vendor, Komunitas,
                     Akademisi, dan media Berkolaborasi di tempat yang sama,
                     terstruktur dan terdokumentasi.
                 </p>
 
-                <div class="mt-7 grid gap-6 sm:grid-cols-1">
+                <div class="mt-6 grid gap-5 sm:grid-cols-1">
                     <div
                         v-for="feature in features"
                         :key="feature.title"
                         class="flex items-start gap-3"
                     >
                         <span
-                            class="mt-0.5 flex size-12 shrink-0 items-center justify-center rounded-xl bg-[#11665A] text-[#F5B52E]"
+                            class="mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#11665A] text-[#F5B52E]"
                         >
-                            <Check class="size-7 stroke-[3]" />
+                            <Check class="size-6 stroke-[3]" />
                         </span>
                         <div>
                             <h2 class="font-bold text-white">
                                 {{ feature.title }}
                             </h2>
                             <p
-                                class="mt-0.5 text-sm leading-relaxed text-white/85 sm:text-base"
+                                class="mt-0.5 text-sm leading-relaxed text-white/85"
                             >
                                 {{ feature.description }}
                             </p>
@@ -150,19 +150,19 @@ const features = [
 
         <!-- Form login -->
         <section
-            class="flex items-center justify-center px-5 py-10 sm:px-8 lg:min-h-svh lg:px-10 lg:py-14"
+            class="flex items-center justify-center px-5 py-8 sm:px-8 lg:min-h-svh lg:px-10 lg:py-10"
         >
             <div class="w-full max-w-[510px]">
-                <div class="mb-7 flex justify-center">
+                <div class="mb-6 flex justify-center">
                     <LokamitraLogo />
                 </div>
 
                 <div
-                    class="rounded-2xl border border-[#E5E2DF] bg-white px-6 py-8 shadow-[0_3px_7px_rgba(0,0,0,0.18)] sm:px-9 sm:py-9"
+                    class="rounded-2xl border border-[#E5E2DF] bg-white px-6 py-7 shadow-[0_3px_7px_rgba(0,0,0,0.18)] sm:px-8 sm:py-8"
                 >
-                    <div class="mb-6 text-center">
+                    <div class="mb-5 text-center">
                         <h1
-                            class="text-3xl font-bold tracking-tight text-black sm:text-[34px]"
+                            class="text-3xl font-bold tracking-tight text-black sm:text-[28px]"
                         >
                             Selamat datang kembali
                         </h1>
@@ -190,7 +190,7 @@ const features = [
                         {{ pesanError }}
                     </div>
 
-                    <form class="flex flex-col gap-5" @submit.prevent="masuk">
+                    <form class="flex flex-col gap-4" @submit.prevent="masuk">
                         <div class="grid gap-2">
                             <Label for="email" :class="authLabelClass"
                                 >Email</Label

@@ -48,10 +48,13 @@ const props = withDefaults(
 
 const page = usePage();
 const user = computed(() => page.props.auth.user);
+const adalahPengunjung = computed(() => user.value?.role === 'pengunjung');
 
-// Tamu diarahkan ke login; pengguna yang sudah masuk diarahkan ke dashboard.
+// Tamu diarahkan ke login; role lain yang sudah masuk diarahkan ke dashboard.
+// Pengunjung tidak punya dashboard, jadi tombol ini disembunyikan untuk mereka.
 const tautanUtama = computed(() => (user.value ? '/dashboard' : '/login'));
 const labelUtama = computed(() => (user.value ? 'Buka dashboard' : 'Masuk'));
+const tampilkanTautanUtama = computed(() => !adalahPengunjung.value);
 
 // Foto Unsplash untuk kartu event; gradient di belakang kartu jadi fallback
 // kalau gambar gagal dimuat (misalnya saat offline).
@@ -179,6 +182,7 @@ function terapkan(perubahan: Partial<typeof props.filter> = {}) {
                     <ArrowRight class="size-4" />
                 </a>
                 <Link
+                    v-if="tampilkanTautanUtama"
                     :href="tautanUtama"
                     class="inline-flex h-12 items-center justify-center rounded-md border border-[#c8c5be] px-7 text-base font-semibold text-foreground transition-colors hover:border-foreground hover:bg-card dark:border-input"
                 >
@@ -194,6 +198,7 @@ function terapkan(perubahan: Partial<typeof props.filter> = {}) {
                     }}</span
                     >.
                     <Link
+                        v-if="!adalahPengunjung"
                         href="/dashboard"
                         class="font-medium text-foreground underline underline-offset-4"
                     >
@@ -641,13 +646,22 @@ function terapkan(perubahan: Partial<typeof props.filter> = {}) {
                 <div
                     class="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row"
                 >
-                    <template v-if="user">
+                    <template v-if="user && !adalahPengunjung">
                         <Link
                             href="/dashboard"
                             class="inline-flex h-11 items-center justify-center rounded-md bg-primary px-6 text-sm font-semibold text-white transition-colors hover:bg-[#008f26]"
                         >
                             Buka dashboard
                         </Link>
+                    </template>
+                    <template v-else-if="adalahPengunjung">
+                        <a
+                            href="#event"
+                            class="inline-flex h-11 items-center justify-center gap-2 rounded-md bg-primary px-6 text-sm font-semibold text-white transition-colors hover:bg-[#008f26]"
+                        >
+                            Jelajahi event
+                            <ArrowRight class="size-4" />
+                        </a>
                     </template>
                     <template v-else>
                         <Link

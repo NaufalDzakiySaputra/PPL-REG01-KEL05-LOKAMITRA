@@ -130,7 +130,7 @@ const kolomFooter = [
                     </template>
                     <a
                         href="/#event"
-                        class="inline-flex h-10 items-center gap-2 rounded-md bg-[#141414] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#2e2e2e] dark:bg-white dark:text-[#141414] dark:hover:bg-white/90"
+                        class="inline-flex h-10 items-center gap-2 rounded-md bg-primary px-4 text-sm font-semibold text-white transition-colors hover:bg-[#008f26]"
                     >
                         <CalendarDays class="size-4" />
                         <span class="hidden sm:inline">Jelajahi Event</span>

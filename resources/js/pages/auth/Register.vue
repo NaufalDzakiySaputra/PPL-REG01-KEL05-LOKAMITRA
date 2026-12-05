@@ -113,28 +113,26 @@ defineOptions({
     >
         <!-- Panel informasi yang menyesuaikan peran terpilih -->
         <aside
-            class="relative flex flex-col justify-center overflow-hidden rounded-br-[24px] bg-[#0D443D] px-6 py-9 text-white sm:px-10 lg:sticky lg:top-0 lg:h-svh lg:rounded-br-none lg:px-[9%] lg:py-12"
+            class="relative flex flex-col justify-center overflow-hidden rounded-br-[24px] bg-[#0D443D] px-6 py-8 text-white sm:px-9 lg:sticky lg:top-0 lg:h-svh lg:rounded-br-none lg:px-[8%] lg:py-10"
         >
             <div class="mx-auto w-full max-w-[470px]">
                 <p class="text-sm font-semibold text-[#F5B52E]">
                     Pendaftaran Akun
                 </p>
                 <h1
-                    class="mt-5 text-3xl leading-tight font-bold tracking-tight sm:text-4xl"
+                    class="mt-4 text-3xl leading-tight font-bold tracking-tight sm:text-[32px]"
                 >
                     {{
                         currentRoleInfo?.title ??
                         'Daftar sebagai Mitra Lokamitra'
                     }}
                 </h1>
-                <p
-                    class="mt-4 text-sm leading-relaxed text-white/80 sm:text-base"
-                >
+                <p class="mt-3 text-sm leading-relaxed text-white/80">
                     {{ currentRoleInfo?.description }}
                 </p>
 
-                <div class="mt-8 rounded-xl bg-[#11564D] p-5">
-                    <ul class="grid gap-3">
+                <div class="mt-6 rounded-xl bg-[#11564D] p-4">
+                    <ul class="grid gap-2.5">
                         <li
                             v-for="item in currentRoleInfo?.checklist ?? []"
                             :key="item"
@@ -152,9 +150,9 @@ defineOptions({
 
         <!-- Form pendaftaran -->
         <section
-            class="flex justify-center px-4 py-6 sm:px-7 sm:py-9 lg:px-9 lg:py-10"
+            class="flex justify-center px-4 py-5 sm:px-7 sm:py-7 lg:px-9 lg:py-8"
         >
-            <div class="w-full max-w-[760px]">
+            <div class="w-full max-w-[700px]">
                 <div
                     v-if="pesanError"
                     class="mb-5 rounded-lg border border-[#E4B4B0] bg-[#FDF1F0] px-4 py-3 text-sm text-[#8B2E26]"
@@ -164,17 +162,17 @@ defineOptions({
 
                 <form
                     ref="formElement"
-                    class="rounded-xl border border-[#83B67B] bg-white p-5 shadow-sm sm:p-7 lg:p-8"
+                    class="rounded-xl border border-[#83B67B] bg-white p-5 shadow-sm sm:p-6 lg:p-7"
                     @submit.prevent="kirim"
                 >
                     <h2
-                        class="mb-7 text-center text-xl font-bold text-[#161A18]"
+                        class="mb-6 text-center text-xl font-bold text-[#161A18]"
                     >
                         Formulir pendaftaran
                     </h2>
 
                     <!-- Pilihan role -->
-                    <section class="mb-7 border-b border-[#E8EBE8] pb-6">
+                    <section class="mb-6 border-b border-[#E8EBE8] pb-5">
                         <h3 class="mb-3 text-base font-bold text-[#151A17]">
                             Pilih peran
                         </h3>
@@ -203,11 +201,11 @@ defineOptions({
                     </section>
 
                     <!-- 1. Data akun -->
-                    <section class="mb-7 border-b border-[#E8EBE8] pb-7">
-                        <h3 class="mb-4 text-lg font-bold text-[#151A17]">
+                    <section class="mb-6 border-b border-[#E8EBE8] pb-6">
+                        <h3 class="mb-3 text-lg font-bold text-[#151A17]">
                             1. Data akun
                         </h3>
-                        <div class="grid gap-x-5 gap-y-4 sm:grid-cols-2">
+                        <div class="grid gap-x-4 gap-y-3 sm:grid-cols-2">
                             <div class="grid gap-1.5">
                                 <Label for="name" :class="authLabelClass">{{
                                     role === 'pengunjung'
@@ -305,12 +303,12 @@ defineOptions({
                     <!-- 2. Data profil sesuai role -->
                     <section
                         v-if="role !== 'pengunjung'"
-                        class="mb-7 border-b border-[#E8EBE8] pb-7"
+                        class="mb-6 border-b border-[#E8EBE8] pb-6"
                     >
-                        <h3 class="mb-4 text-lg font-bold text-[#151A17]">
+                        <h3 class="mb-3 text-lg font-bold text-[#151A17]">
                             2. Data {{ selectedRoleLabel }}
                         </h3>
-                        <div class="grid gap-x-5 gap-y-4 sm:grid-cols-2">
+                        <div class="grid gap-x-4 gap-y-3 sm:grid-cols-2">
                             <div
                                 v-for="field in currentFields"
                                 :key="`${role}-${field.name}`"
@@ -362,12 +360,12 @@ defineOptions({
                     <!-- 3. Dokumen persyaratan -->
                     <section
                         v-if="currentDocuments.length"
-                        class="mb-7 border-b border-[#E8EBE8] pb-7"
+                        class="mb-6 border-b border-[#E8EBE8] pb-6"
                     >
                         <h3 class="text-lg font-bold text-[#151A17]">
                             3. Dokumen Persyaratan
                         </h3>
-                        <p class="mb-4 text-xs text-[#858D88]">
+                        <p class="mb-3 text-xs text-[#858D88]">
                             Format PDF, JPG, atau PNG. Dokumen hanya dapat
                             dilihat oleh Admin. Maksimal 10 MB per dokumen.
                         </p>
