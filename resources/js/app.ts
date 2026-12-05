@@ -15,6 +15,9 @@ void createInertiaApp({
                 return null;
             case name.startsWith('Event/'):
                 return null;
+            // Beranda pengunjung memakai layout publik dan membungkusnya sendiri.
+            case name.startsWith('Pengunjung/'):
+                return null;
             case name.startsWith('auth/'):
                 return AuthLayout;
             case name.startsWith('settings/'):
