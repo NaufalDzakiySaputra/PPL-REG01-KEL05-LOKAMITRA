@@ -10,6 +10,8 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Eo\DashboardController as EoDashboardController;
 use App\Http\Controllers\Eo\EventController as EoEventController;
+use App\Http\Controllers\Eo\TimelineController as EoTimelineController;
+use App\Http\Controllers\Mitra\TimelineController as MitraTimelineController;
 use App\Http\Controllers\Eo\StakeholderController as EoStakeholderController;
 use App\Http\Controllers\Forum\HalamanForumController;
 use App\Http\Controllers\Komunitas\DashboardController as KomunitasDashboardController;
@@ -121,6 +123,8 @@ Route::middleware(['auth', PreventBackHistory::class])->group(function () {
         Route::get('/events/{event}', [EoEventController::class, 'show'])->whereNumber('event')->name('events.show');
         Route::get('/events/{event}/ubah', [EoEventController::class, 'edit'])->whereNumber('event')->name('events.edit');
 
+        Route::get('/timeline', [EoTimelineController::class, 'index'])->name('timeline.index');
+
         // Direktori stakeholder
         Route::get('/stakeholders', [EoStakeholderController::class, 'index'])
             ->name('stakeholders.index');
@@ -145,6 +149,10 @@ Route::middleware(['auth', PreventBackHistory::class])->group(function () {
         Route::get('/events/{event}', [VendorEventController::class, 'show'])
             ->whereNumber('event')
             ->name('events.show');
+
+        // Timeline & Kalender: rundown dan jadwal event yang diikuti (F-11 / PBI-072)
+        Route::get('/timeline', [MitraTimelineController::class, 'index'])
+            ->name('timeline.index');
     });
 
     Route::get('/pemda/dashboard', PemdaDashboardController::class)
@@ -175,6 +183,10 @@ Route::middleware(['auth', PreventBackHistory::class])->group(function () {
         Route::get('/events/{event}', [KomunitasEventController::class, 'show'])
             ->whereNumber('event')
             ->name('events.show');
+
+        // Timeline & Kalender: jadwal dan tenggat event yang diikuti (F-11 / PBI-069)
+        Route::get('/timeline', [MitraTimelineController::class, 'index'])
+            ->name('timeline.index');
     });
 
     Route::get('/akademisi/dashboard', AkademisiDashboardController::class)
@@ -190,6 +202,10 @@ Route::middleware(['auth', PreventBackHistory::class])->group(function () {
         Route::get('/events/{event}', [AkademisiEventController::class, 'show'])
             ->whereNumber('event')
             ->name('events.show');
+
+        // Timeline & Kalender: jadwal kegiatan dan tenggat tugas (F-11 / PBI-073)
+        Route::get('/timeline', [MitraTimelineController::class, 'index'])
+            ->name('timeline.index');
     });
 
     Route::get('/media/dashboard', MediaDashboardController::class)
@@ -205,6 +221,10 @@ Route::middleware(['auth', PreventBackHistory::class])->group(function () {
         Route::get('/events/{event}', [MediaEventController::class, 'show'])
             ->whereNumber('event')
             ->name('events.show');
+
+        // Timeline & Kalender: jadwal dan rundown pelaksanaan event (F-11 / PBI-074)
+        Route::get('/timeline', [MitraTimelineController::class, 'index'])
+            ->name('timeline.index');
     });
 
     // Forum Diskusi (F-07): satu halaman bersama untuk enam peran mitra.

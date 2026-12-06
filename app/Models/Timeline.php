@@ -2,9 +2,12 @@
 
 namespace App\Models;
 
+use App\Observers\TimelineObserver;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+#[ObservedBy([TimelineObserver::class])]
 class Timeline extends Model
 {
     protected $table = 'timeline';
