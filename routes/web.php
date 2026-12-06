@@ -7,17 +7,18 @@ use App\Http\Controllers\Admin\PengajuanController;
 use App\Http\Controllers\Akademisi\DashboardController as AkademisiDashboardController;
 use App\Http\Controllers\Akademisi\EventController as AkademisiEventController;
 use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\Chat\HalamanChatController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Eo\DashboardController as EoDashboardController;
 use App\Http\Controllers\Eo\EventController as EoEventController;
-use App\Http\Controllers\Eo\TimelineController as EoTimelineController;
-use App\Http\Controllers\Mitra\TimelineController as MitraTimelineController;
 use App\Http\Controllers\Eo\StakeholderController as EoStakeholderController;
+use App\Http\Controllers\Eo\TimelineController as EoTimelineController;
 use App\Http\Controllers\Forum\HalamanForumController;
 use App\Http\Controllers\Komunitas\DashboardController as KomunitasDashboardController;
 use App\Http\Controllers\Komunitas\EventController as KomunitasEventController;
 use App\Http\Controllers\Media\DashboardController as MediaDashboardController;
 use App\Http\Controllers\Media\EventController as MediaEventController;
+use App\Http\Controllers\Mitra\TimelineController as MitraTimelineController;
 use App\Http\Controllers\Pemda\DashboardController as PemdaDashboardController;
 use App\Http\Controllers\Pemda\EventController as PemdaEventController;
 use App\Http\Controllers\Pengunjung\DashboardController as PengunjungDashboardController;
@@ -242,6 +243,26 @@ Route::middleware(['auth', PreventBackHistory::class])->group(function () {
                     ->name('forum.show');
             });
     }
+
+    // Group Chat event/divisi (F-08 / PBI-049): satu halaman bersama untuk
+    // enam peran. Hanya EO yang boleh membuat ruang baru.
+    foreach (['eo', 'vendor', 'pemda', 'komunitas', 'akademisi', 'media'] as $chatRole) {
+        Route::prefix($chatRole)
+            ->name($chatRole.'.')
+            ->middleware('role:'.$chatRole)
+            ->group(function () {
+                Route::get('/chat', [HalamanChatController::class, 'index'])
+                    ->name('chat.index');
+
+                Route::get('/chat/{grup}', [HalamanChatController::class, 'show'])
+                    ->whereNumber('grup')
+                    ->name('chat.show');
+            });
+    }
+
+    Route::post('/eo/chat', [HalamanChatController::class, 'store'])
+        ->middleware('role:eo')
+        ->name('eo.chat.store');
 
     Route::get('/pengunjung/dashboard', PengunjungDashboardController::class)
         ->middleware('role:pengunjung')

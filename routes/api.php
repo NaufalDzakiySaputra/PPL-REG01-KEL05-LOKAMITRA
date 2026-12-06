@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\V1\Auth\LoginController;
 use App\Http\Controllers\Api\V1\Auth\LogoutController;
 use App\Http\Controllers\Api\V1\Auth\RegisterController;
 use App\Http\Controllers\Api\V1\Auth\ResetPasswordController;
+use App\Http\Controllers\Api\V1\Chat\PesanChatController;
 use App\Http\Controllers\Api\V1\CsrfTokenController;
 use App\Http\Controllers\Api\V1\Eo\EventController as EoEventController;
 use App\Http\Controllers\Api\V1\Eo\EventOptionController;
@@ -129,6 +130,21 @@ Route::prefix('v1')->middleware('web')->group(function () {
                     ->whereNumber('lampiran')
                     ->middleware('role:eo,vendor,pemda,komunitas,akademisi,media,admin')
                     ->name('lampiran.download');
+            });
+
+        // Group Chat event/divisi (F-08 / PBI-049): baca dan kirim pesan.
+        // Kewenangan peserta diverifikasi di ChatAksesService.
+        Route::prefix('chat')
+            ->whereNumber('grup')
+            ->name('api.v1.chat.')
+            ->group(function () {
+                Route::get('/{grup}', [PesanChatController::class, 'index'])
+                    ->middleware('role:eo,vendor,pemda,komunitas,akademisi,media')
+                    ->name('pesan.index');
+
+                Route::post('/{grup}/pesan', [PesanChatController::class, 'store'])
+                    ->middleware('role:eo,vendor,pemda,komunitas,akademisi,media')
+                    ->name('pesan.store');
             });
 
         // Modul Event dan Kolaborasi untuk Event Organizer.
