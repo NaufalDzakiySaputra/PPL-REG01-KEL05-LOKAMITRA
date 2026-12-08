@@ -15,8 +15,8 @@ import type {
     RuangChatDetail,
 } from '@/types/chat';
 
-// Detail ruang chat event (F-08 / PBI-049).
-// Pesan baru diambil dengan polling ringan tiap lima detik.
+// Detail ruang chat event (F-08 / PBI-049 & PBI-050).
+// Pesan baru diambil dengan WebSocket (real-time instant).
 const props = defineProps<{
     ruang: RuangChatDetail;
     pesan: PesanChat[];
@@ -33,8 +33,6 @@ const mengirim = ref(false);
 const pesanKesalahan = ref('');
 const kesalahanBidang = ref<Record<string, string>>({});
 const wadahPesan = ref<HTMLElement | null>(null);
-
-let timer: number | undefined;
 
 function formatWaktu(nilai: string): string {
     return new Intl.DateTimeFormat('id-ID', {
@@ -53,25 +51,6 @@ function gulirKeBawah(): void {
     });
 }
 
-async function muatPesan(): Promise<void> {
-    try {
-        const respons = await api.get<DaftarPesanChatRespons>(
-            `/api/v1/chat/${props.ruang.id}`,
-        );
-
-        const berubah =
-            respons.data.length !== daftarPesan.value.length ||
-            respons.data.at(-1)?.id !== daftarPesan.value.at(-1)?.id;
-
-        if (berubah) {
-            daftarPesan.value = respons.data;
-            gulirKeBawah();
-        }
-    } catch {
-        // Polling gagal sesaat tidak perlu mengganggu percakapan.
-    }
-}
-
 async function kirimPesan(): Promise<void> {
     if (mengirim.value || isiPesan.value.trim() === '') {
         return;
@@ -87,6 +66,7 @@ async function kirimPesan(): Promise<void> {
             { isi_pesan: isiPesan.value },
         );
 
+        // Pesan pengirim langsung ditambah (tanpa menunggu broadcast)
         daftarPesan.value.push(respons.data);
         isiPesan.value = '';
         gulirKeBawah();
@@ -102,15 +82,24 @@ async function kirimPesan(): Promise<void> {
     }
 }
 
+// WebSocket: Listen untuk pesan baru
+const channelName = `ruang.${props.ruang.id}`;
+
 onMounted(() => {
     gulirKeBawah();
-    timer = window.setInterval(() => void muatPesan(), 5000);
+
+    // Listen WebSocket untuk pesan baru
+    window.Echo.channel(channelName).listen(
+        '.pesan.dikirim',
+        (data: { pesan: PesanChat }) => {
+            daftarPesan.value.push(data.pesan);
+            gulirKeBawah();
+        },
+    );
 });
 
 onUnmounted(() => {
-    if (timer !== undefined) {
-        window.clearInterval(timer);
-    }
+    window.Echo.leaveChannel(channelName);
 });
 </script>
 

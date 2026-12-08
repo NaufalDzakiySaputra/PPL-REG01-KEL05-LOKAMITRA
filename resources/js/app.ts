@@ -4,8 +4,33 @@ import AppLayout from '@/layouts/AppLayout.vue';
 import AuthLayout from '@/layouts/AuthLayout.vue';
 import SettingsLayout from '@/layouts/settings/Layout.vue';
 import { initializeFlashToast } from '@/lib/flashToast';
+import Echo from 'laravel-echo';
+import Pusher from 'pusher-js';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
+
+// Setup Laravel Echo for Reverb
+declare global {
+    interface Window {
+        Pusher: typeof Pusher;
+        Echo: any;
+    }
+}
+
+window.Pusher = Pusher;
+
+const echoInstance = new Echo({
+    broadcaster: 'reverb',
+    key: import.meta.env.VITE_REVERB_APP_KEY,
+    wsHost: import.meta.env.VITE_REVERB_HOST || 'localhost',
+    wsPort: import.meta.env.VITE_REVERB_PORT || 8080,
+    wssPort: import.meta.env.VITE_REVERB_PORT || 8080,
+    forceTLS: false,
+    encrypted: false,
+    enabledTransports: ['ws', 'wss'],
+});
+
+window.Echo = echoInstance;
 
 void createInertiaApp({
     title: (title) => (title ? `${title} - ${appName}` : appName),
