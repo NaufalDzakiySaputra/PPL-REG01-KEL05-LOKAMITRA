@@ -8,14 +8,16 @@ return new class extends Migration
 {
     public function up(): void
     {
-        // Hapus kolom divisi_event_id dari grup_chat
-        Schema::table('grup_chat', function (Blueprint $table) {
-            $table->dropConstrainedForeignId('divisi_event_id');
-        });
-
-        // Hapus tabel anggota_divisi dan divisi_event
+        // Hapus tabel anggota_divisi dan divisi_event terlebih dahulu
         Schema::dropIfExists('anggota_divisi');
         Schema::dropIfExists('divisi_event');
+
+        // Hapus kolom divisi_event_id dari grup_chat (jika ada)
+        if (Schema::hasColumn('grup_chat', 'divisi_event_id')) {
+            Schema::table('grup_chat', function (Blueprint $table) {
+                $table->dropConstrainedForeignId('divisi_event_id');
+            });
+        }
     }
 
     public function down(): void
