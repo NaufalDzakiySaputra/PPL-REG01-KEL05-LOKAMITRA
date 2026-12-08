@@ -113,11 +113,6 @@ class Event extends Model
         return $this->hasMany(GrupChat::class, 'event_id', 'event_id');
     }
 
-    public function divisi(): HasMany
-    {
-        return $this->hasMany(DivisiEvent::class, 'event_id', 'event_id');
-    }
-
     public function pengumuman(): HasMany
     {
         return $this->hasMany(Pengumuman::class, 'event_id', 'event_id');

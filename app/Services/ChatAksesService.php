@@ -10,11 +10,9 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
 
 /**
- * Satu-satunya tempat aturan kewenangan group chat event/divisi (F-08 / PBI-049).
+ * Satu-satunya tempat aturan kewenangan group chat event (F-08 / PBI-049).
  *
  * Peserta ruang = EO pemilik event dan anggota event berstatus "diterima".
- * Untuk ruang divisi, anggota event juga harus terdaftar pada anggota_divisi.
- * Sumber kewenangan sama dengan ForumAksesService agar konsisten.
  */
 class ChatAksesService
 {
@@ -42,24 +40,10 @@ class ChatAksesService
             return true;
         }
 
-        $anggotaEvent = KeanggotaanEvent::query()
+        return KeanggotaanEvent::query()
             ->where('event_id', $event->event_id)
             ->where('akun_id', $user->id)
             ->where('status_keanggotaan', KeanggotaanEvent::STATUS_DITERIMA)
-            ->exists();
-
-        if (! $anggotaEvent) {
-            return false;
-        }
-
-        // Ruang seluruh event boleh dibuka semua anggota event.
-        if ($grup->divisi_event_id === null) {
-            return true;
-        }
-
-        // Ruang divisi hanya untuk anggota divisi tersebut.
-        return $grup->divisi()
-            ->whereHas('anggota', fn ($query) => $query->where('users.id', $user->id))
             ->exists();
     }
 
@@ -157,23 +141,8 @@ class ChatAksesService
         return GrupChat::query()
             ->whereIn('event_id', $eventIds)
             ->whereHas('event', fn ($query) => $query->whereIn('status_event', self::STATUS_BISA_DIBACA))
-            ->where(function ($query) use ($user, $eoIds) {
-                $query->whereNull('divisi_event_id')
-                    ->orWhereHas(
-                        'divisi.anggota',
-                        fn ($anggota) => $anggota->where('users.id', $user->id),
-                    );
-
-                if ($eoIds !== []) {
-                    $query->orWhereHas(
-                        'event',
-                        fn ($event) => $event->whereIn('eo_id', $eoIds),
-                    );
-                }
-            })
             ->with([
                 'event',
-                'divisi.anggota',
                 'pesan' => fn ($pesan) => $pesan->latest('waktu_kirim'),
             ])
             ->latest('tanggal_dibuat')

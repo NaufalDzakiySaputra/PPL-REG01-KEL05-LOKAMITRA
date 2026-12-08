@@ -14,7 +14,6 @@ class GrupChat extends Model
 
     protected $fillable = [
         'event_id',
-        'divisi_event_id',
         'nama_grup',
         'tanggal_dibuat',
     ];
@@ -29,11 +28,6 @@ class GrupChat extends Model
     public function event(): BelongsTo
     {
         return $this->belongsTo(Event::class, 'event_id', 'event_id');
-    }
-
-    public function divisi(): BelongsTo
-    {
-        return $this->belongsTo(DivisiEvent::class, 'divisi_event_id', 'divisi_event_id');
     }
 
     public function pesan(): HasMany
