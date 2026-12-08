@@ -39,6 +39,28 @@ class GroupChatTest extends TestCase
         ]);
     }
 
+    public function test_eo_dapat_membuat_ruang_seluruh_event_dengan_anggota_kosong(): void
+    {
+        // Regresi: frontend selalu mengirim anggota: [], jadi validasi min:1 tidak
+        // boleh gagal untuk lingkup event.
+        [$eo, , $event] = $this->buatEventChat();
+
+        $respons = $this->actingAs($eo)->post('/eo/chat', [
+            'event_id' => $event->event_id,
+            'nama_grup' => 'Ruang seluruh event dari frontend',
+            'lingkup' => 'event',
+            'anggota' => [],
+        ]);
+
+        $respons->assertRedirect();
+
+        $this->assertDatabaseHas('grup_chat', [
+            'nama_grup' => 'Ruang seluruh event dari frontend',
+            'event_id' => $event->event_id,
+            'divisi_event_id' => null,
+        ]);
+    }
+
     public function test_eo_dapat_membuat_ruang_divisi_beserta_anggotanya(): void
     {
         [$eo, , $event] = $this->buatEventChat();

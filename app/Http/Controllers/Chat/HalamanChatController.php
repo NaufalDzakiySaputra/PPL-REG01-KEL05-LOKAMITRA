@@ -105,7 +105,7 @@ class HalamanChatController extends Controller
             'nama_grup' => ['required', 'string', 'max:100'],
             'lingkup' => ['required', 'in:event,divisi'],
             'nama_divisi' => ['required_if:lingkup,divisi', 'nullable', 'string', 'max:100'],
-            'anggota' => ['array', 'required_if:lingkup,divisi', 'min:1'],
+            'anggota' => ['exclude_unless:lingkup,divisi', 'required', 'array', 'min:1'],
             'anggota.*' => ['integer', 'exists:users,id'],
         ]);
 

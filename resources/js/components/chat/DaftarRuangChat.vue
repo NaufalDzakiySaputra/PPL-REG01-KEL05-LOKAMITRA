@@ -189,6 +189,25 @@ function buatRuang(): void {
                         class="flex flex-col gap-3"
                         @submit.prevent="buatRuang"
                     >
+                        <div
+                            v-if="form.hasErrors"
+                            class="rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive"
+                            data-test="ringkasan-error-chat"
+                        >
+                            <p class="font-medium">Periksa kembali formulir:</p>
+                            <ul class="mt-1 list-inside list-disc">
+                                <li
+                                    v-for="(pesan, bidang) in form.errors"
+                                    :key="bidang"
+                                >
+                                    {{
+                                        bidang === 'anggota'
+                                            ? 'Anggota divisi'
+                                            : bidang
+                                    }}: {{ pesan }}
+                                </li>
+                            </ul>
+                        </div>
                         <div class="flex flex-col gap-1.5">
                             <Label for="chat-event">Event</Label>
                             <select
