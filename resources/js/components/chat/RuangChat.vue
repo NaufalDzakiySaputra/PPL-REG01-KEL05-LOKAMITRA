@@ -15,7 +15,7 @@ import type {
     RuangChatDetail,
 } from '@/types/chat';
 
-// Detail ruang chat event/divisi (F-08 / PBI-049).
+// Detail ruang chat event (F-08 / PBI-049).
 // Pesan baru diambil dengan polling ringan tiap lima detik.
 const props = defineProps<{
     ruang: RuangChatDetail;
@@ -132,13 +132,6 @@ onUnmounted(() => {
                     class="mt-1 flex flex-wrap items-center gap-2 text-sm text-neutral-600 dark:text-muted-foreground"
                 >
                     <span>{{ props.ruang.event.nama }}</span>
-                    <span
-                        v-if="props.ruang.divisi"
-                        class="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300"
-                        data-test="badge-divisi"
-                    >
-                        Divisi {{ props.ruang.divisi }}
-                    </span>
                 </p>
             </div>
         </header>

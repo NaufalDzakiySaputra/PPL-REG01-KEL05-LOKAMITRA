@@ -1,4 +1,4 @@
-// Tipe bersama untuk Group Chat event/divisi (F-08 / PBI-049).
+// Tipe bersama untuk Group Chat event (F-08 / PBI-049).
 
 export type PenggunaChat = {
     id: number;
@@ -19,16 +19,9 @@ export type AnggotaChat = {
     peran: string;
 };
 
-export type DivisiEventChat = {
-    id: number;
-    nama: string;
-};
-
 export type EventChat = {
     id: number;
     nama: string;
-    divisi: DivisiEventChat[];
-    anggota: AnggotaChat[];
 };
 
 export type RuangChatRingkas = {
@@ -38,7 +31,6 @@ export type RuangChatRingkas = {
         id: number;
         nama: string;
     };
-    divisi: string | null;
     anggota: number;
     pesan_terakhir: string | null;
     waktu_terakhir: string | null;
@@ -52,7 +44,6 @@ export type RuangChatDetail = {
         id: number;
         nama: string;
     };
-    divisi: string | null;
     anggota: AnggotaChat[];
 };
 

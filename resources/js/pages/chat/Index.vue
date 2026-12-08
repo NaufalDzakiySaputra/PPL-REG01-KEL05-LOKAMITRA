@@ -3,7 +3,7 @@ import { Head } from '@inertiajs/vue3';
 import DaftarRuangChat from '@/components/chat/DaftarRuangChat.vue';
 import type { EventChat, RuangChatRingkas } from '@/types/chat';
 
-// Halaman daftar ruang chat event/divisi (F-08 / PBI-049).
+// Halaman daftar ruang chat event (F-08 / PBI-049).
 // Satu komponen dipakai oleh enam peran.
 defineProps<{
     events: EventChat[];
