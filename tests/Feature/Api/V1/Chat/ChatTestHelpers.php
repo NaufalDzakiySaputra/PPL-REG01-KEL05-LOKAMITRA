@@ -2,7 +2,6 @@
 
 namespace Tests\Feature\Api\V1\Chat;
 
-use App\Models\DivisiEvent;
 use App\Models\Eo;
 use App\Models\Event;
 use App\Models\GrupChat;
@@ -57,37 +56,8 @@ trait ChatTestHelpers
     {
         return GrupChat::create([
             'event_id' => $event->event_id,
-            'divisi_event_id' => null,
             'nama_grup' => $nama,
             'tanggal_dibuat' => now(),
         ]);
-    }
-
-    /** @return array{0: DivisiEvent, 1: GrupChat} */
-    private function buatRuangDivisi(
-        Event $event,
-        string $namaDivisi,
-        array $anggota = [],
-        string $namaRuang = 'Ruang Divisi',
-    ): array {
-        $divisi = DivisiEvent::create([
-            'event_id' => $event->event_id,
-            'nama_divisi' => $namaDivisi,
-        ]);
-
-        if ($anggota !== []) {
-            $divisi->anggota()->sync(
-                array_map(fn (User $user) => $user->id, $anggota),
-            );
-        }
-
-        $grup = GrupChat::create([
-            'event_id' => $event->event_id,
-            'divisi_event_id' => $divisi->divisi_event_id,
-            'nama_grup' => $namaRuang,
-            'tanggal_dibuat' => now(),
-        ]);
-
-        return [$divisi, $grup];
     }
 }

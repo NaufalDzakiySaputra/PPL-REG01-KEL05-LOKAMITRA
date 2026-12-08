@@ -2,7 +2,6 @@
 
 namespace Tests\Feature\Api\V1\Chat;
 
-use App\Models\DivisiEvent;
 use App\Models\Event;
 use App\Models\GrupChat;
 use App\Models\User;
@@ -24,7 +23,6 @@ class GroupChatTest extends TestCase
         $respons = $this->actingAs($eo)->post('/eo/chat', [
             'event_id' => $event->event_id,
             'nama_grup' => 'Koordinasi umum',
-            'lingkup' => 'event',
         ]);
 
         $grup = GrupChat::query()->firstOrFail();
@@ -34,113 +32,8 @@ class GroupChatTest extends TestCase
         $this->assertDatabaseHas('grup_chat', [
             'grup_chat_id' => $grup->grup_chat_id,
             'event_id' => $event->event_id,
-            'divisi_event_id' => null,
             'nama_grup' => 'Koordinasi umum',
         ]);
-    }
-
-    public function test_eo_dapat_membuat_ruang_seluruh_event_dengan_anggota_kosong(): void
-    {
-        // Regresi: frontend selalu mengirim anggota: [], jadi validasi min:1 tidak
-        // boleh gagal untuk lingkup event.
-        [$eo, , $event] = $this->buatEventChat();
-
-        $respons = $this->actingAs($eo)->post('/eo/chat', [
-            'event_id' => $event->event_id,
-            'nama_grup' => 'Ruang seluruh event dari frontend',
-            'lingkup' => 'event',
-            'anggota' => [],
-        ]);
-
-        $respons->assertRedirect();
-
-        $this->assertDatabaseHas('grup_chat', [
-            'nama_grup' => 'Ruang seluruh event dari frontend',
-            'event_id' => $event->event_id,
-            'divisi_event_id' => null,
-        ]);
-    }
-
-    public function test_eo_dapat_membuat_ruang_divisi_beserta_anggotanya(): void
-    {
-        [$eo, , $event] = $this->buatEventChat();
-        $vendor = User::factory()->vendor()->create();
-        $komunitas = User::factory()->komunitas()->create();
-        $this->jadikanPeserta($vendor, $event);
-        $this->jadikanPeserta($komunitas, $event);
-
-        $respons = $this->actingAs($eo)->post('/eo/chat', [
-            'event_id' => $event->event_id,
-            'nama_grup' => 'Ruang konsumsi',
-            'lingkup' => 'divisi',
-            'nama_divisi' => 'Konsumsi',
-            'anggota' => [$vendor->id, $komunitas->id],
-        ]);
-
-        $grup = GrupChat::query()->firstOrFail();
-        $divisi = DivisiEvent::query()->firstOrFail();
-
-        $respons->assertRedirect(route('eo.chat.show', $grup->grup_chat_id));
-
-        $this->assertSame('Konsumsi', $divisi->nama_divisi);
-        $this->assertSame($event->event_id, $divisi->event_id);
-        $this->assertSame($divisi->divisi_event_id, $grup->divisi_event_id);
-        $this->assertDatabaseHas('anggota_divisi', [
-            'divisi_event_id' => $divisi->divisi_event_id,
-            'akun_id' => $vendor->id,
-        ]);
-        $this->assertDatabaseHas('anggota_divisi', [
-            'divisi_event_id' => $divisi->divisi_event_id,
-            'akun_id' => $komunitas->id,
-        ]);
-    }
-
-    public function test_nama_divisi_yang_sudah_ada_dipakai_ulang(): void
-    {
-        [$eo, , $event] = $this->buatEventChat();
-        $vendor = User::factory()->vendor()->create();
-        $komunitas = User::factory()->komunitas()->create();
-        $this->jadikanPeserta($vendor, $event);
-        $this->jadikanPeserta($komunitas, $event);
-
-        $divisi = DivisiEvent::create([
-            'event_id' => $event->event_id,
-            'nama_divisi' => 'Publikasi',
-        ]);
-        $divisi->anggota()->sync([$vendor->id]);
-
-        $this->actingAs($eo)->post('/eo/chat', [
-            'event_id' => $event->event_id,
-            'nama_grup' => 'Ruang publikasi lanjutan',
-            'lingkup' => 'divisi',
-            'nama_divisi' => 'Publikasi',
-            'anggota' => [$komunitas->id],
-        ])->assertRedirect();
-
-        $this->assertSame(1, DivisiEvent::query()->count());
-        $this->assertSame(2, $divisi->anggota()->count());
-        $this->assertDatabaseHas('anggota_divisi', [
-            'divisi_event_id' => $divisi->divisi_event_id,
-            'akun_id' => $vendor->id,
-        ]);
-        $this->assertDatabaseHas('anggota_divisi', [
-            'divisi_event_id' => $divisi->divisi_event_id,
-            'akun_id' => $komunitas->id,
-        ]);
-    }
-
-    public function test_ruang_divisi_wajib_memilih_anggota(): void
-    {
-        [$eo, , $event] = $this->buatEventChat();
-
-        $this->actingAs($eo)->postJson('/eo/chat', [
-            'event_id' => $event->event_id,
-            'nama_grup' => 'Ruang tanpa anggota',
-            'lingkup' => 'divisi',
-            'nama_divisi' => 'Konsumsi',
-        ])->assertUnprocessable()->assertJsonValidationErrors('anggota');
-
-        $this->assertDatabaseCount('grup_chat', 0);
     }
 
     public function test_nama_ruang_wajib_diisi(): void
@@ -150,25 +43,17 @@ class GroupChatTest extends TestCase
         $this->actingAs($eo)->postJson('/eo/chat', [
             'event_id' => $event->event_id,
             'nama_grup' => '',
-            'lingkup' => 'event',
         ])->assertUnprocessable()->assertJsonValidationErrors('nama_grup');
     }
 
-    public function test_anggota_divisi_harus_peserta_event_yang_diterima(): void
+    public function test_event_id_wajib_diisi(): void
     {
-        [$eo, , $event] = $this->buatEventChat();
-        $pendaftar = User::factory()->vendor()->create();
-        $this->jadikanPeserta($pendaftar, $event, 'menunggu');
+        [$eo] = $this->buatEventChat();
 
         $this->actingAs($eo)->postJson('/eo/chat', [
-            'event_id' => $event->event_id,
-            'nama_grup' => 'Ruang anggota tidak sah',
-            'lingkup' => 'divisi',
-            'nama_divisi' => 'Konsumsi',
-            'anggota' => [$pendaftar->id],
-        ])->assertUnprocessable()->assertJsonValidationErrors('anggota');
-
-        $this->assertDatabaseCount('divisi_event', 0);
+            'event_id' => '',
+            'nama_grup' => 'Ruang tanpa event',
+        ])->assertUnprocessable()->assertJsonValidationErrors('event_id');
     }
 
     public function test_eo_lain_tidak_dapat_membuat_ruang_pada_event_orang_lain(): void
@@ -179,7 +64,6 @@ class GroupChatTest extends TestCase
         $this->actingAs($eoLain)->post('/eo/chat', [
             'event_id' => $event->event_id,
             'nama_grup' => 'Ruang EO lain',
-            'lingkup' => 'event',
         ])->assertForbidden();
 
         $this->assertDatabaseCount('grup_chat', 0);
@@ -199,39 +83,22 @@ class GroupChatTest extends TestCase
     public function test_daftar_ruang_hanya_memuat_ruang_yang_boleh_diakses(): void
     {
         [$eo, , $event] = $this->buatEventChat();
-        $vendorDivisi = User::factory()->vendor()->create();
-        $vendorBiasa = User::factory()->vendor()->create();
+        $vendor = User::factory()->vendor()->create();
         $vendorLuar = User::factory()->vendor()->create();
-        $this->jadikanPeserta($vendorDivisi, $event);
-        $this->jadikanPeserta($vendorBiasa, $event);
+        $this->jadikanPeserta($vendor, $event);
 
         $this->buatRuangEvent($event, 'Ruang seluruh peserta');
-        $this->buatRuangDivisi($event, 'Konsumsi', [$vendorDivisi], 'Ruang konsumsi');
 
         [, , $eventLain] = $this->buatEventChat('Event Chat Lain');
         $this->buatRuangEvent($eventLain, 'Ruang event lain');
 
-        $this->actingAs($vendorDivisi)
+        $this->actingAs($vendor)
             ->get('/vendor/chat')
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->component('chat/Index')
                 ->where('awalan', 'vendor')
                 ->where('bolehBuatRuang', false)
-                ->has('ruang', 2)
-                ->where(
-                    'ruang',
-                    fn ($ruang) => collect($ruang)
-                        ->pluck('divisi')
-                        ->filter()
-                        ->values()
-                        ->all() === ['Konsumsi'],
-                ));
-
-        $this->actingAs($vendorBiasa)
-            ->get('/vendor/chat')
-            ->assertOk()
-            ->assertInertia(fn (Assert $page) => $page
                 ->has('ruang', 1)
                 ->where('ruang.0.nama', 'Ruang seluruh peserta'));
 
@@ -245,44 +112,9 @@ class GroupChatTest extends TestCase
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->where('bolehBuatRuang', true)
-                ->has('ruang', 2)
+                ->has('ruang', 1)
                 ->has('events', 1)
                 ->where('events.0.id', $event->event_id));
-    }
-
-    public function test_anggota_divisi_dapat_membuka_ruang_divisi(): void
-    {
-        [$eo, , $event] = $this->buatEventChat();
-        $anggotaDivisi = User::factory()->vendor()->create();
-        $anggotaEvent = User::factory()->komunitas()->create();
-        $this->jadikanPeserta($anggotaDivisi, $event);
-        $this->jadikanPeserta($anggotaEvent, $event);
-
-        [, $grup] = $this->buatRuangDivisi(
-            $event,
-            'Acara',
-            [$anggotaDivisi],
-            'Ruang divisi acara',
-        );
-
-        $this->actingAs($anggotaDivisi)
-            ->get("/vendor/chat/{$grup->grup_chat_id}")
-            ->assertOk()
-            ->assertInertia(fn (Assert $page) => $page
-                ->component('chat/Show')
-                ->where('ruang.id', $grup->grup_chat_id)
-                ->where('ruang.divisi', 'Acara')
-                ->where('bolehKirim', true)
-                ->has('ruang.anggota', 1)
-                ->where('ruang.anggota.0.id', $anggotaDivisi->id));
-
-        $this->actingAs($anggotaEvent)
-            ->get("/komunitas/chat/{$grup->grup_chat_id}")
-            ->assertNotFound();
-
-        $this->actingAs($eo)
-            ->get("/eo/chat/{$grup->grup_chat_id}")
-            ->assertOk();
     }
 
     public function test_ruang_event_dapat_dibuka_semua_anggota_event(): void
@@ -298,7 +130,8 @@ class GroupChatTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page
                 ->component('chat/Show')
                 ->where('ruang.nama', 'Ruang seluruh peserta')
-                ->where('ruang.divisi', null));
+                ->has('ruang.anggota', 1)
+                ->where('ruang.anggota.0.id', $vendor->id));
     }
 
     public function test_bukan_peserta_event_tidak_dapat_membuka_ruang(): void
@@ -434,7 +267,9 @@ class GroupChatTest extends TestCase
     {
         [, , $event] = $this->buatEventChat();
         $vendor = User::factory()->vendor()->create();
+        $komunitas = User::factory()->komunitas()->create();
         $this->jadikanPeserta($vendor, $event);
+        $this->jadikanPeserta($komunitas, $event);
         $grup = $this->buatRuangEvent($event, 'Ruang koordinasi');
 
         $this->actingAs($vendor)
@@ -451,8 +286,7 @@ class GroupChatTest extends TestCase
                 ->where('ruang.nama', 'Ruang koordinasi')
                 ->has('pesan', 1)
                 ->where('pesan.0.isi_pesan', 'Pesan pertama.')
-                ->has('ruang.anggota', 1)
-                ->where('ruang.anggota.0.id', $vendor->id));
+                ->has('ruang.anggota', 2));
     }
 
     public function test_tamu_diarahkan_ke_halaman_login(): void
