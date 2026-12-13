@@ -21,6 +21,7 @@ use App\Http\Controllers\Api\V1\PasswordController;
 use App\Http\Controllers\Api\V1\ProfileController;
 use App\Http\Controllers\Api\V1\Publik\EventController as EventPublikController;
 use App\Http\Controllers\Api\V1\RoleProfileController;
+use App\Http\Controllers\Api\V1\Vendor\PartnershipRequestController as VendorPartnershipRequestController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -176,6 +177,9 @@ Route::prefix('v1')->middleware('web')->group(function () {
             Route::get('/events/options', [EventOptionController::class, 'index'])
                 ->name('events.options');
 
+            Route::get('/partnership-requests', [PartnershipRequestController::class, 'index'])
+                ->name('partnership-requests.index');
+
             Route::post('/partnership-requests', [PartnershipRequestController::class, 'store'])
                 ->name('partnership-requests.store');
 
@@ -225,6 +229,20 @@ Route::prefix('v1')->middleware('web')->group(function () {
                 ->whereNumber(['event', 'kontak'])
                 ->name('events.kontak-darurat.destroy');
         });
+
+        // Ajakan kerja sama untuk vendor (F-08 / PBI-051): lihat ajakan masuk
+        // lalu terima atau tolak setelah negosiasi.
+        Route::middleware('role:vendor')
+            ->prefix('vendor')
+            ->name('api.v1.vendor.')
+            ->group(function () {
+                Route::get('/partnership-requests', [VendorPartnershipRequestController::class, 'index'])
+                    ->name('partnership-requests.index');
+
+                Route::patch('/partnership-requests/{permintaan}/keputusan', [VendorPartnershipRequestController::class, 'keputusan'])
+                    ->whereNumber('permintaan')
+                    ->name('partnership-requests.keputusan');
+            });
 
         // Modul Admin.
         Route::middleware('role:admin')->group(function () {

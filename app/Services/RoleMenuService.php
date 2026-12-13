@@ -20,6 +20,7 @@ class RoleMenuService
     private const MODUL = [
         'events.index' => ['Event', 'event'],
         'stakeholders.index' => ['Stakeholder', 'stakeholder'],
+        'kerja-sama.index' => ['Kerja Sama', 'kerja-sama'],
         'forum.index' => ['Forum Diskusi', 'forum'],
         'chat.index' => ['Group Chat', 'chat'],
         'dokumen.index' => ['Dokumen', 'dokumen'],
@@ -32,7 +33,7 @@ class RoleMenuService
 
     // Modul yang tampil per kelompok role (urutan = urutan di sidebar).
     private const MODUL_EO = [
-        'events.index', 'stakeholders.index', 'forum.index', 'chat.index', 'dokumen.index',
+        'events.index', 'stakeholders.index', 'kerja-sama.index', 'forum.index', 'chat.index', 'dokumen.index',
         'tugas.index', 'timeline.index', 'pengumuman.index', 'laporan.index', 'riwayat.index',
     ];
 
@@ -41,12 +42,18 @@ class RoleMenuService
         'tugas.index', 'timeline.index', 'pengumuman.index', 'riwayat.index',
     ];
 
+    private const MODUL_VENDOR = [
+        'events.index', 'kerja-sama.index', 'forum.index', 'chat.index', 'dokumen.index',
+        'tugas.index', 'timeline.index', 'pengumuman.index', 'riwayat.index',
+    ];
+
     public function untuk(User $user): array
     {
         return match ($user->role) {
             User::ROLE_ADMIN => $this->admin(),
             User::ROLE_EO => $this->peran($user, self::MODUL_EO, true),
-            User::ROLE_VENDOR, User::ROLE_PEMDA, User::ROLE_KOMUNITAS,
+            User::ROLE_VENDOR => $this->peran($user, self::MODUL_VENDOR, true),
+            User::ROLE_PEMDA, User::ROLE_KOMUNITAS,
             User::ROLE_AKADEMISI, User::ROLE_MEDIA => $this->peran($user, self::MODUL_MITRA, true),
             default => ['panel' => null, 'tema' => 'terang', 'peranLabel' => '', 'items' => []],
         };

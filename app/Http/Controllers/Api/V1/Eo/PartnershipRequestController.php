@@ -11,6 +11,40 @@ use Illuminate\Http\Request;
 
 class PartnershipRequestController extends Controller
 {
+    public function index(Request $request): JsonResponse
+    {
+        $eo = $request->user()->eo;
+
+        abort_if($eo === null, 403, 'Profil EO tidak ditemukan.');
+
+        $permintaan = PermintaanKerjaSama::query()
+            ->with([
+                'event:event_id,nama_event,status_event',
+                'stakeholder:id,name,role',
+            ])
+            ->whereHas('event', fn ($query) => $query->where('eo_id', $eo->eo_id))
+            ->latest()
+            ->get()
+            ->map(fn (PermintaanKerjaSama $p) => [
+                'id' => $p->id,
+                'event' => $p->event ? [
+                    'id' => $p->event->event_id,
+                    'nama' => $p->event->nama_event,
+                ] : null,
+                'stakeholder' => $p->stakeholder ? [
+                    'id' => $p->stakeholder->id,
+                    'nama' => $p->stakeholder->name,
+                    'kategori' => config('lokamitra.peran_registrasi.'.$p->stakeholder->role, ucfirst($p->stakeholder->role)),
+                ] : null,
+                'pesan' => $p->pesan,
+                'status' => $p->status,
+                'tanggal_respons' => $p->tanggal_respons?->toIso8601String(),
+                'catatan_respons' => $p->catatan_respons,
+            ]);
+
+        return response()->json(['data' => $permintaan]);
+    }
+
     public function store(Request $request): JsonResponse
     {
         $validated = $request->validate([
@@ -50,8 +84,7 @@ class PartnershipRequestController extends Controller
         $stakeholderValid = User::query()
             ->whereKey($validated['stakeholder_akun_id'])
             ->where('status_akun', User::STATUS_AKTIF)
-            ->whereHas($kategori[$role], fn ($query) =>
-                $query->where('status_verifikasi', 'disetujui')
+            ->whereHas($kategori[$role], fn ($query) => $query->where('status_verifikasi', 'disetujui')
             )
             ->exists();
 
