@@ -11,6 +11,7 @@ use App\Http\Controllers\Chat\HalamanChatController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Eo\DashboardController as EoDashboardController;
 use App\Http\Controllers\Eo\EventController as EoEventController;
+use App\Http\Controllers\Eo\PartnershipController as EoPartnershipController;
 use App\Http\Controllers\Eo\StakeholderController as EoStakeholderController;
 use App\Http\Controllers\Eo\TimelineController as EoTimelineController;
 use App\Http\Controllers\Forum\HalamanForumController;
@@ -26,6 +27,7 @@ use App\Http\Controllers\Pengunjung\EventPublikController;
 use App\Http\Controllers\Settings\RoleProfileController;
 use App\Http\Controllers\Vendor\DashboardController as VendorDashboardController;
 use App\Http\Controllers\Vendor\EventController as VendorEventController;
+use App\Http\Controllers\Vendor\PartnershipController as VendorPartnershipController;
 use App\Http\Middleware\PreventBackHistory;
 use Illuminate\Support\Facades\Route;
 use Laravel\Fortify\Http\Controllers\AuthenticatedSessionController as FortifyAuthenticatedSessionController;
@@ -130,6 +132,10 @@ Route::middleware(['auth', PreventBackHistory::class])->group(function () {
         Route::get('/stakeholders', [EoStakeholderController::class, 'index'])
             ->name('stakeholders.index');
 
+        // Keputusan kerja sama (F-08 / PBI-051): status ajakan yang dikirim EO.
+        Route::get('/kerja-sama', [EoPartnershipController::class, 'index'])
+            ->name('kerja-sama.index');
+
         // Detail stakeholder
         Route::get('/stakeholders/{type}/{user}', [EoStakeholderController::class, 'show'])
             ->whereIn('type', ['pemda', 'vendor', 'komunitas', 'akademisi', 'media'])
@@ -154,6 +160,10 @@ Route::middleware(['auth', PreventBackHistory::class])->group(function () {
         // Timeline & Kalender: rundown dan jadwal event yang diikuti (F-11 / PBI-072)
         Route::get('/timeline', [MitraTimelineController::class, 'index'])
             ->name('timeline.index');
+
+        // Keputusan kerja sama (F-08 / PBI-051): terima/tolak ajakan EO.
+        Route::get('/kerja-sama', [VendorPartnershipController::class, 'index'])
+            ->name('kerja-sama.index');
     });
 
     Route::get('/pemda/dashboard', PemdaDashboardController::class)

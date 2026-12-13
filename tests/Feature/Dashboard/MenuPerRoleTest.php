@@ -33,7 +33,7 @@ class MenuPerRoleTest extends TestCase
                 ->where('menu.tema', 'terang')
                 ->where('menu.items.0.href', '/eo/dashboard')
                 ->where('menu.items.1.label', 'Event')
-                ->has('menu.items', 12)); // dashboard + 10 modul + profil peran
+                ->has('menu.items', 13)); // dashboard + 11 modul + profil peran
     }
 
     public function test_item_modul_bernilai_null_selama_route_belum_ada_dan_aktif_setelahnya(): void
