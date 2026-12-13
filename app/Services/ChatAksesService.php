@@ -28,6 +28,22 @@ class ChatAksesService
         Event::STATUS_DIPUBLIKASIKAN,
     ];
 
+    /** Role mitra yang ikut memakai group chat. */
+    private const ROLE_MITRA = [
+        User::ROLE_VENDOR,
+        User::ROLE_PEMDA,
+        User::ROLE_KOMUNITAS,
+        User::ROLE_AKADEMISI,
+        User::ROLE_MEDIA,
+    ];
+
+    /**
+     * Sementara false: alur pendaftaran peserta event belum tersedia di web,
+     * sehingga mitra tidak akan pernah punya keanggotaan "diterima".
+     * Kembalikan ke true setelah pendaftaran event dibuat.
+     */
+    private const WAJIB_ANGGOTA_EVENT = false;
+
     public function bolehMengakses(User $user, GrupChat $grup): bool
     {
         $event = $grup->event;
@@ -37,6 +53,10 @@ class ChatAksesService
         }
 
         if ($this->adalahPemilikEvent($user, $event)) {
+            return true;
+        }
+
+        if (! self::WAJIB_ANGGOTA_EVENT && $this->adalahMitra($user)) {
             return true;
         }
 
@@ -82,12 +102,30 @@ class ChatAksesService
         );
     }
 
+    /** Hanya EO pemilik event yang boleh menghapus ruang chat. */
+    public function pastikanBolehMenghapus(User $user, GrupChat $grup): void
+    {
+        $event = $grup->event;
+
+        abort_unless(
+            $event !== null && $this->adalahPemilikEvent($user, $event),
+            403,
+            'Hanya EO pemilik event yang dapat menghapus ruang chat.',
+        );
+    }
+
     public function adalahPemilikEvent(User $user, Event $event): bool
     {
         return Eo::query()
             ->where('akun_id', $user->id)
             ->whereKey($event->eo_id)
             ->exists();
+    }
+
+    /** Apakah akun termasuk salah satu role mitra group chat. */
+    public function adalahMitra(User $user): bool
+    {
+        return in_array($user->role, self::ROLE_MITRA, true);
     }
 
     /**
@@ -117,6 +155,18 @@ class ChatAksesService
      */
     public function ruangUntuk(User $user): Collection
     {
+        // Sementara: mitra melihat semua ruang karena pendaftaran event belum ada.
+        if (! self::WAJIB_ANGGOTA_EVENT && $this->adalahMitra($user)) {
+            return GrupChat::query()
+                ->whereHas('event', fn ($query) => $query->whereIn('status_event', self::STATUS_BISA_DIBACA))
+                ->with([
+                    'event',
+                    'pesan' => fn ($pesan) => $pesan->latest('waktu_kirim'),
+                ])
+                ->latest('tanggal_dibuat')
+                ->get();
+        }
+
         $eoIds = Eo::query()->where('akun_id', $user->id)->pluck('eo_id')->all();
 
         $eventIds = KeanggotaanEvent::query()
