@@ -264,6 +264,11 @@ Route::middleware(['auth', PreventBackHistory::class])->group(function () {
         ->middleware('role:eo')
         ->name('eo.chat.store');
 
+    Route::delete('/eo/chat/{grup}', [HalamanChatController::class, 'destroy'])
+        ->whereNumber('grup')
+        ->middleware('role:eo')
+        ->name('eo.chat.destroy');
+
     Route::get('/pengunjung/dashboard', PengunjungDashboardController::class)
         ->middleware('role:pengunjung')
         ->name('pengunjung.dashboard');
