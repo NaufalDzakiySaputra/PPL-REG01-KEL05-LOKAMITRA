@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Link, useForm } from '@inertiajs/vue3';
-import { MessageSquare, Plus, Users } from '@lucide/vue';
+import { MessageSquare, Plus, Trash2, Users } from '@lucide/vue';
 import { computed, ref, watch } from 'vue';
 import InputError from '@/components/InputError.vue';
 import DashCard from '@/components/dashboard/DashCard.vue';
@@ -37,6 +37,20 @@ function buatRuang(): void {
             form.reset('nama_grup');
         },
     });
+}
+
+const hapusForm = useForm({});
+
+function hapusRuang(item: RuangChatRingkas): void {
+    if (
+        !window.confirm(
+            `Hapus ruang "${item.nama}"? Semua pesan di dalamnya ikut terhapus.`,
+        )
+    ) {
+        return;
+    }
+
+    hapusForm.delete(`/eo/chat/${item.id}`, { preserveScroll: true });
 }
 </script>
 
@@ -80,10 +94,14 @@ function buatRuang(): void {
                     class="divide-y divide-neutral-200/80"
                     data-test="daftar-ruang-chat"
                 >
-                    <li v-for="item in props.ruang" :key="item.id" class="py-3">
+                    <li
+                        v-for="item in props.ruang"
+                        :key="item.id"
+                        class="flex items-start justify-between gap-3 py-3"
+                    >
                         <Link
                             :href="item.href"
-                            class="group flex items-start gap-3"
+                            class="group flex min-w-0 flex-1 items-start gap-3"
                             :data-test="`ruang-chat-${item.id}`"
                         >
                             <span
@@ -122,6 +140,18 @@ function buatRuang(): void {
                                 </span>
                             </span>
                         </Link>
+                        <Button
+                            v-if="props.bolehBuatRuang"
+                            variant="ghost"
+                            size="icon-sm"
+                            class="text-destructive hover:text-destructive"
+                            :disabled="hapusForm.processing"
+                            :aria-label="`Hapus ruang ${item.nama}`"
+                            :data-test="`hapus-ruang-chat-${item.id}`"
+                            @click="hapusRuang(item)"
+                        >
+                            <Trash2 class="size-4" />
+                        </Button>
                     </li>
                 </ul>
 

@@ -99,6 +99,18 @@ class HalamanChatController extends Controller
             ->with('status', 'Ruang chat berhasil dibuat.');
     }
 
+    public function destroy(Request $request, GrupChat $grup, ChatAksesService $akses): RedirectResponse
+    {
+        $user = $request->user();
+        $akses->pastikanBolehMenghapus($user, $grup);
+
+        $grup->delete();
+
+        return redirect()
+            ->route($user->role.'.chat.index')
+            ->with('status', 'Ruang chat berhasil dihapus.');
+    }
+
     private function ringkasRuang(GrupChat $grup, User $user): array
     {
         $terakhir = $grup->pesan->first();

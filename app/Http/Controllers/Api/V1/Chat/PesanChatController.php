@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1\Chat;
 
+use App\Events\PesanDikirim;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\PesanChatResource;
 use App\Models\GrupChat;
@@ -52,6 +53,9 @@ class PesanChatController extends Controller
             'isi_pesan' => $data['isi_pesan'],
             'waktu_kirim' => now(),
         ]);
+
+        // Broadcast pesan ke semua anggota ruang (kecuali pengirim)
+        broadcast(new PesanDikirim($pesan))->toOthers();
 
         return response()->json([
             'message' => 'Pesan berhasil dikirim.',

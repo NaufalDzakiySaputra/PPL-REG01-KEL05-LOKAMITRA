@@ -36,6 +36,59 @@ class GroupChatTest extends TestCase
         ]);
     }
 
+    public function test_eo_dapat_menghapus_ruang_chat_beserta_pesannya(): void
+    {
+        [$eo, , $event] = $this->buatEventChat();
+        $vendor = User::factory()->vendor()->create();
+        $this->jadikanPeserta($vendor, $event);
+        $grup = $this->buatRuangEvent($event, 'Ruang akan dihapus');
+
+        $this->actingAs($vendor)
+            ->postJson("/api/v1/chat/{$grup->grup_chat_id}/pesan", [
+                'isi_pesan' => 'Pesan yang ikut terhapus.',
+            ])
+            ->assertCreated();
+
+        $this->actingAs($eo)
+            ->delete("/eo/chat/{$grup->grup_chat_id}")
+            ->assertRedirect(route('eo.chat.index'));
+
+        $this->assertDatabaseMissing('grup_chat', [
+            'grup_chat_id' => $grup->grup_chat_id,
+        ]);
+        $this->assertDatabaseCount('pesan_chat', 0);
+    }
+
+    public function test_eo_lain_tidak_dapat_menghapus_ruang_chat(): void
+    {
+        [, , $event] = $this->buatEventChat();
+        $grup = $this->buatRuangEvent($event);
+        $eoLain = User::factory()->eo()->create();
+
+        $this->actingAs($eoLain)
+            ->delete("/eo/chat/{$grup->grup_chat_id}")
+            ->assertForbidden();
+
+        $this->assertDatabaseHas('grup_chat', [
+            'grup_chat_id' => $grup->grup_chat_id,
+        ]);
+    }
+
+    public function test_mitra_tidak_dapat_menghapus_ruang_chat(): void
+    {
+        [, , $event] = $this->buatEventChat();
+        $grup = $this->buatRuangEvent($event);
+        $vendor = User::factory()->vendor()->create();
+
+        $this->actingAs($vendor)
+            ->delete("/eo/chat/{$grup->grup_chat_id}")
+            ->assertForbidden();
+
+        $this->assertDatabaseHas('grup_chat', [
+            'grup_chat_id' => $grup->grup_chat_id,
+        ]);
+    }
+
     public function test_nama_ruang_wajib_diisi(): void
     {
         [$eo, , $event] = $this->buatEventChat();
@@ -89,7 +142,10 @@ class GroupChatTest extends TestCase
 
         $this->buatRuangEvent($event, 'Ruang seluruh peserta');
 
-        [, , $eventLain] = $this->buatEventChat('Event Chat Lain');
+        [, , $eventLain] = $this->buatEventChat(
+            Event::STATUS_DIPUBLIKASIKAN,
+            'Event Chat Lain',
+        );
         $this->buatRuangEvent($eventLain, 'Ruang event lain');
 
         $this->actingAs($vendor)
@@ -99,13 +155,14 @@ class GroupChatTest extends TestCase
                 ->component('chat/Index')
                 ->where('awalan', 'vendor')
                 ->where('bolehBuatRuang', false)
-                ->has('ruang', 1)
-                ->where('ruang.0.nama', 'Ruang seluruh peserta'));
+                ->has('ruang', 2));
 
+        // Sementara: pendaftaran event belum ada, jadi mitra non-peserta
+        // tetap melihat semua ruang dari event yang bisa dibaca.
         $this->actingAs($vendorLuar)
             ->get('/vendor/chat')
             ->assertOk()
-            ->assertInertia(fn (Assert $page) => $page->has('ruang', 0));
+            ->assertInertia(fn (Assert $page) => $page->has('ruang', 2));
 
         $this->actingAs($eo)
             ->get('/eo/chat')
@@ -134,14 +191,26 @@ class GroupChatTest extends TestCase
                 ->where('ruang.anggota.0.id', $vendor->id));
     }
 
-    public function test_bukan_peserta_event_tidak_dapat_membuka_ruang(): void
+    public function test_mitra_non_peserta_tetap_dapat_membuka_ruang_selama_pendaftaran_belum_ada(): void
     {
         [, , $event] = $this->buatEventChat();
         $grup = $this->buatRuangEvent($event);
         $orangLuar = User::factory()->media()->create();
 
+        // Sementara: pendaftaran event belum ada di web.
         $this->actingAs($orangLuar)
             ->get("/media/chat/{$grup->grup_chat_id}")
+            ->assertOk();
+    }
+
+    public function test_admin_tidak_dapat_membuka_ruang_chat(): void
+    {
+        [, , $event] = $this->buatEventChat();
+        $grup = $this->buatRuangEvent($event);
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin)
+            ->get("/admin/chat/{$grup->grup_chat_id}")
             ->assertNotFound();
     }
 
@@ -191,17 +260,31 @@ class GroupChatTest extends TestCase
         $this->assertDatabaseCount('pesan_chat', 0);
     }
 
-    public function test_orang_luar_tidak_dapat_mengirim_pesan(): void
+    public function test_mitra_non_peserta_dapat_mengirim_pesan_selama_pendaftaran_belum_ada(): void
     {
         [, , $event] = $this->buatEventChat();
         $grup = $this->buatRuangEvent($event);
         $orangLuar = User::factory()->pemda()->create();
 
+        // Sementara: pendaftaran event belum ada di web.
         $this->actingAs($orangLuar)
             ->postJson("/api/v1/chat/{$grup->grup_chat_id}/pesan", [
-                'isi_pesan' => 'Pesan dari luar ruang.',
+                'isi_pesan' => 'Pesan dari mitra non-peserta.',
             ])
-            ->assertNotFound();
+            ->assertCreated();
+    }
+
+    public function test_admin_tidak_dapat_mengirim_pesan(): void
+    {
+        [, , $event] = $this->buatEventChat();
+        $grup = $this->buatRuangEvent($event);
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin)
+            ->postJson("/api/v1/chat/{$grup->grup_chat_id}/pesan", [
+                'isi_pesan' => 'Pesan admin.',
+            ])
+            ->assertForbidden();
 
         $this->assertDatabaseCount('pesan_chat', 0);
     }
