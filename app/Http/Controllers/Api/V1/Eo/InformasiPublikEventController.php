@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1\Eo;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Eo\StoreDokumenEventRequest;
 use App\Http\Requests\Eo\StoreKontakDaruratRequest;
+use App\Http\Requests\Eo\StoreMateriPromosiRequest;
 use App\Http\Requests\Eo\StorePermohonanIzinRequest;
 use App\Http\Requests\Eo\StoreRundownRequest;
 use App\Http\Requests\Eo\UpdateDokumenEventRequest;
@@ -20,6 +21,7 @@ use App\Models\Timeline;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Throwable;
 
 class InformasiPublikEventController extends Controller
 {
@@ -48,6 +50,17 @@ class InformasiPublikEventController extends Controller
                         DokumenEvent::JENIS_PERMOHONAN_IZIN
                     )
                     ->orderByDesc('tanggal_upload')
+                    ->get()
+                    ->map(fn (DokumenEvent $dokumen) => [
+                        'id' => $dokumen->dokumen_event_id,
+                        'nama' => $dokumen->nama_dokumen,
+                        'jenis' => $dokumen->jenis,
+                        'diunggah_pada' => $dokumen->tanggal_upload?->toIso8601String(),
+                    ])
+                    ->all(),
+
+                'materi_promosi' => $event->dokumen()
+                    ->materiPromosiEvent()
                     ->get()
                     ->map(fn (DokumenEvent $dokumen) => [
                         'id' => $dokumen->dokumen_event_id,
@@ -157,6 +170,48 @@ class InformasiPublikEventController extends Controller
 
         return response()->json([
             'message' => 'Berkas permohonan izin berhasil diunggah.',
+            'data' => [
+                'id' => $dokumen->dokumen_event_id,
+                'nama' => $dokumen->nama_dokumen,
+                'jenis' => $dokumen->jenis,
+                'diunggah_pada' => $dokumen->tanggal_upload?->toIso8601String(),
+            ],
+        ], 201);
+    }
+
+    public function storeMateriPromosi(
+        StoreMateriPromosiRequest $request,
+        Event $event
+    ): JsonResponse {
+        $file = $request->file('file');
+
+        $lokasi = $file->store(
+            "dokumen-event/{$event->event_id}/materi-promosi",
+            'local'
+        );
+
+        if (! $lokasi) {
+            return response()->json([
+                'message' => 'Materi promosi gagal disimpan. Silakan coba kembali.',
+            ], 500);
+        }
+
+        try {
+            $dokumen = $event->dokumen()->create([
+                'pengunggah_akun_id' => $request->user()->id,
+                'nama_dokumen' => $request->validated('nama_dokumen'),
+                'jenis' => DokumenEvent::JENIS_MATERI_PROMOSI,
+                'lokasi_file' => $lokasi,
+                'tanggal_upload' => now(),
+            ]);
+        } catch (Throwable $exception) {
+            Storage::disk('local')->delete($lokasi);
+
+            throw $exception;
+        }
+
+        return response()->json([
+            'message' => 'Materi promosi berhasil diunggah.',
             'data' => [
                 'id' => $dokumen->dokumen_event_id,
                 'nama' => $dokumen->nama_dokumen,

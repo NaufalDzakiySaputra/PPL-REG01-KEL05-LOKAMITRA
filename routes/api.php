@@ -18,6 +18,7 @@ use App\Http\Controllers\Api\V1\Eo\StakeholderController;
 use App\Http\Controllers\Api\V1\Forum\LampiranController;
 use App\Http\Controllers\Api\V1\Forum\PesanController;
 use App\Http\Controllers\Api\V1\Forum\TopikController;
+use App\Http\Controllers\Api\V1\Media\MateriPromosiController;
 use App\Http\Controllers\Api\V1\PasswordController;
 use App\Http\Controllers\Api\V1\ProfileController;
 use App\Http\Controllers\Api\V1\Publik\EventController as EventPublikController;
@@ -194,6 +195,14 @@ Route::prefix('v1')->middleware('web')->group(function () {
                 ->whereNumber('event')
                 ->name('events.permohonan-izin.store');
 
+            // PBI-060: Unggah materi promosi untuk Media.
+            Route::post(
+                '/events/{event}/materi-promosi',
+                [InformasiPublikEventController::class, 'storeMateriPromosi']
+            )
+                ->whereNumber('event')
+                ->name('events.materi-promosi.store');
+
             // Informasi publik event (PBI-035, PBI-036): rundown, layout/dokumen,
             // regulasi, dan kontak darurat.
             Route::get('/events/{event}/informasi-publik', [InformasiPublikEventController::class, 'show'])
@@ -364,5 +373,18 @@ Route::prefix('v1')->middleware('web')->group(function () {
             )
             ->whereNumber(['event', 'dokumen'])
             ->name('api.v1.events.dokumen-kajian.download');
+
+        // PBI-060: Media peserta event mengunduh materi promosi.
+        Route::middleware('role:media')
+            ->prefix('media')
+            ->name('api.v1.media.')
+            ->group(function () {
+                Route::get(
+                    '/events/{event}/materi-promosi/{dokumen}/download',
+                    [MateriPromosiController::class, 'download']
+                )
+                    ->whereNumber(['event', 'dokumen'])
+                    ->name('events.materi-promosi.download');
+            });
     });
 });

@@ -141,4 +141,38 @@ class EventShowTest extends TestCase
                 ->where('event.kajian_akademisi.0.nama', 'Kajian Akademisi Diterima')
                 ->where('event.kajian_akademisi.0.pengunggah', $akademisiDiterima->name));
     }
+
+    public function test_halaman_detail_eo_menampilkan_materi_promosi_yang_diunggah(): void
+    {
+        [$userEo, $eo] = $this->eoAktif();
+        $event = $this->buatEvent($eo);
+
+        $materi = DokumenEvent::create([
+            'event_id' => $event->event_id,
+            'pengunggah_akun_id' => $userEo->id,
+            'nama_dokumen' => 'Poster Publikasi.png',
+            'jenis' => DokumenEvent::JENIS_MATERI_PROMOSI,
+            'lokasi_file' => 'dokumen-event/poster.png',
+            'tanggal_upload' => now(),
+        ]);
+
+        DokumenEvent::create([
+            'event_id' => $event->event_id,
+            'pengunggah_akun_id' => $userEo->id,
+            'nama_dokumen' => 'Denah Event.pdf',
+            'jenis' => DokumenEvent::JENIS_LAYOUT,
+            'lokasi_file' => 'dokumen-event/denah.pdf',
+            'tanggal_upload' => now(),
+        ]);
+
+        $this->actingAs($userEo)
+            ->get(route('eo.events.show', $event))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('eo/events/Show')
+                ->has('event.materi_promosi', 1)
+                ->where('event.materi_promosi.0.id', $materi->dokumen_event_id)
+                ->where('event.materi_promosi.0.nama', 'Poster Publikasi.png')
+                ->where('event.materi_promosi.0.jenis', DokumenEvent::JENIS_MATERI_PROMOSI));
+    }
 }
