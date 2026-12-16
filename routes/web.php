@@ -127,6 +127,13 @@ Route::middleware(['auth', PreventBackHistory::class])->group(function () {
         Route::get('/events/{event}/ubah', [EoEventController::class, 'edit'])->whereNumber('event')->name('events.edit');
 
         Route::get('/timeline', [EoTimelineController::class, 'index'])->name('timeline.index');
+        // PBI-057: EO mengunduh surat izin yang telah diproses Pemda.
+        Route::get(
+            '/events/{event}/surat-izin/{dokumen}/download',
+            [EoEventController::class, 'downloadSuratIzin']
+        )
+            ->whereNumber(['event', 'dokumen'])
+            ->name('events.surat-izin.download');
 
         // Direktori stakeholder
         Route::get('/stakeholders', [EoStakeholderController::class, 'index'])

@@ -58,10 +58,13 @@ class EventPublikController extends Controller
 
         // Dokumen permohonan izin tidak boleh diunduh publik.
         abort_unless(
-            $dokumen->jenis !== DokumenEvent::JENIS_PERMOHONAN_IZIN,
+            in_array(
+                $dokumen->jenis,
+                DokumenEvent::DAFTAR_JENIS_PUBLIK,
+                true
+            ),
             404
         );
-
         // Pastikan event masih dipublikasikan.
         abort_unless(
             $event->status_event === Event::STATUS_DIPUBLIKASIKAN

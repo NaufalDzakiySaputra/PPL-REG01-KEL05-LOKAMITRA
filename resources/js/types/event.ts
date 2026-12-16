@@ -54,6 +54,13 @@ export type ButirDokumenPermohonanIzin = {
     unduh_url: string;
 };
 
+export type ButirDokumenSuratIzin = {
+    id: number;
+    nama: string;
+    diunggah_pada: string | null;
+    unduh_url: string;
+};
+
 export type ButirKontak = {
     nama: string;
     nomor: string;
@@ -82,4 +89,9 @@ export type DetailEventData = {
         website: string | null;
         alamat: string | null;
     };
+    surat_izin?: {
+        id: number;
+        nama: string;
+        diunggah_pada: string | null;
+    }[];
 };

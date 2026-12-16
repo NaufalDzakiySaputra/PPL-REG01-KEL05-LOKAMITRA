@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Pemda;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Pemda\StoreSuratIzinRequest;
 use App\Models\DokumenEvent;
 use App\Models\Event;
 use App\Services\Dashboard\PengunjungDashboardService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Storage;
@@ -42,15 +44,11 @@ class EventController extends Controller
         Event $event,
         PengunjungDashboardService $katalog
     ): Response {
-        abort_unless(
-            $event->status_event === Event::STATUS_DIPUBLIKASIKAN
-                && $event->tanggal_selesai->endOfDay()->isFuture(),
-            404
-        );
+        $this->pastikanEventTersedia($event);
 
         $data = $katalog->detailEvent($event);
 
-        // Daftar dokumen khusus permohonan izin.
+        // Berkas permohonan izin dari EO.
         $data['event']['permohonan_izin'] = $event->dokumen()
             ->where(
                 'jenis',
@@ -73,6 +71,21 @@ class EventController extends Controller
             ])
             ->all();
 
+        // Surat izin yang sudah diproses Pemda.
+        $data['event']['surat_izin'] = $event->dokumen()
+            ->where(
+                'jenis',
+                DokumenEvent::JENIS_SURAT_IZIN
+            )
+            ->orderByDesc('tanggal_upload')
+            ->get()
+            ->map(fn (DokumenEvent $dokumen) => [
+                'id' => $dokumen->dokumen_event_id,
+                'nama' => $dokumen->nama_dokumen,
+                'diunggah_pada' => $dokumen->tanggal_upload?->toIso8601String(),
+            ])
+            ->all();
+
         return Inertia::render(
             'pemda/events/Show',
             $data
@@ -80,18 +93,54 @@ class EventController extends Controller
     }
 
     /**
-     * PBI-056:
-     * Mengunduh berkas permohonan izin oleh Pemerintah Daerah.
+     * PBI-057: Mengunggah surat izin balasan dari Pemda.
+     */
+    public function storeSuratIzin(
+        StoreSuratIzinRequest $request,
+        Event $event
+    ): JsonResponse {
+        $this->pastikanEventTersedia($event);
+
+        $file = $request->file('file');
+
+        $lokasi = $file->store(
+            "dokumen-event/{$event->event_id}/surat-izin",
+            'local'
+        );
+
+        if (! $lokasi) {
+            return response()->json([
+                'message' => 'Surat izin gagal disimpan. Silakan coba kembali.',
+            ], 500);
+        }
+
+        $dokumen = $event->dokumen()->create([
+            'pengunggah_akun_id' => $request->user()->id,
+            'nama_dokumen' => $request->validated('nama_dokumen'),
+            'jenis' => DokumenEvent::JENIS_SURAT_IZIN,
+            'lokasi_file' => $lokasi,
+            'tanggal_upload' => now(),
+        ]);
+
+        return response()->json([
+            'message' => 'Surat izin berhasil diunggah dan tersimpan.',
+            'data' => [
+                'id' => $dokumen->dokumen_event_id,
+                'nama' => $dokumen->nama_dokumen,
+                'jenis' => $dokumen->jenis,
+                'diunggah_pada' => $dokumen->tanggal_upload?->toIso8601String(),
+            ],
+        ], 201);
+    }
+
+    /**
+     * PBI-056: Mengunduh permohonan izin yang diajukan EO.
      */
     public function downloadPermohonanIzin(
         Event $event,
         DokumenEvent $dokumen
     ): StreamedResponse {
-        abort_unless(
-            $event->status_event === Event::STATUS_DIPUBLIKASIKAN
-                && $event->tanggal_selesai->endOfDay()->isFuture(),
-            404
-        );
+        $this->pastikanEventTersedia($event);
 
         abort_unless(
             $dokumen->event_id === $event->event_id
@@ -104,9 +153,21 @@ class EventController extends Controller
             404
         );
 
-        return Storage::disk('local')->download(
+        /** @var \Illuminate\Filesystem\FilesystemAdapter $disk */
+        $disk = Storage::disk('local');
+
+        return $disk->download(
             $dokumen->lokasi_file,
             $dokumen->nama_dokumen
+        );
+    }
+
+    private function pastikanEventTersedia(Event $event): void
+    {
+        abort_unless(
+            $event->status_event === Event::STATUS_DIPUBLIKASIKAN
+                && $event->tanggal_selesai->endOfDay()->isFuture(),
+            404
         );
     }
 }
