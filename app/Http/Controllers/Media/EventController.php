@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Media;
 use App\Http\Controllers\Controller;
 use App\Models\Event;
 use App\Services\Dashboard\PengunjungDashboardService;
+use App\Services\ForumAksesService;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Inertia\Inertia;
@@ -35,11 +36,17 @@ class EventController extends Controller
     }
 
     // Detail event beserta rundown, kontak, dan identitas penyelenggara.
-    public function show(Event $event, PengunjungDashboardService $katalog): Response
-    {
+    public function show(
+        Request $request,
+        Event $event,
+        PengunjungDashboardService $katalog,
+        ForumAksesService $akses
+    ): Response {
+        $tersediaUmum = $event->status_event === Event::STATUS_DIPUBLIKASIKAN
+            && $event->tanggal_selesai->endOfDay()->isFuture();
+
         abort_unless(
-            $event->status_event === Event::STATUS_DIPUBLIKASIKAN
-                && $event->tanggal_selesai->endOfDay()->isFuture(),
+            $tersediaUmum || $akses->bolehMengakses($request->user(), $event),
             404,
         );
 

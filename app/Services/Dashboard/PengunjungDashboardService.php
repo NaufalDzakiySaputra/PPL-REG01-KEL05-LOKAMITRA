@@ -7,6 +7,8 @@ use App\Models\Event;
 use App\Models\KeanggotaanEvent;
 use App\Models\KontakDaruratEvent;
 use App\Models\Timeline;
+use App\Models\User;
+use App\Services\ForumAksesService;
 use App\Support\FormatTanggal;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Route;
@@ -84,7 +86,7 @@ class PengunjungDashboardService
     // dokumen/layout, regulasi, dan kontak darurat).
     public function detailEvent(Event $e): array
     {
-        return [
+        $data = [
             'event' => [
                 'id' => $e->event_id,
                 'nama' => $e->nama_event,
@@ -92,12 +94,14 @@ class PengunjungDashboardService
                 'kategori' => $e->kategori_event,
                 'lokasi' => $e->lokasi,
                 'stakeholder' => $e->keanggotaan()
-                    ->where('status_keanggotaan', KeanggotaanEvent::STATUS_DITERIMA)
+                    ->where(
+                        'status_keanggotaan',
+                        KeanggotaanEvent::STATUS_DITERIMA
+                    )
                     ->count(),
                 'warna' => $e->event_id % self::JUMLAH_WARNA,
                 'tanggal_mulai' => FormatTanggal::panjang($e->tanggal_mulai),
                 'tanggal_selesai' => FormatTanggal::panjang($e->tanggal_selesai),
-                // Batas pendaftaran = tanggal selesai event (belum ada kolom khusus).
                 'daftar_sampai' => FormatTanggal::panjang($e->tanggal_selesai),
                 'sedang_berjalan' => $e->tanggal_mulai->lte(today()),
                 'informasi_regulasi' => $e->informasi_regulasi,
@@ -106,6 +110,36 @@ class PengunjungDashboardService
                 'kontak_darurat' => $this->kontakDaruratPublik($e),
             ],
         ];
+
+        $user = request()->user();
+
+        if ($user instanceof User) {
+            // Status hak unggah khusus akun Akademisi saat event aktif.
+            if ($user->role === User::ROLE_AKADEMISI) {
+                $data['event']['dapat_unggah_kajian'] =
+                    $e->status_event === Event::STATUS_DIPUBLIKASIKAN
+                    && KeanggotaanEvent::query()
+                        ->where('event_id', $e->event_id)
+                        ->where('akun_id', $user->id)
+                        ->where(
+                            'status_keanggotaan',
+                            KeanggotaanEvent::STATUS_DITERIMA
+                        )
+                        ->exists();
+            }
+
+            // Kajian hanya diberikan kepada EO/peserta event yang berwenang.
+            if (
+                $user->role !== User::ROLE_ADMIN
+                && app(ForumAksesService::class)
+                    ->bolehMengakses($user, $e)
+            ) {
+                $data['event']['kajian_akademisi'] =
+                    $this->daftarKajianAkademisi($e);
+            }
+        }
+
+        return $data;
     }
 
     // Rundown acara untuk halaman publik, urut jam mulai.
@@ -123,6 +157,30 @@ class PengunjungDashboardService
                 'waktu_selesai' => $t->waktu_selesai
                     ? $t->waktu_selesai->locale('id')->translatedFormat('H:i')
                     : null,
+            ])
+            ->all();
+    }
+
+    private function daftarKajianAkademisi(Event $e): array
+    {
+        return $e->dokumen()
+            ->kajianAkademisiSah($e->event_id)
+            ->with('pengunggah:id,name')
+            ->orderByDesc('tanggal_upload')
+            ->get()
+            ->map(fn (DokumenEvent $dokumen) => [
+                'id' => $dokumen->dokumen_event_id,
+                'nama' => $dokumen->nama_dokumen,
+                'pengunggah' => $dokumen->pengunggah?->name,
+                'diunggah_pada' => $dokumen->tanggal_upload?->toIso8601String(),
+                'unduh_url' => route(
+                    'api.v1.events.dokumen-kajian.download',
+                    [
+                        $e->event_id,
+                        $dokumen->dokumen_event_id,
+                    ],
+                    false
+                ),
             ])
             ->all();
     }

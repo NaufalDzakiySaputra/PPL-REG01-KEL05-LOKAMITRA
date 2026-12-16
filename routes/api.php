@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\V1\Admin\EventController as AdminEventController;
 use App\Http\Controllers\Api\V1\Admin\PengajuanController as AdminPengajuanController;
+use App\Http\Controllers\Api\V1\Akademisi\DokumenKajianController;
 use App\Http\Controllers\Api\V1\Auth\ForgotPasswordController;
 use App\Http\Controllers\Api\V1\Auth\LoginController;
 use App\Http\Controllers\Api\V1\Auth\LogoutController;
@@ -14,7 +15,6 @@ use App\Http\Controllers\Api\V1\Eo\EventOptionController;
 use App\Http\Controllers\Api\V1\Eo\InformasiPublikEventController;
 use App\Http\Controllers\Api\V1\Eo\PartnershipRequestController;
 use App\Http\Controllers\Api\V1\Eo\StakeholderController;
-use App\Http\Controllers\Pemda\EventController as PemdaEventController;
 use App\Http\Controllers\Api\V1\Forum\LampiranController;
 use App\Http\Controllers\Api\V1\Forum\PesanController;
 use App\Http\Controllers\Api\V1\Forum\TopikController;
@@ -22,8 +22,9 @@ use App\Http\Controllers\Api\V1\PasswordController;
 use App\Http\Controllers\Api\V1\ProfileController;
 use App\Http\Controllers\Api\V1\Publik\EventController as EventPublikController;
 use App\Http\Controllers\Api\V1\RoleProfileController;
-use App\Http\Controllers\Api\V1\Vendor\PartnershipRequestController as VendorPartnershipRequestController;
 use App\Http\Controllers\Api\V1\Vendor\DokumenKesepakatanController;
+use App\Http\Controllers\Api\V1\Vendor\PartnershipRequestController as VendorPartnershipRequestController;
+use App\Http\Controllers\Pemda\EventController as PemdaEventController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -342,5 +343,26 @@ Route::prefix('v1')->middleware('web')->group(function () {
                         ->name('archive');
                 });
         });
+        // PBI-059: Akademisi mengunggah kajian pada event yang diikuti.
+        Route::middleware('role:akademisi')
+            ->prefix('akademisi')
+            ->name('api.v1.akademisi.')
+            ->group(function () {
+                Route::post(
+                    '/events/{event}/dokumen-kajian',
+                    [DokumenKajianController::class, 'store']
+                )
+                    ->whereNumber('event')
+                    ->name('events.dokumen-kajian.store');
+            });
+
+        // EO dan stakeholder yang memiliki akses event dapat mengunduh kajian.
+        Route::middleware('role:eo,vendor,pemda,komunitas,akademisi,media')
+            ->get(
+                '/events/{event}/dokumen-kajian/{dokumen}/download',
+                [DokumenKajianController::class, 'download']
+            )
+            ->whereNumber(['event', 'dokumen'])
+            ->name('api.v1.events.dokumen-kajian.download');
     });
 });

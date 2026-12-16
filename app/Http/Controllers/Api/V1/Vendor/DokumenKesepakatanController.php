@@ -7,6 +7,7 @@ use App\Http\Requests\Vendor\StoreDokumenKesepakatanRequest;
 use App\Models\DokumenEvent;
 use App\Models\Event;
 use App\Services\AksesKesepakatanEventService;
+use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -93,12 +94,12 @@ class DokumenKesepakatanController extends Controller
             404
         );
 
-        /** @var \Illuminate\Filesystem\FilesystemAdapter $disk */
+        /** @var FilesystemAdapter $disk */
         $disk = Storage::disk('local');
 
         return $disk->download(
             $dokumen->lokasi_file,
-            $dokumen->nama_dokumen
+            $dokumen->namaUnduhan()
         );
     }
 }

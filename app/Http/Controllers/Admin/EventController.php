@@ -90,6 +90,7 @@ class EventController extends Controller
 
         $dokumen = DokumenEvent::query()
             ->where('event_id', $event->event_id)
+            ->whereIn('jenis', DokumenEvent::DAFTAR_JENIS_PUBLIK)
             ->orderBy('nama_dokumen')
             ->get();
 
@@ -187,7 +188,7 @@ class EventController extends Controller
 
         return Storage::disk('local')->download(
             $dokumen->lokasi_file,
-            $dokumen->nama_dokumen,
+            $dokumen->namaUnduhan(),
         );
     }
 
@@ -260,9 +261,13 @@ class EventController extends Controller
         };
     }
 
-    // Dokumen harus benar-benar milik event pada URL agar tidak bocor lintas event.
+    // Dokumen harus benar-benar milik event pada URL dan termasuk dokumen publik.
     private function pastikanMilikEvent(Event $event, DokumenEvent $dokumen): void
     {
-        abort_unless((int) $dokumen->event_id === (int) $event->event_id, 404);
+        abort_unless(
+            (int) $dokumen->event_id === (int) $event->event_id
+                && in_array($dokumen->jenis ?? DokumenEvent::JENIS_DOKUMEN, DokumenEvent::DAFTAR_JENIS_PUBLIK, true),
+            404
+        );
     }
 }

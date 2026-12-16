@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -17,12 +18,15 @@ class DokumenEvent extends Model
 
     public const JENIS_KESEPAKATAN = 'kesepakatan';
 
+    public const JENIS_KAJIAN = 'kajian_akademisi';
+
     public const DAFTAR_JENIS = [
         self::JENIS_LAYOUT,
         self::JENIS_DOKUMEN,
         self::JENIS_PERMOHONAN_IZIN,
         self::JENIS_SURAT_IZIN,
         self::JENIS_KESEPAKATAN,
+        self::JENIS_KAJIAN,
     ];
 
     public const DAFTAR_JENIS_PUBLIK = [
@@ -65,5 +69,33 @@ class DokumenEvent extends Model
             User::class,
             'pengunggah_akun_id'
         );
+    }
+
+    public function scopeKajianAkademisiSah(Builder $query, int $eventId): Builder
+    {
+        return $query
+            ->where('jenis', self::JENIS_KAJIAN)
+            ->whereHas('pengunggah', function (Builder $pengunggah) use ($eventId): void {
+                $pengunggah->where('role', User::ROLE_AKADEMISI)
+                    ->whereHas('keanggotaanEvent', function (Builder $anggota) use ($eventId): void {
+                        $anggota
+                            ->where('event_id', $eventId)
+                            ->where('status_keanggotaan', KeanggotaanEvent::STATUS_DITERIMA);
+                    });
+            });
+    }
+
+    public function namaUnduhan(): string
+    {
+        $nama = trim(str_replace(['/', '\\'], '-', (string) $this->nama_dokumen));
+        $nama = $nama !== '' ? $nama : 'dokumen';
+
+        $ekstensi = pathinfo((string) $this->lokasi_file, PATHINFO_EXTENSION);
+
+        if ($ekstensi !== '' && ! str_ends_with(strtolower($nama), '.'.strtolower($ekstensi))) {
+            return "{$nama}.{$ekstensi}";
+        }
+
+        return $nama;
     }
 }

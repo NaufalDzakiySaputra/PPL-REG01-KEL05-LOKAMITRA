@@ -80,7 +80,7 @@ class EventPublikController extends Controller
 
         return Storage::disk('local')->download(
             $dokumen->lokasi_file,
-            $dokumen->nama_dokumen
+            $dokumen->namaUnduhan()
         );
     }
 }
