@@ -15,6 +15,7 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { api, ApiError } from '@/lib/api';
+import DaftarSuratIzinEo from '@/components/event/DaftarSuratIzinEo.vue';
 
 const props = defineProps<{
     event: {
@@ -31,7 +32,14 @@ const props = defineProps<{
         siap_diarsipkan: boolean;
         tanggal_ditutup: string | null;
         diperbarui: string;
+        surat_izin: {
+            id: number;
+            nama: string;
+            diunggah_pada: string | null;
+            unduh_url: string;
+        }[];
     };
+
 }>();
 
 const labelStatus: Record<string, string> = {
@@ -736,6 +744,8 @@ async function unggahPermohonanIzin(): Promise<void> {
                 </div>
             </dl>
         </DashCard>
+
+        <DaftarSuratIzinEo :surat-izin="event.surat_izin"/>
 
         <!-- Informasi publik yang tampil di halaman detail pengunjung -->
         <DashCard judul="Informasi publik event">

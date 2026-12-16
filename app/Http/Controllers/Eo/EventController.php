@@ -3,11 +3,14 @@
 namespace App\Http\Controllers\Eo;
 
 use App\Http\Controllers\Controller;
+use App\Models\DokumenEvent;
 use App\Models\Event;
 use App\Support\FormatTanggal;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class EventController extends Controller
 {
@@ -29,16 +32,114 @@ class EventController extends Controller
                 'status' => $event->status_event,
             ]);
 
-        return Inertia::render('eo/events/Index', ['events' => $events]);
+        return Inertia::render('eo/events/Index', [
+            'events' => $events,
+        ]);
     }
 
     public function create(Request $request): Response
     {
-        abort_if($request->user()->eo === null, 403, 'Profil EO tidak ditemukan.');
+        abort_if(
+            $request->user()->eo === null,
+            403,
+            'Profil EO tidak ditemukan.'
+        );
 
         return Inertia::render('eo/events/Create', [
             'kategori' => config('lokamitra.kategori_event', []),
         ]);
+    }
+
+    public function show(Request $request, Event $event): Response
+    {
+        $this->pastikanPemilik($request, $event);
+
+        $data = $this->detail($event);
+
+        // Surat izin hasil pemrosesan Pemda.
+        $data['surat_izin'] = $event->dokumen()
+            ->where(
+                'jenis',
+                DokumenEvent::JENIS_SURAT_IZIN
+            )
+            ->orderByDesc('tanggal_upload')
+            ->get()
+            ->map(fn (DokumenEvent $dokumen) => [
+                'id' => $dokumen->dokumen_event_id,
+                'nama' => $dokumen->nama_dokumen,
+                'diunggah_pada' => $dokumen->tanggal_upload?->toIso8601String(),
+                'unduh_url' => route(
+                    'eo.events.surat-izin.download',
+                    [
+                        $event->event_id,
+                        $dokumen->dokumen_event_id,
+                    ],
+                    false
+                ),
+            ])
+            ->all();
+
+        return Inertia::render('eo/events/Show', [
+            'event' => $data,
+        ]);
+    }
+
+    public function edit(Request $request, Event $event): Response
+    {
+        $this->pastikanPemilik($request, $event);
+
+        abort_unless(
+            $event->dapatDiubah(),
+            403,
+            'Event ini tidak dapat diubah.'
+        );
+
+        return Inertia::render('eo/events/Edit', [
+            'event' => $this->detail($event),
+            'kategori' => config('lokamitra.kategori_event', []),
+        ]);
+    }
+
+    /**
+     * PBI-057: EO hanya dapat mengunduh surat izin
+     * dari event miliknya sendiri.
+     */
+    public function downloadSuratIzin(
+        Request $request,
+        Event $event,
+        DokumenEvent $dokumen
+    ): StreamedResponse {
+        $this->pastikanPemilik($request, $event);
+
+        abort_unless(
+            $dokumen->event_id === $event->event_id
+                && $dokumen->jenis === DokumenEvent::JENIS_SURAT_IZIN,
+            404
+        );
+
+        abort_unless(
+            Storage::disk('local')->exists($dokumen->lokasi_file),
+            404
+        );
+
+        /** @var \Illuminate\Filesystem\FilesystemAdapter $disk */
+        $disk = Storage::disk('local');
+
+        return $disk->download(
+            $dokumen->lokasi_file,
+            $dokumen->nama_dokumen
+        );
+    }
+
+    private function pastikanPemilik(
+        Request $request,
+        Event $event
+    ): void {
+        abort_unless(
+            $request->user()->eo?->eo_id === $event->eo_id,
+            403,
+            'Anda bukan pemilik event ini.'
+        );
     }
 
     private function periode(Event $event): string
@@ -48,36 +149,6 @@ class EventController extends Controller
         return $event->tanggal_selesai->isSameDay($event->tanggal_mulai)
             ? $mulai
             : $mulai.' - '.FormatTanggal::ringkas($event->tanggal_selesai);
-
-    }
-
-    public function show(Request $request, Event $event): Response
-    {
-        $this->pastikanPemilik($request, $event);
-
-        return Inertia::render('eo/events/Show', [
-            'event' => $this->detail($event),
-        ]);
-    }
-
-    public function edit(Request $request, Event $event): Response
-    {
-        $this->pastikanPemilik($request, $event);
-        abort_unless($event->dapatDiubah(), 403, 'Event ini tidak dapat diubah.');
-
-        return Inertia::render('eo/events/Edit', [
-            'event' => $this->detail($event),
-            'kategori' => config('lokamitra.kategori_event', []),
-        ]);
-    }
-
-    private function pastikanPemilik(Request $request, Event $event): void
-    {
-        abort_unless(
-            $request->user()->eo?->eo_id === $event->eo_id,
-            403,
-            'Anda bukan pemilik event ini.'
-        );
     }
 
     private function detail(Event $event): array

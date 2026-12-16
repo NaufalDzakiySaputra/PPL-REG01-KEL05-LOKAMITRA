@@ -14,6 +14,7 @@ use App\Http\Controllers\Api\V1\Eo\EventOptionController;
 use App\Http\Controllers\Api\V1\Eo\InformasiPublikEventController;
 use App\Http\Controllers\Api\V1\Eo\PartnershipRequestController;
 use App\Http\Controllers\Api\V1\Eo\StakeholderController;
+use App\Http\Controllers\Pemda\EventController as PemdaEventController;
 use App\Http\Controllers\Api\V1\Forum\LampiranController;
 use App\Http\Controllers\Api\V1\Forum\PesanController;
 use App\Http\Controllers\Api\V1\Forum\TopikController;
@@ -237,6 +238,20 @@ Route::prefix('v1')->middleware('web')->group(function () {
                 ->whereNumber(['event', 'kontak'])
                 ->name('events.kontak-darurat.destroy');
         });
+
+        // Pemrosesan surat izin oleh Pemerintah Daerah (PBI-057).
+        // PBI-057: Pemda mengunggah surat izin hasil pemrosesan.
+        Route::middleware('role:pemda')
+            ->prefix('pemda')
+            ->name('api.v1.pemda.')
+            ->group(function () {
+                Route::post(
+                    '/events/{event}/surat-izin',
+                    [PemdaEventController::class, 'storeSuratIzin']
+                )
+                    ->whereNumber('event')
+                    ->name('events.surat-izin.store');
+            });
 
         // Ajakan kerja sama untuk vendor (F-08 / PBI-051): lihat ajakan masuk
         // lalu terima atau tolak setelah negosiasi.
