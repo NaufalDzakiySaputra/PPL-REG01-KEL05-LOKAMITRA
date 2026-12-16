@@ -54,6 +54,12 @@ const props = defineProps<{
             diunggah_pada: string | null;
             unduh_url: string;
         }[];
+        materi_promosi?: {
+            id: number;
+            nama: string;
+            jenis: 'materi_promosi';
+            diunggah_pada: string | null;
+        }[];
     };
 }>();
 
@@ -94,6 +100,13 @@ type ButirPermohonanIzin = {
     diunggah_pada: string | null;
 };
 
+type ButirMateriPromosi = {
+    id: number;
+    nama: string;
+    jenis: 'materi_promosi';
+    diunggah_pada: string | null;
+};
+
 type ButirKontak = {
     id: number;
     nama: string;
@@ -105,6 +118,7 @@ type RingkasanInformasi = {
     rundown: ButirRundown[];
     dokumen: ButirDokumen[];
     permohonan_izin: ButirPermohonanIzin[];
+    materi_promosi: ButirMateriPromosi[];
     kontak_darurat: ButirKontak[];
     batas_kontak_darurat: number;
     dapat_diubah: boolean;
@@ -118,6 +132,7 @@ const informasi = reactive<RingkasanInformasi>({
     rundown: [],
     dokumen: [],
     permohonan_izin: [],
+    materi_promosi: props.event.materi_promosi ?? [],
     kontak_darurat: [],
     batas_kontak_darurat: 2,
     dapat_diubah: props.event.dapat_diubah,
@@ -197,6 +212,18 @@ const masukanPermohonanIzin = ref<HTMLInputElement | null>(null);
 const memprosesPermohonanIzin = ref(false);
 
 const galatPermohonanIzin = ref<Record<string, string>>({});
+
+const formMateriPromosi = reactive({
+    nama_dokumen: '',
+});
+
+const berkasMateriPromosi = ref<File | null>(null);
+
+const masukanMateriPromosi = ref<HTMLInputElement | null>(null);
+
+const memprosesMateriPromosi = ref(false);
+
+const galatMateriPromosi = ref<Record<string, string>>({});
 
 function pesanGalat(error: unknown, bawaan: string): string {
     if (error instanceof ApiError) {
@@ -669,6 +696,67 @@ async function unggahPermohonanIzin(): Promise<void> {
         }
     } finally {
         memprosesPermohonanIzin.value = false;
+    }
+}
+
+function pilihBerkasMateriPromosi(peristiwa: Event): void {
+    const masukan = peristiwa.target as HTMLInputElement;
+
+    berkasMateriPromosi.value = masukan.files?.[0] ?? null;
+}
+
+async function unggahMateriPromosi(): Promise<void> {
+    galatMateriPromosi.value = {};
+
+    if (!formMateriPromosi.nama_dokumen.trim()) {
+        galatMateriPromosi.value = {
+            nama_dokumen: 'Nama materi promosi wajib diisi.',
+        };
+
+        return;
+    }
+
+    if (!berkasMateriPromosi.value) {
+        galatMateriPromosi.value = {
+            file: 'Pilih berkas materi promosi terlebih dahulu.',
+        };
+
+        return;
+    }
+
+    memprosesMateriPromosi.value = true;
+
+    try {
+        const data = new FormData();
+
+        data.append('nama_dokumen', formMateriPromosi.nama_dokumen.trim());
+        data.append('file', berkasMateriPromosi.value);
+
+        const hasil = await api.post<{
+            message: string;
+            data: ButirMateriPromosi;
+        }>(`${alamatEvent}/materi-promosi`, data);
+
+        informasi.materi_promosi.unshift(hasil.data);
+
+        formMateriPromosi.nama_dokumen = '';
+        berkasMateriPromosi.value = null;
+
+        if (masukanMateriPromosi.value) {
+            masukanMateriPromosi.value.value = '';
+        }
+
+        toast.success(hasil.message);
+    } catch (error) {
+        if (error instanceof ApiError) {
+            galatMateriPromosi.value = error.fieldErrors;
+
+            toast.error(error.message || 'Gagal mengunggah materi promosi.');
+        } else {
+            toast.error('Gagal mengunggah materi promosi.');
+        }
+    } finally {
+        memprosesMateriPromosi.value = false;
     }
 }
 </script>
@@ -1469,6 +1557,135 @@ async function unggahPermohonanIzin(): Promise<void> {
                                     memprosesPermohonanIzin
                                         ? 'Mengunggah...'
                                         : '+ Unggah berkas permohonan izin'
+                                }}
+                            </button>
+                        </div>
+                    </form>
+
+                    <p v-else class="mt-3 text-xs text-neutral-500">
+                        Event ini tidak dapat diubah sehingga unggahan baru
+                        dinonaktifkan.
+                    </p>
+                </section>
+
+                <!-- PBI-060: Kelola materi promosi untuk Media -->
+                <section
+                    class="border-t pt-6"
+                    data-test="kelola-materi-promosi"
+                >
+                    <h3 class="font-bold">Materi promosi event</h3>
+
+                    <p class="text-xs text-neutral-500">
+                        Unggah materi promosi (poster, panduan media, atau press
+                        kit) yang dapat diunduh oleh Media peserta event. Format
+                        PDF/JPG/PNG, ukuran maksimal 5 MB. Dokumen ini tidak
+                        ditampilkan kepada pengunjung umum.
+                    </p>
+
+                    <ul
+                        v-if="informasi.materi_promosi.length > 0"
+                        class="mt-3 divide-y rounded-lg border"
+                        data-test="daftar-materi-promosi-eo"
+                    >
+                        <li
+                            v-for="dokumen in informasi.materi_promosi"
+                            :key="dokumen.id"
+                            class="flex flex-wrap items-center justify-between gap-2 p-3"
+                        >
+                            <div class="min-w-0">
+                                <p class="truncate text-sm font-semibold">
+                                    {{ dokumen.nama }}
+                                </p>
+
+                                <p class="text-xs text-neutral-500">
+                                    Diunggah
+                                    {{ tampilWaktu(dokumen.diunggah_pada) }}
+                                </p>
+                            </div>
+
+                            <span
+                                class="rounded-full bg-[#17564C]/10 px-2 py-1 text-[11px] font-semibold text-[#17564C]"
+                            >
+                                Khusus Media
+                            </span>
+                        </li>
+                    </ul>
+
+                    <p
+                        v-else
+                        class="mt-3 text-sm text-neutral-500"
+                        data-test="belum-ada-materi-promosi-eo"
+                    >
+                        Belum ada materi promosi yang diunggah.
+                    </p>
+
+                    <form
+                        v-if="informasi.dapat_diubah"
+                        class="mt-4 grid gap-3 sm:grid-cols-2"
+                        novalidate
+                        @submit.prevent="unggahMateriPromosi"
+                    >
+                        <div class="space-y-1">
+                            <label
+                                for="materi_promosi_nama"
+                                class="text-xs font-medium"
+                            >
+                                Nama materi promosi
+                            </label>
+
+                            <input
+                                id="materi_promosi_nama"
+                                v-model="formMateriPromosi.nama_dokumen"
+                                type="text"
+                                maxlength="255"
+                                required
+                                :class="kelasInput"
+                                :aria-invalid="
+                                    Boolean(galatMateriPromosi.nama_dokumen)
+                                "
+                                placeholder="Contoh: Press Kit Festival 2026"
+                                data-test="materi-promosi-nama"
+                            />
+
+                            <InputError
+                                :message="galatMateriPromosi.nama_dokumen"
+                            />
+                        </div>
+
+                        <div class="space-y-1">
+                            <label
+                                for="materi_promosi_file"
+                                class="text-xs font-medium"
+                            >
+                                Pilih berkas
+                            </label>
+
+                            <input
+                                id="materi_promosi_file"
+                                ref="masukanMateriPromosi"
+                                type="file"
+                                accept=".pdf,.jpg,.jpeg,.png"
+                                required
+                                :class="kelasInput"
+                                :aria-invalid="Boolean(galatMateriPromosi.file)"
+                                data-test="materi-promosi-file"
+                                @change="pilihBerkasMateriPromosi"
+                            />
+
+                            <InputError :message="galatMateriPromosi.file" />
+                        </div>
+
+                        <div class="sm:col-span-2">
+                            <button
+                                type="submit"
+                                :disabled="memprosesMateriPromosi"
+                                class="rounded-lg bg-[#17564C] px-4 py-2 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50"
+                                data-test="unggah-materi-promosi"
+                            >
+                                {{
+                                    memprosesMateriPromosi
+                                        ? 'Mengunggah...'
+                                        : '+ Unggah materi promosi'
                                 }}
                             </button>
                         </div>

@@ -74,6 +74,13 @@ export type ButirDokumenKajian = {
     unduh_url: string;
 };
 
+export type ButirMateriPromosi = {
+    id: number;
+    nama: string;
+    diunggah_pada: string | null;
+    unduh_url: string;
+};
+
 export type DetailEventData = {
     id: number;
     nama: string;
@@ -104,4 +111,6 @@ export type DetailEventData = {
     }[];
     dapat_unggah_kajian?: boolean;
     kajian_akademisi?: ButirDokumenKajian[];
+    dapat_akses_materi_promosi?: boolean;
+    materi_promosi?: ButirMateriPromosi[];
 };

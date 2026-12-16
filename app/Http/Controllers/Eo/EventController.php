@@ -135,6 +135,18 @@ class EventController extends Controller
             ])
             ->all();
 
+        // PBI-060: Materi promosi yang dibagikan EO untuk Media.
+        $data['materi_promosi'] = $event->dokumen()
+            ->materiPromosiEvent()
+            ->get()
+            ->map(fn (DokumenEvent $dokumen) => [
+                'id' => $dokumen->dokumen_event_id,
+                'nama' => $dokumen->nama_dokumen,
+                'jenis' => $dokumen->jenis,
+                'diunggah_pada' => $dokumen->tanggal_upload?->toIso8601String(),
+            ])
+            ->all();
+
         return Inertia::render('eo/events/Show', [
             'event' => $data,
         ]);

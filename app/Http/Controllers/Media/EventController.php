@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Media;
 
 use App\Http\Controllers\Controller;
+use App\Models\DokumenEvent;
 use App\Models\Event;
 use App\Services\Dashboard\PengunjungDashboardService;
 use App\Services\ForumAksesService;
@@ -59,6 +60,29 @@ class EventController extends Controller
             'website' => $event->eo->website_media_sosial,
             'alamat' => $event->eo->alamat_kantor,
         ];
+
+        $dapatAksesMateri = $akses->bolehMengakses($request->user(), $event);
+
+        $data['event']['dapat_akses_materi_promosi'] = $dapatAksesMateri;
+        $data['event']['materi_promosi'] = $dapatAksesMateri
+            ? $event->dokumen()
+                ->materiPromosiEvent()
+                ->get()
+                ->map(fn (DokumenEvent $dokumen) => [
+                    'id' => $dokumen->dokumen_event_id,
+                    'nama' => $dokumen->nama_dokumen,
+                    'diunggah_pada' => $dokumen->tanggal_upload?->toIso8601String(),
+                    'unduh_url' => route(
+                        'api.v1.media.events.materi-promosi.download',
+                        [
+                            $event->event_id,
+                            $dokumen->dokumen_event_id,
+                        ],
+                        false
+                    ),
+                ])
+                ->all()
+            : [];
 
         return Inertia::render('media/events/Show', $data);
     }

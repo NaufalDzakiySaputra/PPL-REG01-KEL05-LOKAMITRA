@@ -20,6 +20,8 @@ class DokumenEvent extends Model
 
     public const JENIS_KAJIAN = 'kajian_akademisi';
 
+    public const JENIS_MATERI_PROMOSI = 'materi_promosi';
+
     public const DAFTAR_JENIS = [
         self::JENIS_LAYOUT,
         self::JENIS_DOKUMEN,
@@ -27,6 +29,7 @@ class DokumenEvent extends Model
         self::JENIS_SURAT_IZIN,
         self::JENIS_KESEPAKATAN,
         self::JENIS_KAJIAN,
+        self::JENIS_MATERI_PROMOSI,
     ];
 
     public const DAFTAR_JENIS_PUBLIK = [
@@ -83,6 +86,13 @@ class DokumenEvent extends Model
                             ->where('status_keanggotaan', KeanggotaanEvent::STATUS_DITERIMA);
                     });
             });
+    }
+
+    public function scopeMateriPromosiEvent(Builder $query): Builder
+    {
+        return $query
+            ->where('jenis', self::JENIS_MATERI_PROMOSI)
+            ->orderByDesc('tanggal_upload');
     }
 
     public function namaUnduhan(): string

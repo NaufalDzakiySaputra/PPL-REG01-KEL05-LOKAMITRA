@@ -5,6 +5,7 @@ namespace Tests\Feature\Media;
 use App\Models\DokumenEvent;
 use App\Models\Eo;
 use App\Models\Event;
+use App\Models\KeanggotaanEvent;
 use App\Models\KontakDaruratEvent;
 use App\Models\Timeline;
 use App\Models\User;
@@ -490,5 +491,80 @@ class EventDetailTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page
                 ->where('menu.items.1.label', 'Event')
                 ->where('menu.items.1.href', '/media/events'));
+    }
+
+    public function test_media_diterima_melihat_daftar_materi_promosi_tanpa_tercampur_dokumen_lain(): void
+    {
+        $event = $this->buatEvent(Event::STATUS_DIPUBLIKASIKAN);
+        $mediaDiterima = $this->media();
+        $mediaNonPeserta = $this->media();
+
+        KeanggotaanEvent::create([
+            'event_id' => $event->event_id,
+            'akun_id' => $mediaDiterima->id,
+            'status_keanggotaan' => KeanggotaanEvent::STATUS_DITERIMA,
+            'tanggal_bergabung' => now(),
+            'tanggal_respons' => now(),
+        ]);
+
+        // Kosong tetap tampil tanpa error.
+        $this->actingAs($mediaDiterima)
+            ->get(route('media.events.show', $event->event_id))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('event.dapat_akses_materi_promosi', true)
+                ->has('event.materi_promosi', 0));
+
+        $materi = DokumenEvent::create([
+            'event_id' => $event->event_id,
+            'pengunggah_akun_id' => $this->akunEo->id,
+            'nama_dokumen' => 'Press Kit Festival.pdf',
+            'jenis' => DokumenEvent::JENIS_MATERI_PROMOSI,
+            'lokasi_file' => 'dokumen-event/press-kit.pdf',
+            'tanggal_upload' => now(),
+        ]);
+
+        DokumenEvent::create([
+            'event_id' => $event->event_id,
+            'pengunggah_akun_id' => $this->akunEo->id,
+            'nama_dokumen' => 'Denah Venue.pdf',
+            'jenis' => DokumenEvent::JENIS_LAYOUT,
+            'lokasi_file' => 'dokumen-event/denah.pdf',
+            'tanggal_upload' => now(),
+        ]);
+
+        DokumenEvent::create([
+            'event_id' => $event->event_id,
+            'pengunggah_akun_id' => $this->akunEo->id,
+            'nama_dokumen' => 'Permohonan Izin.pdf',
+            'jenis' => DokumenEvent::JENIS_PERMOHONAN_IZIN,
+            'lokasi_file' => 'dokumen-event/izin.pdf',
+            'tanggal_upload' => now(),
+        ]);
+
+        $this->actingAs($mediaDiterima)
+            ->get(route('media.events.show', $event->event_id))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('event.dapat_akses_materi_promosi', true)
+                ->has('event.materi_promosi', 1)
+                ->where('event.materi_promosi.0.id', $materi->dokumen_event_id)
+                ->where('event.materi_promosi.0.nama', 'Press Kit Festival.pdf')
+                ->where(
+                    'event.materi_promosi.0.unduh_url',
+                    route('api.v1.media.events.materi-promosi.download', [
+                        $event->event_id,
+                        $materi->dokumen_event_id,
+                    ], false)
+                )
+                ->has('event.dokumen', 1)
+                ->where('event.dokumen.0.nama', 'Denah Venue.pdf'));
+
+        $this->actingAs($mediaNonPeserta)
+            ->get(route('media.events.show', $event->event_id))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('event.dapat_akses_materi_promosi', false)
+                ->has('event.materi_promosi', 0));
     }
 }
