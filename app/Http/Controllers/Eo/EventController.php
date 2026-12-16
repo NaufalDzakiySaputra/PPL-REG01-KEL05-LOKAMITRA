@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Eo;
 use App\Http\Controllers\Controller;
 use App\Models\DokumenEvent;
 use App\Models\Event;
+use App\Services\AksesKesepakatanEventService;
 use App\Support\FormatTanggal;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -50,7 +51,7 @@ class EventController extends Controller
         ]);
     }
 
-    public function show(Request $request, Event $event): Response
+    public function show(Request $request, Event $event, AksesKesepakatanEventService $akses): Response
     {
         $this->pastikanPemilik($request, $event);
 
@@ -78,10 +79,83 @@ class EventController extends Controller
                 ),
             ])
             ->all();
-
+        // PBI-058: Dokumen kesepakatan dari Vendor yang sudah diterima.
+        $data['dokumen_kesepakatan'] = $event->dokumen()
+            ->where(
+                'jenis',
+                DokumenEvent::JENIS_KESEPAKATAN
+            )
+            ->with('pengunggah:id,name,role')
+            ->orderByDesc('tanggal_upload')
+            ->get()
+            ->filter(function (DokumenEvent $dokumen) use ($event, $akses) {
+                return $dokumen->pengunggah !== null
+                    && $akses->vendorSudahDisepakati(
+                        $dokumen->pengunggah,
+                        $event
+                    );
+            })
+            ->map(fn (DokumenEvent $dokumen) => [
+                'id' => $dokumen->dokumen_event_id,
+                'nama' => $dokumen->nama_dokumen,
+                'vendor' => $dokumen->pengunggah->name,
+                'diunggah_pada' => $dokumen->tanggal_upload?->toIso8601String(),
+                'unduh_url' => route(
+                    'eo.events.dokumen-kesepakatan.download',
+                    [
+                        $event->event_id,
+                        $dokumen->dokumen_event_id,
+                    ],
+                    false
+                ),
+            ])
+            ->values()
+            ->all();
         return Inertia::render('eo/events/Show', [
             'event' => $data,
         ]);
+
+    }
+
+    /**
+     * PBI-058: EO pemilik event mengunduh dokumen kesepakatan.
+     */
+    public function downloadDokumenKesepakatan(
+        Request $request,
+        Event $event,
+        DokumenEvent $dokumen,
+        AksesKesepakatanEventService $akses
+    ): StreamedResponse {
+        // Pastikan event milik EO yang sedang login.
+        $this->pastikanPemilik($request, $event);
+
+        abort_unless(
+            $dokumen->event_id === $event->event_id
+                && $dokumen->jenis === DokumenEvent::JENIS_KESEPAKATAN,
+            404
+        );
+
+        // Pastikan pengunggah merupakan Vendor yang kerja samanya diterima.
+        $vendor = $dokumen->pengunggah;
+
+        abort_unless(
+            $vendor !== null
+                && $akses->vendorSudahDisepakati($vendor, $event),
+            403
+        );
+
+        abort_unless(
+            Storage::disk('local')->exists($dokumen->lokasi_file),
+            404
+        );
+
+        /** @var \Illuminate\Filesystem\FilesystemAdapter $disk */
+        $disk = Storage::disk('local');
+
+        return $disk->download(
+            $dokumen->lokasi_file,
+            $dokumen->nama_dokumen
+        );
     }
 
     public function edit(Request $request, Event $event): Response
