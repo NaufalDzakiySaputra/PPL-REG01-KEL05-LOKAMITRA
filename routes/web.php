@@ -179,6 +179,10 @@ Route::middleware(['auth', PreventBackHistory::class])->group(function () {
         Route::get('/events/{event}', [PemdaEventController::class, 'show'])
             ->whereNumber('event')
             ->name('events.show');
+
+        Route::get( '/events/{event}/dokumen-permohonan-izin/{dokumen}/download', [PemdaEventController::class, 'downloadPermohonanIzin'])
+            ->whereNumber(['event', 'dokumen'])
+            ->name('events.dokumen-permohonan-izin');
     });
 
     Route::get('/komunitas/dashboard', KomunitasDashboardController::class)

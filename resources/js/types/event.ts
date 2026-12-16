@@ -47,6 +47,13 @@ export type ButirDokumen = {
     unduh_url: string;
 };
 
+export type ButirDokumenPermohonanIzin = {
+    id: number;
+    nama: string;
+    diunggah_pada: string | null;
+    unduh_url: string;
+};
+
 export type ButirKontak = {
     nama: string;
     nomor: string;
@@ -68,6 +75,7 @@ export type DetailEventData = {
     rundown: ButirRundown[];
     dokumen: ButirDokumen[];
     kontak_darurat: ButirKontak[];
+    permohonan_izin: ButirDokumenPermohonanIzin[];
     // Hanya diisi pada area media (PBI-042), opsional untuk peran lain.
     penyelenggara?: {
         nama: string;

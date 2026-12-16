@@ -29,6 +29,17 @@ withDefaults(
     }>(),
     { judulKontak: 'Kontak darurat' },
 );
+
+function formatWaktuUnggah(iso: string | null): string {
+    if (!iso) {
+        return '-';
+    }
+
+    return new Date(iso).toLocaleString('id-ID', {
+        dateStyle: 'medium',
+        timeStyle: 'short',
+    });
+}
 </script>
 
 <template>
@@ -195,6 +206,63 @@ withDefaults(
                         class="py-4 text-sm text-neutral-500 dark:text-muted-foreground"
                     >
                         EO belum menyusun rundown untuk event ini.
+                    </p>
+                </DashCard>
+
+                <DashCard
+                    v-if="event.permohonan_izin !== undefined"
+                    judul="Berkas Permohonan Izin"
+                >
+                    <ul
+                        v-if="event.permohonan_izin.length > 0"
+                        class="grid gap-3 sm:grid-cols-2"
+                        data-test="berkas-permohonan-izin"
+                    >
+                        <li
+                            v-for="dokumen in event.permohonan_izin"
+                            :key="dokumen.id"
+                        >
+                            <a
+                                :href="dokumen.unduh_url"
+                                class="flex items-center gap-3 rounded-xl border border-neutral-200/80 p-3 transition-colors hover:border-[#17564C] dark:border-border"
+                                :data-test="`unduh-permohonan-izin-${dokumen.id}`"
+                            >
+                                <span
+                                    class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-[#17564C]/10"
+                                >
+                                    <FileText
+                                        class="size-5 text-[#17564C] dark:text-emerald-300"
+                                    />
+                                </span>
+
+                                <span class="min-w-0 flex-1">
+                                    <span class="block truncate text-sm font-semibold">
+                                        {{ dokumen.nama }}
+                                    </span>
+
+                                    <span class="text-xs text-neutral-500 dark:text-muted-foreground">
+                                        Diunggah
+                                        {{ formatWaktuUnggah(dokumen.diunggah_pada) }}
+                                    </span>
+                                </span>
+
+                                <Download
+                                    class="size-4 shrink-0 text-[#17564C] dark:text-emerald-300"
+                                />
+                            </a>
+                        </li>
+                    </ul>
+
+                    <p
+                        v-else
+                        class="py-4 text-sm text-neutral-500 dark:text-muted-foreground"
+                    >
+                        EO belum mengunggah berkas permohonan izin untuk event ini.
+                    </p>
+
+                    <p class="mt-2 text-xs text-neutral-500 dark:text-muted-foreground">
+                        Dokumen ini hanya tersedia bagi Pemerintah Daerah melalui akun
+                        dengan role Pemda.
                     </p>
                 </DashCard>
 

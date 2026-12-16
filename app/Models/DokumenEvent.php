@@ -11,7 +11,18 @@ class DokumenEvent extends Model
 
     public const JENIS_DOKUMEN = 'dokumen';
 
-    public const DAFTAR_JENIS = [self::JENIS_LAYOUT, self::JENIS_DOKUMEN];
+    public const JENIS_PERMOHONAN_IZIN = 'permohonan_izin';
+
+    public const DAFTAR_JENIS = [
+        self::JENIS_LAYOUT,
+        self::JENIS_DOKUMEN,
+        self::JENIS_PERMOHONAN_IZIN,
+    ];
+
+    public const DAFTAR_JENIS_PUBLIK = [
+        self::JENIS_LAYOUT,
+        self::JENIS_DOKUMEN,
+    ];
 
     protected $table = 'dokumen_event';
 
@@ -35,11 +46,18 @@ class DokumenEvent extends Model
 
     public function event(): BelongsTo
     {
-        return $this->belongsTo(Event::class, 'event_id', 'event_id');
+        return $this->belongsTo(
+            Event::class,
+            'event_id',
+            'event_id'
+        );
     }
 
     public function pengunggah(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'pengunggah_akun_id');
+        return $this->belongsTo(
+            User::class,
+            'pengunggah_akun_id'
+        );
     }
 }

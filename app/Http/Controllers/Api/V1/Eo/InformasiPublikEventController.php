@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1\Eo;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Eo\StoreDokumenEventRequest;
 use App\Http\Requests\Eo\StoreKontakDaruratRequest;
+use App\Http\Requests\Eo\StorePermohonanIzinRequest;
 use App\Http\Requests\Eo\StoreRundownRequest;
 use App\Http\Requests\Eo\UpdateDokumenEventRequest;
 use App\Http\Requests\Eo\UpdateInformasiRegulasiRequest;
@@ -20,13 +21,6 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
-/**
- * Pengelolaan informasi publik event (PBI-035, PBI-036): rundown,
- * layout/dokumen, regulasi, dan kontak darurat yang nanti tampil di halaman
- * detail pengunjung.
- *
- * Semua aksi hanya untuk EO pemilik dan selama event masih dapat diubah.
- */
 class InformasiPublikEventController extends Controller
 {
     public function show(Request $request, Event $event): JsonResponse
@@ -35,7 +29,9 @@ class InformasiPublikEventController extends Controller
 
         $event->load([
             'timeline' => fn ($q) => $q->orderBy('waktu_mulai'),
-            'dokumen' => fn ($q) => $q->orderBy('nama_dokumen'),
+            'dokumen' => fn ($q) => $q
+                ->whereIn('jenis', DokumenEvent::DAFTAR_JENIS_PUBLIK)
+                ->orderBy('nama_dokumen'),
             'kontakDarurat' => fn ($q) => $q->orderBy('kontak_darurat_event_id'),
         ]);
 
@@ -44,19 +40,41 @@ class InformasiPublikEventController extends Controller
                 'informasi_regulasi' => $event->informasi_regulasi,
                 'rundown' => RundownResource::collection($event->timeline),
                 'dokumen' => DokumenEventResource::collection($event->dokumen),
-                'kontak_darurat' => KontakDaruratResource::collection($event->kontakDarurat),
+
+                // Daftar berkas permohonan izin khusus EO pemilik event.
+                'permohonan_izin' => $event->dokumen()
+                    ->where(
+                        'jenis',
+                        DokumenEvent::JENIS_PERMOHONAN_IZIN
+                    )
+                    ->orderByDesc('tanggal_upload')
+                    ->get()
+                    ->map(fn (DokumenEvent $dokumen) => [
+                        'id' => $dokumen->dokumen_event_id,
+                        'nama' => $dokumen->nama_dokumen,
+                        'jenis' => $dokumen->jenis,
+                        'diunggah_pada' => $dokumen->tanggal_upload?->toIso8601String(),
+                    ])
+                    ->all(),
+
+                'kontak_darurat' => KontakDaruratResource::collection(
+                    $event->kontakDarurat
+                ),
+
                 'batas_kontak_darurat' => KontakDaruratEvent::MAKSIMAL_PER_EVENT,
                 'dapat_diubah' => $event->dapatDiubah(),
             ],
         ]);
     }
 
-    // Memperbarui informasi & regulasi tanpa memaksa EO mengirim ulang seluruh
-    // data event (PBI-036).
-    public function updateRegulasi(UpdateInformasiRegulasiRequest $request, Event $event): JsonResponse
-    {
+    public function updateRegulasi(
+        UpdateInformasiRegulasiRequest $request,
+        Event $event
+    ): JsonResponse {
         $event->update([
-            'informasi_regulasi' => $request->validated('informasi_regulasi'),
+            'informasi_regulasi' => $request->validated(
+                'informasi_regulasi'
+            ),
         ]);
 
         return response()->json([
@@ -67,9 +85,13 @@ class InformasiPublikEventController extends Controller
         ]);
     }
 
-    public function storeRundown(StoreRundownRequest $request, Event $event): JsonResponse
-    {
-        $timeline = $event->timeline()->create($request->validated());
+    public function storeRundown(
+        StoreRundownRequest $request,
+        Event $event
+    ): JsonResponse {
+        $timeline = $event->timeline()->create(
+            $request->validated()
+        );
 
         return response()->json([
             'message' => 'Rundown berhasil ditambahkan.',
@@ -80,7 +102,7 @@ class InformasiPublikEventController extends Controller
     public function updateRundown(
         StoreRundownRequest $request,
         Event $event,
-        Timeline $rundown,
+        Timeline $rundown
     ): JsonResponse {
         $this->pastikanPemilik($request, $event);
         $this->pastikanDapatDiubah($event);
@@ -94,21 +116,66 @@ class InformasiPublikEventController extends Controller
         ]);
     }
 
-    public function destroyRundown(Request $request, Event $event, Timeline $rundown): JsonResponse
-    {
+    public function destroyRundown(
+        Request $request,
+        Event $event,
+        Timeline $rundown
+    ): JsonResponse {
         $this->pastikanPemilik($request, $event);
         $this->pastikanDapatDiubah($event);
         $this->pastikanMilikEvent($event, $rundown);
 
         $rundown->delete();
 
-        return response()->json(['message' => 'Rundown berhasil dihapus.']);
+        return response()->json([
+            'message' => 'Rundown berhasil dihapus.',
+        ]);
     }
 
-    public function storeDokumen(StoreDokumenEventRequest $request, Event $event): JsonResponse
-    {
+    /**
+     * PBI-056:
+     * Mengunggah berkas permohonan izin oleh EO pemilik event.
+     */
+    public function storePermohonanIzin(
+        StorePermohonanIzinRequest $request,
+        Event $event
+    ): JsonResponse {
+        $file = $request->file('file');
+
+        $lokasi = $file->store(
+            "dokumen-event/{$event->event_id}/permohonan-izin",
+            'local'
+        );
+
+        $dokumen = $event->dokumen()->create([
+            'pengunggah_akun_id' => $request->user()->id,
+            'nama_dokumen' => $request->validated('nama_dokumen'),
+            'jenis' => DokumenEvent::JENIS_PERMOHONAN_IZIN,
+            'lokasi_file' => $lokasi,
+            'tanggal_upload' => now(),
+        ]);
+
+        return response()->json([
+            'message' => 'Berkas permohonan izin berhasil diunggah.',
+            'data' => [
+                'id' => $dokumen->dokumen_event_id,
+                'nama' => $dokumen->nama_dokumen,
+                'jenis' => $dokumen->jenis,
+                'diunggah_pada' => $dokumen->tanggal_upload?->toIso8601String(),
+            ],
+        ], 201);
+    }
+
+    public function storeDokumen(
+        StoreDokumenEventRequest $request,
+        Event $event
+    ): JsonResponse {
         $berkas = $request->file('file');
-        $lokasi = $berkas->store("dokumen-event/{$event->event_id}", 'local');
+
+        $lokasi = $berkas->store(
+            "dokumen-event/{$event->event_id}",
+            'local'
+        );
 
         $dokumen = $event->dokumen()->create([
             'pengunggah_akun_id' => $request->user()->id,
@@ -124,16 +191,25 @@ class InformasiPublikEventController extends Controller
         ], 201);
     }
 
-    // Memperbarui nama/jenis dokumen dan/atau mengganti berkasnya (PBI-036).
-    // Berkas lama dihapus agar disk tidak menyimpan file yatim.
     public function updateDokumen(
         UpdateDokumenEventRequest $request,
         Event $event,
-        DokumenEvent $dokumen,
+        DokumenEvent $dokumen
     ): JsonResponse {
         $this->pastikanPemilik($request, $event);
         $this->pastikanDapatDiubah($event);
-        abort_unless($dokumen->event_id === $event->event_id, 404);
+
+        abort_unless(
+            $dokumen->event_id === $event->event_id,
+            404
+        );
+
+        // Dokumen permohonan izin tidak boleh diedit
+        // melalui endpoint dokumen umum.
+        abort_unless(
+            $dokumen->jenis !== DokumenEvent::JENIS_PERMOHONAN_IZIN,
+            404
+        );
 
         $perubahan = [
             'nama_dokumen' => $request->validated('nama_dokumen'),
@@ -141,9 +217,14 @@ class InformasiPublikEventController extends Controller
         ];
 
         if ($request->hasFile('file')) {
-            $lokasi = $request->file('file')->store("dokumen-event/{$event->event_id}", 'local');
+            $lokasi = $request->file('file')->store(
+                "dokumen-event/{$event->event_id}",
+                'local'
+            );
 
-            Storage::disk('local')->delete($dokumen->lokasi_file);
+            Storage::disk('local')->delete(
+                $dokumen->lokasi_file
+            );
 
             $perubahan['lokasi_file'] = $lokasi;
             $perubahan['tanggal_upload'] = now();
@@ -157,21 +238,42 @@ class InformasiPublikEventController extends Controller
         ]);
     }
 
-    public function destroyDokumen(Request $request, Event $event, DokumenEvent $dokumen): JsonResponse
-    {
+    public function destroyDokumen(
+        Request $request,
+        Event $event,
+        DokumenEvent $dokumen
+    ): JsonResponse {
         $this->pastikanPemilik($request, $event);
         $this->pastikanDapatDiubah($event);
-        abort_unless($dokumen->event_id === $event->event_id, 404);
 
-        Storage::disk('local')->delete($dokumen->lokasi_file);
+        abort_unless(
+            $dokumen->event_id === $event->event_id,
+            404
+        );
+
+        abort_unless(
+            $dokumen->jenis !== DokumenEvent::JENIS_PERMOHONAN_IZIN,
+            404
+        );
+
+        Storage::disk('local')->delete(
+            $dokumen->lokasi_file
+        );
+
         $dokumen->delete();
 
-        return response()->json(['message' => 'Dokumen berhasil dihapus.']);
+        return response()->json([
+            'message' => 'Dokumen berhasil dihapus.',
+        ]);
     }
 
-    public function storeKontak(StoreKontakDaruratRequest $request, Event $event): JsonResponse
-    {
-        $kontak = $event->kontakDarurat()->create($request->validated());
+    public function storeKontak(
+        StoreKontakDaruratRequest $request,
+        Event $event
+    ): JsonResponse {
+        $kontak = $event->kontakDarurat()->create(
+            $request->validated()
+        );
 
         return response()->json([
             'message' => 'Kontak darurat berhasil ditambahkan.',
@@ -182,11 +284,15 @@ class InformasiPublikEventController extends Controller
     public function updateKontak(
         UpdateKontakDaruratRequest $request,
         Event $event,
-        KontakDaruratEvent $kontak,
+        KontakDaruratEvent $kontak
     ): JsonResponse {
         $this->pastikanPemilik($request, $event);
         $this->pastikanDapatDiubah($event);
-        abort_unless($kontak->event_id === $event->event_id, 404);
+
+        abort_unless(
+            $kontak->event_id === $event->event_id,
+            404
+        );
 
         $kontak->update($request->validated());
 
@@ -196,35 +302,55 @@ class InformasiPublikEventController extends Controller
         ]);
     }
 
-    public function destroyKontak(Request $request, Event $event, KontakDaruratEvent $kontak): JsonResponse
-    {
+    public function destroyKontak(
+        Request $request,
+        Event $event,
+        KontakDaruratEvent $kontak
+    ): JsonResponse {
         $this->pastikanPemilik($request, $event);
         $this->pastikanDapatDiubah($event);
-        abort_unless($kontak->event_id === $event->event_id, 404);
+
+        abort_unless(
+            $kontak->event_id === $event->event_id,
+            404
+        );
 
         $kontak->delete();
 
-        return response()->json(['message' => 'Kontak darurat berhasil dihapus.']);
+        return response()->json([
+            'message' => 'Kontak darurat berhasil dihapus.',
+        ]);
     }
 
-    private function pastikanPemilik(Request $request, Event $event): void
-    {
+    private function pastikanPemilik(
+        Request $request,
+        Event $event
+    ): void {
         $eo = $request->user()?->eo;
 
         abort_unless(
             $eo !== null && $event->eo_id === $eo->eo_id,
             403,
-            'Anda bukan pemilik event ini.',
+            'Anda bukan pemilik event ini.'
         );
     }
 
     private function pastikanDapatDiubah(Event $event): void
     {
-        abort_unless($event->dapatDiubah(), 403, 'Event ini tidak dapat diubah.');
+        abort_unless(
+            $event->dapatDiubah(),
+            403,
+            'Event ini tidak dapat diubah.'
+        );
     }
 
-    private function pastikanMilikEvent(Event $event, Timeline $rundown): void
-    {
-        abort_unless($rundown->event_id === $event->event_id, 404);
+    private function pastikanMilikEvent(
+        Event $event,
+        Timeline $rundown
+    ): void {
+        abort_unless(
+            $rundown->event_id === $event->event_id,
+            404
+        );
     }
 }
