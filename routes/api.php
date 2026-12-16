@@ -23,6 +23,7 @@ use App\Http\Controllers\Api\V1\ProfileController;
 use App\Http\Controllers\Api\V1\Publik\EventController as EventPublikController;
 use App\Http\Controllers\Api\V1\RoleProfileController;
 use App\Http\Controllers\Api\V1\Vendor\PartnershipRequestController as VendorPartnershipRequestController;
+use App\Http\Controllers\Api\V1\Vendor\DokumenKesepakatanController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -265,6 +266,22 @@ Route::prefix('v1')->middleware('web')->group(function () {
                 Route::patch('/partnership-requests/{permintaan}/keputusan', [VendorPartnershipRequestController::class, 'keputusan'])
                     ->whereNumber('permintaan')
                     ->name('partnership-requests.keputusan');
+
+                // PBI-058: Upload dokumen kesepakatan oleh Vendor.
+                Route::post(
+                    '/events/{event}/dokumen-kesepakatan',
+                    [DokumenKesepakatanController::class, 'store']
+                )
+                    ->whereNumber('event')
+                    ->name('events.dokumen-kesepakatan.store');
+
+                // Vendor hanya dapat mengunduh dokumen kesepakatannya sendiri.
+                Route::get(
+                    '/events/{event}/dokumen-kesepakatan/{dokumen}/download',
+                    [DokumenKesepakatanController::class, 'download']
+                )
+                    ->whereNumber(['event', 'dokumen'])
+                    ->name('events.dokumen-kesepakatan.download');
             });
 
         // Modul Admin.

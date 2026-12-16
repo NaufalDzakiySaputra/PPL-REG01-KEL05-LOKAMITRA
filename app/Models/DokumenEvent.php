@@ -15,11 +15,14 @@ class DokumenEvent extends Model
 
     public const JENIS_SURAT_IZIN = 'surat_izin';
 
+    public const JENIS_KESEPAKATAN = 'kesepakatan';
+
     public const DAFTAR_JENIS = [
         self::JENIS_LAYOUT,
         self::JENIS_DOKUMEN,
         self::JENIS_PERMOHONAN_IZIN,
         self::JENIS_SURAT_IZIN,
+        self::JENIS_KESEPAKATAN,
     ];
 
     public const DAFTAR_JENIS_PUBLIK = [

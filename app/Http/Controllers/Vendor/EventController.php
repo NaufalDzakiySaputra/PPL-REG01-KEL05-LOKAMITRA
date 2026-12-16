@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Vendor;
 
 use App\Http\Controllers\Controller;
 use App\Models\Event;
+use App\Models\DokumenEvent;
+use App\Services\AksesKesepakatanEventService;
 use App\Services\Dashboard\PengunjungDashboardService;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -35,14 +37,62 @@ class EventController extends Controller
     }
 
     // Detail event beserta rundown kegiatan yang sudah dipublikasikan.
-    public function show(Event $event, PengunjungDashboardService $katalog): Response
-    {
+    public function show(
+        Request $request,
+        Event $event,
+        PengunjungDashboardService $katalog,
+        AksesKesepakatanEventService $akses
+    ): Response {
         abort_unless(
             $event->status_event === Event::STATUS_DIPUBLIKASIKAN
                 && $event->tanggal_selesai->endOfDay()->isFuture(),
-            404,
+            404
         );
 
-        return Inertia::render('vendor/events/Show', $katalog->detailEvent($event));
+        $vendor = $request->user();
+
+        $data = $katalog->detailEvent($event);
+
+        // Vendor hanya dapat mengunggah jika kerja sama sudah diterima.
+        $dapatUnggah = $akses->vendorSudahDisepakati(
+            $vendor,
+            $event
+        );
+
+        // Vendor hanya melihat dokumen kesepakatan milik akunnya.
+        $dokumenKesepakatan = [];
+
+        if ($dapatUnggah) {
+            $dokumenKesepakatan = $event->dokumen()
+                ->where(
+                    'jenis',
+                    DokumenEvent::JENIS_KESEPAKATAN
+                )
+                ->where('pengunggah_akun_id', $vendor->id)
+                ->orderByDesc('tanggal_upload')
+                ->get()
+                ->map(fn (DokumenEvent $dokumen) => [
+                    'id' => $dokumen->dokumen_event_id,
+                    'nama' => $dokumen->nama_dokumen,
+                    'diunggah_pada' => $dokumen->tanggal_upload?->toIso8601String(),
+                    'unduh_url' => route(
+                        'api.v1.vendor.events.dokumen-kesepakatan.download',
+                        [
+                            $event->event_id,
+                            $dokumen->dokumen_event_id,
+                        ],
+                        false
+                    ),
+                ])
+                ->all();
+        }
+
+        $data['event']['dapat_unggah_kesepakatan'] = $dapatUnggah;
+        $data['event']['dokumen_kesepakatan'] = $dokumenKesepakatan;
+
+        return Inertia::render(
+            'vendor/events/Show',
+            $data
+        );
     }
 }
