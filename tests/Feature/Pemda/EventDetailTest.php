@@ -341,4 +341,55 @@ class EventDetailTest extends TestCase
                 ->where('menu.items.1.label', 'Event')
                 ->where('menu.items.1.href', '/pemda/events'));
     }
+
+    public function test_pemda_dapat_melihat_dan_mengunduh_permohonan_izin(): void
+    {
+        Storage::fake('local');
+
+        $event = $this->buatEvent(Event::STATUS_DIPUBLIKASIKAN);
+
+        $path = "dokumen-event/{$event->event_id}/permohonan-izin/permohonan.pdf";
+
+        Storage::disk('local')->put(
+            $path,
+            '%PDF-1.4 isi pengujian'
+        );
+
+        $dokumen = DokumenEvent::create([
+            'event_id' => $event->event_id,
+            'pengunggah_akun_id' => $this->akunEo->id,
+            'nama_dokumen' => 'Surat Permohonan Izin.pdf',
+            'jenis' => DokumenEvent::JENIS_PERMOHONAN_IZIN,
+            'lokasi_file' => $path,
+            'tanggal_upload' => now(),
+        ]);
+
+        $pemda = $this->pemda();
+
+        // Pemda dapat melihat dokumen pada detail event.
+        $this->actingAs($pemda)
+            ->get(route('pemda.events.show', $event->event_id))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where(
+                    'event.permohonan_izin.0.id',
+                    $dokumen->dokumen_event_id
+                )
+                ->where(
+                    'event.permohonan_izin.0.nama',
+                    'Surat Permohonan Izin.pdf'
+                ));
+
+        // Pemda dapat mengunduh dokumen.
+        $this->actingAs($pemda)
+            ->get(route(
+                'pemda.events.dokumen-permohonan-izin',
+                [
+                    $event->event_id,
+                    $dokumen->dokumen_event_id,
+                ]
+            ))
+            ->assertOk()
+            ->assertDownload('Surat Permohonan Izin.pdf');
+    }
 }

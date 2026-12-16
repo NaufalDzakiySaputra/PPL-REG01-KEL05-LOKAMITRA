@@ -131,13 +131,21 @@ class PengunjungDashboardService
     private function dokumenPublik(Event $e): array
     {
         return $e->dokumen()
+            ->whereIn(
+                'jenis',
+                DokumenEvent::DAFTAR_JENIS_PUBLIK
+            )
             ->orderBy('nama_dokumen')
             ->get()
             ->map(fn (DokumenEvent $d) => [
                 'id' => $d->dokumen_event_id,
                 'nama' => $d->nama_dokumen,
                 'jenis' => $d->jenis ?? DokumenEvent::JENIS_DOKUMEN,
-                'unduh_url' => route('events.dokumen', [$e->event_id, $d->dokumen_event_id], false),
+                'unduh_url' => route(
+                    'events.dokumen',
+                    [$e->event_id, $d->dokumen_event_id],
+                    false
+                ),
             ])
             ->all();
     }

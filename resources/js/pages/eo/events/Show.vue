@@ -64,6 +64,13 @@ type ButirDokumen = {
     unduh_url: string;
 };
 
+type ButirPermohonanIzin = {
+    id: number;
+    nama: string;
+    jenis: 'permohonan_izin';
+    diunggah_pada: string | null;
+};
+
 type ButirKontak = {
     id: number;
     nama: string;
@@ -74,6 +81,7 @@ type RingkasanInformasi = {
     informasi_regulasi: string | null;
     rundown: ButirRundown[];
     dokumen: ButirDokumen[];
+    permohonan_izin: ButirPermohonanIzin[];
     kontak_darurat: ButirKontak[];
     batas_kontak_darurat: number;
     dapat_diubah: boolean;
@@ -86,6 +94,7 @@ const informasi = reactive<RingkasanInformasi>({
     informasi_regulasi: null,
     rundown: [],
     dokumen: [],
+    permohonan_izin: [],
     kontak_darurat: [],
     batas_kontak_darurat: 2,
     dapat_diubah: props.event.dapat_diubah,
@@ -153,6 +162,18 @@ function pilihBerkas(peristiwa: Event): void {
     const masukan = peristiwa.target as HTMLInputElement;
     berkasDokumen.value = masukan.files?.[0] ?? null;
 }
+
+const formPermohonanIzin = reactive({
+    nama_dokumen: '',
+});
+
+const berkasPermohonanIzin = ref<File | null>(null);
+
+const masukanPermohonanIzin = ref<HTMLInputElement | null>(null);
+
+const memprosesPermohonanIzin = ref(false);
+
+const galatPermohonanIzin = ref<Record<string, string>>({});
 
 function pesanGalat(error: unknown, bawaan: string): string {
     if (error instanceof ApiError) {
@@ -570,6 +591,74 @@ const hariIni = new Date(Date.now() - new Date().getTimezoneOffset() * 60000)
     .slice(0, 10);
 
 const belumSelesai = computed(() => props.event.tanggal_selesai > hariIni);
+
+function pilihBerkasPermohonanIzin(
+    peristiwa: Event,
+): void {
+    const masukan = peristiwa.target as HTMLInputElement;
+
+    berkasPermohonanIzin.value = masukan.files?.[0] ?? null;
+}
+
+async function unggahPermohonanIzin(): Promise<void> {
+    galatPermohonanIzin.value = {};
+
+    if (!berkasPermohonanIzin.value) {
+        galatPermohonanIzin.value = {
+            file: 'Pilih berkas permohonan izin terlebih dahulu.',
+        };
+
+        return;
+    }
+
+    memprosesPermohonanIzin.value = true;
+
+    try {
+        const data = new FormData();
+
+        data.append(
+            'nama_dokumen',
+            formPermohonanIzin.nama_dokumen
+        );
+
+        data.append(
+            'file',
+            berkasPermohonanIzin.value
+        );
+
+        const hasil = await api.post<{
+            message: string;
+            data: ButirPermohonanIzin;
+        }>(
+            `${alamatEvent}/permohonan-izin`,
+            data
+        );
+
+        informasi.permohonan_izin.unshift(hasil.data);
+
+        formPermohonanIzin.nama_dokumen = '';
+
+        berkasPermohonanIzin.value = null;
+
+        if (masukanPermohonanIzin.value) {
+            masukanPermohonanIzin.value.value = '';
+        }
+
+        toast.success(hasil.message);
+    } catch (error) {
+        if (error instanceof ApiError) {
+            galatPermohonanIzin.value = error.fieldErrors;
+
+            toast.error(
+                error.message || 'Gagal mengunggah berkas permohonan izin.'
+            );
+        } else {
+            toast.error('Gagal mengunggah berkas permohonan izin.');
+        }
+    } finally {
+        memprosesPermohonanIzin.value = false;
+    }
+}
 </script>
 
 <template>
@@ -1247,6 +1336,135 @@ const belumSelesai = computed(() => props.event.tanggal_selesai > hariIni);
                             </button>
                         </div>
                     </form>
+                </section>
+
+                <!-- PBI-056: Kelola berkas permohonan izin -->
+                <section
+                    class="border-t pt-6"
+                    data-test="kelola-permohonan-izin"
+                >
+                    <h3 class="font-bold">
+                        Berkas permohonan izin
+                    </h3>
+
+                    <p class="text-xs text-neutral-500">
+                        Unggah dokumen perizinan yang akan diperiksa Pemerintah Daerah.
+                        Format PDF/JPG/PNG, ukuran maksimal 5 MB.
+                        Dokumen ini tidak ditampilkan kepada pengunjung umum.
+                    </p>
+
+                    <ul
+                        v-if="informasi.permohonan_izin.length > 0"
+                        class="mt-3 divide-y rounded-lg border"
+                    >
+                        <li
+                            v-for="dokumen in informasi.permohonan_izin"
+                            :key="dokumen.id"
+                            class="flex flex-wrap items-center justify-between gap-2 p-3"
+                        >
+                            <div class="min-w-0">
+                                <p class="truncate text-sm font-semibold">
+                                    {{ dokumen.nama }}
+                                </p>
+
+                                <p class="text-xs text-neutral-500">
+                                    Diunggah
+                                    {{ tampilWaktu(dokumen.diunggah_pada) }}
+                                </p>
+                            </div>
+
+                            <span
+                                class="rounded-full bg-amber-100 px-2 py-1 text-[11px] font-semibold text-amber-800"
+                            >
+                                Khusus Pemda
+                            </span>
+                        </li>
+                    </ul>
+
+                    <p
+                        v-else
+                        class="mt-3 text-sm text-neutral-500"
+                    >
+                        Belum ada berkas permohonan izin yang diunggah.
+                    </p>
+
+                    <form
+                        v-if="informasi.dapat_diubah"
+                        class="mt-4 grid gap-3 sm:grid-cols-2"
+                        novalidate
+                        @submit.prevent="unggahPermohonanIzin"
+                    >
+                        <div class="space-y-1">
+                            <label
+                                for="permohonan_izin_nama"
+                                class="text-xs font-medium"
+                            >
+                                Nama berkas
+                            </label>
+
+                            <input
+                                id="permohonan_izin_nama"
+                                v-model="formPermohonanIzin.nama_dokumen"
+                                type="text"
+                                maxlength="255"
+                                required
+                                :class="kelasInput"
+                                :aria-invalid="
+                                    Boolean(galatPermohonanIzin.nama_dokumen)
+                                "
+                                placeholder="Contoh: Surat Permohonan Izin"
+                            />
+
+                            <InputError
+                                :message="galatPermohonanIzin.nama_dokumen"
+                            />
+                        </div>
+
+                        <div class="space-y-1">
+                            <label
+                                for="permohonan_izin_file"
+                                class="text-xs font-medium"
+                            >
+                                Pilih berkas
+                            </label>
+
+                            <input
+                                id="permohonan_izin_file"
+                                ref="masukanPermohonanIzin"
+                                type="file"
+                                accept=".pdf,.jpg,.jpeg,.png"
+                                required
+                                :class="kelasInput"
+                                @change="pilihBerkasPermohonanIzin"
+                            />
+
+                            <InputError
+                                :message="galatPermohonanIzin.file"
+                            />
+                        </div>
+
+                        <div class="sm:col-span-2">
+                            <button
+                                type="submit"
+                                :disabled="memprosesPermohonanIzin"
+                                class="rounded-lg bg-[#17564C] px-4 py-2 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50"
+                                data-test="unggah-permohonan-izin"
+                            >
+                                {{
+                                    memprosesPermohonanIzin
+                                        ? 'Mengunggah...'
+                                        : '+ Unggah berkas permohonan izin'
+                                }}
+                            </button>
+                        </div>
+                    </form>
+
+                    <p
+                        v-else
+                        class="mt-3 text-xs text-neutral-500"
+                    >
+                        Event ini tidak dapat diubah sehingga unggahan baru dinonaktifkan.
+                    </p>
                 </section>
 
                 <!-- kontak darurat -->

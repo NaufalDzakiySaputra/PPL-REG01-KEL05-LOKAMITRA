@@ -16,7 +16,7 @@ class UpdateDokumenEventRequest extends InformasiPublikRequest
     {
         return [
             'nama_dokumen' => ['required', 'string', 'max:255'],
-            'jenis' => ['required', 'string', Rule::in(DokumenEvent::DAFTAR_JENIS)],
+            'jenis' => ['required', 'string', Rule::in(DokumenEvent::DAFTAR_JENIS_PUBLIK)],
             'file' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
         ];
     }

@@ -183,6 +183,14 @@ Route::prefix('v1')->middleware('web')->group(function () {
             Route::post('/partnership-requests', [PartnershipRequestController::class, 'store'])
                 ->name('partnership-requests.store');
 
+            // PBI-056: Unggah berkas permohonan izin.
+            Route::post(
+                '/events/{event}/permohonan-izin',
+                [InformasiPublikEventController::class, 'storePermohonanIzin']
+            )
+                ->whereNumber('event')
+                ->name('events.permohonan-izin.store');
+
             // Informasi publik event (PBI-035, PBI-036): rundown, layout/dokumen,
             // regulasi, dan kontak darurat.
             Route::get('/events/{event}/informasi-publik', [InformasiPublikEventController::class, 'show'])
