@@ -66,6 +66,14 @@ export type ButirKontak = {
     nomor: string;
 };
 
+export type ButirDokumenKajian = {
+    id: number;
+    nama: string;
+    pengunggah: string | null;
+    diunggah_pada: string | null;
+    unduh_url: string;
+};
+
 export type DetailEventData = {
     id: number;
     nama: string;
@@ -94,4 +102,6 @@ export type DetailEventData = {
         nama: string;
         diunggah_pada: string | null;
     }[];
+    dapat_unggah_kajian?: boolean;
+    kajian_akademisi?: ButirDokumenKajian[];
 };

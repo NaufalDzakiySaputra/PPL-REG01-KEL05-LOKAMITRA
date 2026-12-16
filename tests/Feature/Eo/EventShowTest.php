@@ -2,8 +2,10 @@
 
 namespace Tests\Feature\Eo;
 
+use App\Models\DokumenEvent;
 use App\Models\Eo;
 use App\Models\Event;
+use App\Models\KeanggotaanEvent;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -87,5 +89,56 @@ class EventShowTest extends TestCase
 
         $this->get(route('eo.events.show', $event))
             ->assertRedirect(route('login'));
+    }
+
+    public function test_halaman_detail_eo_hanya_memuat_kajian_dari_akademisi_diterima(): void
+    {
+        [$userEo, $eo] = $this->eoAktif();
+        $event = $this->buatEvent($eo);
+
+        $akademisiDiterima = User::factory()->akademisi()->create();
+        $akademisiMenunggu = User::factory()->akademisi()->create();
+
+        KeanggotaanEvent::create([
+            'event_id' => $event->event_id,
+            'akun_id' => $akademisiDiterima->id,
+            'status_keanggotaan' => KeanggotaanEvent::STATUS_DITERIMA,
+            'tanggal_bergabung' => now(),
+            'tanggal_respons' => now(),
+        ]);
+
+        KeanggotaanEvent::create([
+            'event_id' => $event->event_id,
+            'akun_id' => $akademisiMenunggu->id,
+            'status_keanggotaan' => KeanggotaanEvent::STATUS_MENUNGGU,
+            'tanggal_bergabung' => now(),
+        ]);
+
+        DokumenEvent::create([
+            'event_id' => $event->event_id,
+            'pengunggah_akun_id' => $akademisiDiterima->id,
+            'nama_dokumen' => 'Kajian Akademisi Diterima',
+            'jenis' => DokumenEvent::JENIS_KAJIAN,
+            'lokasi_file' => 'dokumen-event/kajian-diterima.pdf',
+            'tanggal_upload' => now(),
+        ]);
+
+        DokumenEvent::create([
+            'event_id' => $event->event_id,
+            'pengunggah_akun_id' => $akademisiMenunggu->id,
+            'nama_dokumen' => 'Kajian Akademisi Menunggu',
+            'jenis' => DokumenEvent::JENIS_KAJIAN,
+            'lokasi_file' => 'dokumen-event/kajian-menunggu.pdf',
+            'tanggal_upload' => now(),
+        ]);
+
+        $this->actingAs($userEo)
+            ->get(route('eo.events.show', $event))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('eo/events/Show')
+                ->has('event.kajian_akademisi', 1)
+                ->where('event.kajian_akademisi.0.nama', 'Kajian Akademisi Diterima')
+                ->where('event.kajian_akademisi.0.pengunggah', $akademisiDiterima->name));
     }
 }

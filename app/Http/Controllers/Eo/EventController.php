@@ -7,6 +7,7 @@ use App\Models\DokumenEvent;
 use App\Models\Event;
 use App\Services\AksesKesepakatanEventService;
 use App\Support\FormatTanggal;
+use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
@@ -111,6 +112,29 @@ class EventController extends Controller
             ])
             ->values()
             ->all();
+
+        // PBI-059: Kajian pendukung yang diunggah Akademisi.
+        $data['kajian_akademisi'] = $event->dokumen()
+            ->kajianAkademisiSah($event->event_id)
+            ->with('pengunggah:id,name,role')
+            ->orderByDesc('tanggal_upload')
+            ->get()
+            ->map(fn (DokumenEvent $dokumen) => [
+                'id' => $dokumen->dokumen_event_id,
+                'nama' => $dokumen->nama_dokumen,
+                'pengunggah' => $dokumen->pengunggah?->name,
+                'diunggah_pada' => $dokumen->tanggal_upload?->toIso8601String(),
+                'unduh_url' => route(
+                    'api.v1.events.dokumen-kajian.download',
+                    [
+                        $event->event_id,
+                        $dokumen->dokumen_event_id,
+                    ],
+                    false
+                ),
+            ])
+            ->all();
+
         return Inertia::render('eo/events/Show', [
             'event' => $data,
         ]);
@@ -149,12 +173,12 @@ class EventController extends Controller
             404
         );
 
-        /** @var \Illuminate\Filesystem\FilesystemAdapter $disk */
+        /** @var FilesystemAdapter $disk */
         $disk = Storage::disk('local');
 
         return $disk->download(
             $dokumen->lokasi_file,
-            $dokumen->nama_dokumen
+            $dokumen->namaUnduhan()
         );
     }
 
@@ -196,12 +220,12 @@ class EventController extends Controller
             404
         );
 
-        /** @var \Illuminate\Filesystem\FilesystemAdapter $disk */
+        /** @var FilesystemAdapter $disk */
         $disk = Storage::disk('local');
 
         return $disk->download(
             $dokumen->lokasi_file,
-            $dokumen->nama_dokumen
+            $dokumen->namaUnduhan()
         );
     }
 

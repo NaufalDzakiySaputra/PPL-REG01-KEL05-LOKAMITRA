@@ -16,6 +16,7 @@ import {
 } from '@lucide/vue';
 import DashCard from '@/components/dashboard/DashCard.vue';
 import type { DetailEventData } from '@/types/event';
+import FormKajianAkademisi from '@/components/event/FormKajianAkademisi.vue';
 
 // Detail event publik untuk peran mitra (F-06). Hanya berisi informasi dari
 // event yang sudah dipublikasikan. Dipakai bersama oleh seluruh area mitra;
@@ -236,13 +237,21 @@ function formatWaktuUnggah(iso: string | null): string {
                                 </span>
 
                                 <span class="min-w-0 flex-1">
-                                    <span class="block truncate text-sm font-semibold">
+                                    <span
+                                        class="block truncate text-sm font-semibold"
+                                    >
                                         {{ dokumen.nama }}
                                     </span>
 
-                                    <span class="text-xs text-neutral-500 dark:text-muted-foreground">
+                                    <span
+                                        class="text-xs text-neutral-500 dark:text-muted-foreground"
+                                    >
                                         Diunggah
-                                        {{ formatWaktuUnggah(dokumen.diunggah_pada) }}
+                                        {{
+                                            formatWaktuUnggah(
+                                                dokumen.diunggah_pada,
+                                            )
+                                        }}
                                     </span>
                                 </span>
 
@@ -257,12 +266,15 @@ function formatWaktuUnggah(iso: string | null): string {
                         v-else
                         class="py-4 text-sm text-neutral-500 dark:text-muted-foreground"
                     >
-                        EO belum mengunggah berkas permohonan izin untuk event ini.
+                        EO belum mengunggah berkas permohonan izin untuk event
+                        ini.
                     </p>
 
-                    <p class="mt-2 text-xs text-neutral-500 dark:text-muted-foreground">
-                        Dokumen ini hanya tersedia bagi Pemerintah Daerah melalui akun
-                        dengan role Pemda.
+                    <p
+                        class="mt-2 text-xs text-neutral-500 dark:text-muted-foreground"
+                    >
+                        Dokumen ini hanya tersedia bagi Pemerintah Daerah
+                        melalui akun dengan role Pemda.
                     </p>
                 </DashCard>
 
@@ -313,6 +325,12 @@ function formatWaktuUnggah(iso: string | null): string {
                         EO belum mengunggah layout atau dokumen.
                     </p>
                 </DashCard>
+                <FormKajianAkademisi
+                    v-if="event.kajian_akademisi !== undefined"
+                    :event-id="event.id"
+                    :dapat-unggah="event.dapat_unggah_kajian ?? false"
+                    :dokumen-kajian="event.kajian_akademisi"
+                />
             </div>
 
             <div class="flex flex-col gap-4">

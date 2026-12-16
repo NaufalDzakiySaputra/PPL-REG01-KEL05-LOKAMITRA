@@ -7,6 +7,8 @@ use App\Http\Requests\Pemda\StoreSuratIzinRequest;
 use App\Models\DokumenEvent;
 use App\Models\Event;
 use App\Services\Dashboard\PengunjungDashboardService;
+use App\Services\ForumAksesService;
+use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -41,10 +43,18 @@ class EventController extends Controller
     }
 
     public function show(
+        Request $request,
         Event $event,
-        PengunjungDashboardService $katalog
+        PengunjungDashboardService $katalog,
+        ForumAksesService $akses
     ): Response {
-        $this->pastikanEventTersedia($event);
+        $tersediaUmum = $event->status_event === Event::STATUS_DIPUBLIKASIKAN
+            && $event->tanggal_selesai->endOfDay()->isFuture();
+
+        abort_unless(
+            $tersediaUmum || $akses->bolehMengakses($request->user(), $event),
+            404
+        );
 
         $data = $katalog->detailEvent($event);
 
@@ -153,12 +163,12 @@ class EventController extends Controller
             404
         );
 
-        /** @var \Illuminate\Filesystem\FilesystemAdapter $disk */
+        /** @var FilesystemAdapter $disk */
         $disk = Storage::disk('local');
 
         return $disk->download(
             $dokumen->lokasi_file,
-            $dokumen->nama_dokumen
+            $dokumen->namaUnduhan()
         );
     }
 

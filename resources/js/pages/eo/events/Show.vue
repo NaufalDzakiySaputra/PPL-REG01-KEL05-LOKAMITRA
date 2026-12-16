@@ -17,6 +17,7 @@ import {
 import { api, ApiError } from '@/lib/api';
 import DaftarSuratIzinEo from '@/components/event/DaftarSuratIzinEo.vue';
 import DaftarDokumenKesepakatanEo from '@/components/event/DaftarDokumenKesepakatanEo.vue';
+import FormKajianAkademisi from '@/components/event/FormKajianAkademisi.vue';
 
 const props = defineProps<{
     event: {
@@ -46,8 +47,14 @@ const props = defineProps<{
             diunggah_pada: string | null;
             unduh_url: string;
         }[];
+        kajian_akademisi: {
+            id: number;
+            nama: string;
+            pengunggah: string | null;
+            diunggah_pada: string | null;
+            unduh_url: string;
+        }[];
     };
-
 }>();
 
 const labelStatus: Record<string, string> = {
@@ -608,9 +615,7 @@ const hariIni = new Date(Date.now() - new Date().getTimezoneOffset() * 60000)
 
 const belumSelesai = computed(() => props.event.tanggal_selesai > hariIni);
 
-function pilihBerkasPermohonanIzin(
-    peristiwa: Event,
-): void {
+function pilihBerkasPermohonanIzin(peristiwa: Event): void {
     const masukan = peristiwa.target as HTMLInputElement;
 
     berkasPermohonanIzin.value = masukan.files?.[0] ?? null;
@@ -632,23 +637,14 @@ async function unggahPermohonanIzin(): Promise<void> {
     try {
         const data = new FormData();
 
-        data.append(
-            'nama_dokumen',
-            formPermohonanIzin.nama_dokumen
-        );
+        data.append('nama_dokumen', formPermohonanIzin.nama_dokumen);
 
-        data.append(
-            'file',
-            berkasPermohonanIzin.value
-        );
+        data.append('file', berkasPermohonanIzin.value);
 
         const hasil = await api.post<{
             message: string;
             data: ButirPermohonanIzin;
-        }>(
-            `${alamatEvent}/permohonan-izin`,
-            data
-        );
+        }>(`${alamatEvent}/permohonan-izin`, data);
 
         informasi.permohonan_izin.unshift(hasil.data);
 
@@ -666,7 +662,7 @@ async function unggahPermohonanIzin(): Promise<void> {
             galatPermohonanIzin.value = error.fieldErrors;
 
             toast.error(
-                error.message || 'Gagal mengunggah berkas permohonan izin.'
+                error.message || 'Gagal mengunggah berkas permohonan izin.',
             );
         } else {
             toast.error('Gagal mengunggah berkas permohonan izin.');
@@ -753,9 +749,14 @@ async function unggahPermohonanIzin(): Promise<void> {
             </dl>
         </DashCard>
 
-        <DaftarSuratIzinEo :surat-izin="event.surat_izin"/>
+        <DaftarSuratIzinEo :surat-izin="event.surat_izin" />
         <DaftarDokumenKesepakatanEo
             :dokumen="event.dokumen_kesepakatan ?? []"
+        />
+        <FormKajianAkademisi
+            :event-id="event.id"
+            :dapat-unggah="false"
+            :dokumen-kajian="event.kajian_akademisi ?? []"
         />
 
         <!-- Informasi publik yang tampil di halaman detail pengunjung -->
@@ -1364,13 +1365,11 @@ async function unggahPermohonanIzin(): Promise<void> {
                     class="border-t pt-6"
                     data-test="kelola-permohonan-izin"
                 >
-                    <h3 class="font-bold">
-                        Berkas permohonan izin
-                    </h3>
+                    <h3 class="font-bold">Berkas permohonan izin</h3>
 
                     <p class="text-xs text-neutral-500">
-                        Unggah dokumen perizinan yang akan diperiksa Pemerintah Daerah.
-                        Format PDF/JPG/PNG, ukuran maksimal 5 MB.
+                        Unggah dokumen perizinan yang akan diperiksa Pemerintah
+                        Daerah. Format PDF/JPG/PNG, ukuran maksimal 5 MB.
                         Dokumen ini tidak ditampilkan kepada pengunjung umum.
                     </p>
 
@@ -1402,10 +1401,7 @@ async function unggahPermohonanIzin(): Promise<void> {
                         </li>
                     </ul>
 
-                    <p
-                        v-else
-                        class="mt-3 text-sm text-neutral-500"
-                    >
+                    <p v-else class="mt-3 text-sm text-neutral-500">
                         Belum ada berkas permohonan izin yang diunggah.
                     </p>
 
@@ -1459,9 +1455,7 @@ async function unggahPermohonanIzin(): Promise<void> {
                                 @change="pilihBerkasPermohonanIzin"
                             />
 
-                            <InputError
-                                :message="galatPermohonanIzin.file"
-                            />
+                            <InputError :message="galatPermohonanIzin.file" />
                         </div>
 
                         <div class="sm:col-span-2">
@@ -1480,11 +1474,9 @@ async function unggahPermohonanIzin(): Promise<void> {
                         </div>
                     </form>
 
-                    <p
-                        v-else
-                        class="mt-3 text-xs text-neutral-500"
-                    >
-                        Event ini tidak dapat diubah sehingga unggahan baru dinonaktifkan.
+                    <p v-else class="mt-3 text-xs text-neutral-500">
+                        Event ini tidak dapat diubah sehingga unggahan baru
+                        dinonaktifkan.
                     </p>
                 </section>
 

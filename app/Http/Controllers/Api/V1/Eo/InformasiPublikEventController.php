@@ -204,10 +204,9 @@ class InformasiPublikEventController extends Controller
             404
         );
 
-        // Dokumen permohonan izin tidak boleh diedit
-        // melalui endpoint dokumen umum.
+        // Hanya dokumen publik (layout/dokumen) yang boleh diubah lewat endpoint ini.
         abort_unless(
-            $dokumen->jenis !== DokumenEvent::JENIS_PERMOHONAN_IZIN,
+            in_array($dokumen->jenis, DokumenEvent::DAFTAR_JENIS_PUBLIK, true),
             404
         );
 
@@ -252,7 +251,7 @@ class InformasiPublikEventController extends Controller
         );
 
         abort_unless(
-            $dokumen->jenis !== DokumenEvent::JENIS_PERMOHONAN_IZIN,
+            in_array($dokumen->jenis, DokumenEvent::DAFTAR_JENIS_PUBLIK, true),
             404
         );
 

@@ -3,10 +3,11 @@
 namespace App\Http\Controllers\Vendor;
 
 use App\Http\Controllers\Controller;
-use App\Models\Event;
 use App\Models\DokumenEvent;
+use App\Models\Event;
 use App\Services\AksesKesepakatanEventService;
 use App\Services\Dashboard\PengunjungDashboardService;
+use App\Services\ForumAksesService;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Inertia\Inertia;
@@ -41,11 +42,14 @@ class EventController extends Controller
         Request $request,
         Event $event,
         PengunjungDashboardService $katalog,
-        AksesKesepakatanEventService $akses
+        AksesKesepakatanEventService $akses,
+        ForumAksesService $forumAkses
     ): Response {
+        $tersediaUmum = $event->status_event === Event::STATUS_DIPUBLIKASIKAN
+            && $event->tanggal_selesai->endOfDay()->isFuture();
+
         abort_unless(
-            $event->status_event === Event::STATUS_DIPUBLIKASIKAN
-                && $event->tanggal_selesai->endOfDay()->isFuture(),
+            $tersediaUmum || $forumAkses->bolehMengakses($request->user(), $event),
             404
         );
 

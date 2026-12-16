@@ -5,6 +5,7 @@ namespace Tests\Feature\Akademisi;
 use App\Models\DokumenEvent;
 use App\Models\Eo;
 use App\Models\Event;
+use App\Models\KeanggotaanEvent;
 use App\Models\KontakDaruratEvent;
 use App\Models\Timeline;
 use App\Models\User;
@@ -443,5 +444,72 @@ class EventDetailTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page
                 ->where('menu.items.1.label', 'Event')
                 ->where('menu.items.1.href', '/akademisi/events'));
+    }
+
+    public function test_halaman_detail_menampilkan_kajian_hanya_untuk_akademisi_diterima_dan_tetap_bisa_diakses_saat_ditutup(): void
+    {
+        $event = $this->buatEvent(Event::STATUS_DIPUBLIKASIKAN);
+        $akademisiDiterima = $this->akademisi();
+        $akademisiBelumDiterima = $this->akademisi();
+
+        KeanggotaanEvent::create([
+            'event_id' => $event->event_id,
+            'akun_id' => $akademisiDiterima->id,
+            'status_keanggotaan' => KeanggotaanEvent::STATUS_DITERIMA,
+            'tanggal_bergabung' => now(),
+            'tanggal_respons' => now(),
+        ]);
+
+        KeanggotaanEvent::create([
+            'event_id' => $event->event_id,
+            'akun_id' => $akademisiBelumDiterima->id,
+            'status_keanggotaan' => KeanggotaanEvent::STATUS_MENUNGGU,
+            'tanggal_bergabung' => now(),
+        ]);
+
+        DokumenEvent::create([
+            'event_id' => $event->event_id,
+            'pengunggah_akun_id' => $akademisiDiterima->id,
+            'nama_dokumen' => 'Kajian Sah',
+            'jenis' => DokumenEvent::JENIS_KAJIAN,
+            'lokasi_file' => 'dokumen-event/kajian-sah.pdf',
+            'tanggal_upload' => now(),
+        ]);
+
+        DokumenEvent::create([
+            'event_id' => $event->event_id,
+            'pengunggah_akun_id' => $akademisiBelumDiterima->id,
+            'nama_dokumen' => 'Kajian Tidak Sah',
+            'jenis' => DokumenEvent::JENIS_KAJIAN,
+            'lokasi_file' => 'dokumen-event/kajian-tidak-sah.pdf',
+            'tanggal_upload' => now(),
+        ]);
+
+        $this->actingAs($akademisiBelumDiterima)
+            ->get(route('akademisi.events.show', $event->event_id))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('event.dapat_unggah_kajian', false)
+                ->missing('event.kajian_akademisi'));
+
+        $this->actingAs($akademisiDiterima)
+            ->get(route('akademisi.events.show', $event->event_id))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('event.dapat_unggah_kajian', true)
+                ->has('event.kajian_akademisi', 1)
+                ->where('event.kajian_akademisi.0.nama', 'Kajian Sah'));
+
+        foreach ([Event::STATUS_DITUTUP, Event::STATUS_DIARSIPKAN] as $status) {
+            $event->update(['status_event' => $status]);
+
+            $this->actingAs($akademisiDiterima)
+                ->get(route('akademisi.events.show', $event->event_id))
+                ->assertOk()
+                ->assertInertia(fn (Assert $page) => $page
+                    ->where('event.dapat_unggah_kajian', false)
+                    ->has('event.kajian_akademisi', 1)
+                    ->where('event.kajian_akademisi.0.nama', 'Kajian Sah'));
+        }
     }
 }
