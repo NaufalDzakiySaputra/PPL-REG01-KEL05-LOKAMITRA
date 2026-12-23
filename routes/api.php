@@ -15,6 +15,7 @@ use App\Http\Controllers\Api\V1\Eo\EventOptionController;
 use App\Http\Controllers\Api\V1\Eo\InformasiPublikEventController;
 use App\Http\Controllers\Api\V1\Eo\PartnershipRequestController;
 use App\Http\Controllers\Api\V1\Eo\StakeholderController;
+use App\Http\Controllers\Api\V1\Eo\TugasController;
 use App\Http\Controllers\Api\V1\Forum\LampiranController;
 use App\Http\Controllers\Api\V1\Forum\PesanController;
 use App\Http\Controllers\Api\V1\Forum\TopikController;
@@ -180,6 +181,16 @@ Route::prefix('v1')->middleware('web')->group(function () {
 
             Route::get('/events/options', [EventOptionController::class, 'index'])
                 ->name('events.options');
+            
+            Route::get('/events/{event}/anggota', [TugasController::class, 'anggota'])
+                ->whereNumber('event')
+                ->name('events.anggota');
+
+            Route::get('/tugas', [TugasController::class, 'index'])
+                ->name('tugas.index');
+
+            Route::post('/tugas', [TugasController::class, 'store'])
+                ->name('tugas.store');
 
             Route::get('/partnership-requests', [PartnershipRequestController::class, 'index'])
                 ->name('partnership-requests.index');

@@ -14,6 +14,7 @@ use App\Http\Controllers\Eo\EventController as EoEventController;
 use App\Http\Controllers\Eo\PartnershipController as EoPartnershipController;
 use App\Http\Controllers\Eo\StakeholderController as EoStakeholderController;
 use App\Http\Controllers\Eo\TimelineController as EoTimelineController;
+use App\Http\Controllers\Eo\TugasController as EoTugasController;
 use App\Http\Controllers\Forum\HalamanForumController;
 use App\Http\Controllers\Komunitas\DashboardController as KomunitasDashboardController;
 use App\Http\Controllers\Komunitas\EventController as KomunitasEventController;
@@ -141,6 +142,12 @@ Route::middleware(['auth', PreventBackHistory::class])->group(function () {
         )
             ->whereNumber(['event', 'dokumen'])
             ->name('events.surat-izin.download');
+        // PBI-061: Pengelolaan tugas operasional.
+        Route::get('/tugas', [EoTugasController::class, 'index'])
+            ->name('tugas.index');
+
+        Route::get('/tugas/buat', [EoTugasController::class, 'create'])
+            ->name('tugas.create');
 
         // Direktori stakeholder
         Route::get('/stakeholders', [EoStakeholderController::class, 'index'])
