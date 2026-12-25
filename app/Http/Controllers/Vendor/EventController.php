@@ -93,6 +93,7 @@ class EventController extends Controller
 
         $data['event']['dapat_unggah_kesepakatan'] = $dapatUnggah;
         $data['event']['dokumen_kesepakatan'] = $dokumenKesepakatan;
+        $data['event']['punya_riwayat'] = $akses->vendorTerlibat($vendor, $event);
 
         return Inertia::render(
             'vendor/events/Show',

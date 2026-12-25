@@ -27,6 +27,7 @@ use App\Http\Controllers\Api\V1\Publik\EventController as EventPublikController;
 use App\Http\Controllers\Api\V1\RoleProfileController;
 use App\Http\Controllers\Api\V1\Vendor\DokumenKesepakatanController;
 use App\Http\Controllers\Api\V1\Vendor\PartnershipRequestController as VendorPartnershipRequestController;
+use App\Http\Controllers\Api\V1\Vendor\RiwayatKerjaSamaController;
 use App\Http\Controllers\Pemda\EventController as PemdaEventController;
 use Illuminate\Support\Facades\Route;
 
@@ -308,6 +309,10 @@ Route::prefix('v1')->middleware('web')->group(function () {
                 )
                     ->whereNumber(['event', 'dokumen'])
                     ->name('events.dokumen-kesepakatan.download');
+
+                Route::get('/events/{event}/riwayat-kerja-sama', [RiwayatKerjaSamaController::class, 'index'])
+                    ->whereNumber('event')
+                    ->name('events.riwayat-kerja-sama');
             });
 
         // Modul Admin.
