@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Pemda\StoreSuratIzinRequest;
 use App\Models\DokumenEvent;
 use App\Models\Event;
+use App\Models\KeanggotaanEvent;
 use App\Services\Dashboard\PengunjungDashboardService;
 use App\Services\ForumAksesService;
 use Illuminate\Filesystem\FilesystemAdapter;
@@ -57,6 +58,15 @@ class EventController extends Controller
         );
 
         $data = $katalog->detailEvent($event);
+        // PBI-084: Memeriksa apakah Pemda merupakan anggota event yang diterima.
+        $data['event']['dapat_melihat_riwayat'] = KeanggotaanEvent::query()
+            ->where('event_id', $event->event_id)
+            ->where('akun_id', $request->user()->id)
+            ->where(
+                'status_keanggotaan',
+                KeanggotaanEvent::STATUS_DITERIMA
+            )
+            ->exists();
 
         // Berkas permohonan izin dari EO.
         $data['event']['permohonan_izin'] = $event->dokumen()
