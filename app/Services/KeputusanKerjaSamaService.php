@@ -125,6 +125,7 @@ class KeputusanKerjaSamaService
             'jenis_aktivitas' => $diterima ? 'kerja_sama_diterima' : 'kerja_sama_ditolak',
             'deskripsi' => "{$vendor->name} {$status} ajakan kerja sama event \"{$namaEvent}\".",
             'waktu_aktivitas' => now(),
+            'event_id' => $permintaan->event_id,
         ]);
     }
 }

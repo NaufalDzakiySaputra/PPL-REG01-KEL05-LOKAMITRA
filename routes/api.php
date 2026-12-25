@@ -372,6 +372,8 @@ Route::prefix('v1')->middleware('web')->group(function () {
                         ->whereNumber('event')
                         ->name('archive');
                 });
+            Route::get('admin/log-aktivitas', [\App\Http\Controllers\Api\V1\Admin\RiwayatAktivitasController::class, 'index'])
+                ->name('api.v1.admin.log-aktivitas.index');
         });
         // PBI-059: Akademisi mengunggah kajian pada event yang diikuti.
         Route::middleware('role:akademisi')

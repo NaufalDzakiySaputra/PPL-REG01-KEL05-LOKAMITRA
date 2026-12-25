@@ -24,6 +24,15 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+        foreach ([
+        \App\Models\Forum::class,
+        \App\Models\PesanForum::class,
+        \App\Models\LampiranForum::class,
+        \App\Models\DokumenEvent::class,
+        \App\Models\PermintaanKerjaSama::class,
+    ] as $model) {
+        $model::observe(\App\Observers\PencatatAktivitasObserver::class);
+    }
     }
 
     /**
