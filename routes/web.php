@@ -115,6 +115,9 @@ Route::middleware(['auth', PreventBackHistory::class])->group(function () {
             ->whereNumber('event')
             ->name('events.archive');
 
+        Route::get('/riwayat', [\App\Http\Controllers\Admin\RiwayatAktivitasController::class, 'index'])
+            ->name('riwayat.index');
+
     });
 
     Route::get('/eo/dashboard', EoDashboardController::class)

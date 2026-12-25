@@ -16,6 +16,7 @@ class RiwayatAktivitas extends Model
         'jenis_aktivitas',
         'deskripsi',
         'waktu_aktivitas',
+        'event_id',
     ];
 
     protected function casts(): array
@@ -28,5 +29,10 @@ class RiwayatAktivitas extends Model
     public function akun(): BelongsTo
     {
         return $this->belongsTo(User::class, 'akun_id');
+    }
+
+    public function event(): BelongsTo
+    {
+        return $this->belongsTo(Event::class, 'event_id', 'event_id');
     }
 }
