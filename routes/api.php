@@ -14,6 +14,7 @@ use App\Http\Controllers\Api\V1\Eo\EventController as EoEventController;
 use App\Http\Controllers\Api\V1\Eo\EventOptionController;
 use App\Http\Controllers\Api\V1\Eo\InformasiPublikEventController;
 use App\Http\Controllers\Api\V1\Eo\PartnershipRequestController;
+use App\Http\Controllers\Api\V1\Eo\RiwayatDiskusiController;
 use App\Http\Controllers\Api\V1\Eo\StakeholderController;
 use App\Http\Controllers\Api\V1\Eo\TugasController;
 use App\Http\Controllers\Api\V1\Forum\LampiranController;
@@ -172,6 +173,10 @@ Route::prefix('v1')->middleware('web')->group(function () {
             Route::post('/events/{event}/tutup', [EoEventController::class, 'close'])
                 ->whereNumber('event')
                 ->name('events.close');
+
+            Route::get('/events/{event}/riwayat-diskusi', [RiwayatDiskusiController::class, 'index'])
+                ->whereNumber('event')
+                ->name('events.riwayat-diskusi');
 
             Route::get('/stakeholders', [StakeholderController::class, 'index'])
                 ->name('stakeholders.index');
