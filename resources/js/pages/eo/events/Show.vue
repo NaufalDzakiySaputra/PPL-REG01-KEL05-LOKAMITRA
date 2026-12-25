@@ -18,6 +18,7 @@ import { api, ApiError } from '@/lib/api';
 import DaftarSuratIzinEo from '@/components/event/DaftarSuratIzinEo.vue';
 import DaftarDokumenKesepakatanEo from '@/components/event/DaftarDokumenKesepakatanEo.vue';
 import FormKajianAkademisi from '@/components/event/FormKajianAkademisi.vue';
+import RiwayatDiskusiEo from '@/components/event/RiwayatDiskusiEo.vue';
 
 const props = defineProps<{
     event: {
@@ -72,6 +73,7 @@ const labelStatus: Record<string, string> = {
 };
 
 const dialogBuka = ref(false);
+const tab = ref<'detail' | 'riwayat'>('detail');
 const memproses = ref(false);
 const dapatDitutup = ref(props.event.dapat_ditutup);
 const siapDiarsipkan = ref(props.event.siap_diarsipkan);
@@ -804,1101 +806,1186 @@ async function unggahMateriPromosi(): Promise<void> {
             oleh Admin.
         </div>
 
-        <DashCard judul="Informasi event">
-            <dl class="grid gap-4 sm:grid-cols-2">
-                <div>
-                    <dt class="text-xs text-neutral-500">Periode</dt>
-                    <dd class="text-sm font-medium">{{ event.periode }}</dd>
-                </div>
-                <div>
-                    <dt class="text-xs text-neutral-500">Lokasi</dt>
-                    <dd class="text-sm font-medium">
-                        {{ event.lokasi ?? '-' }}
-                    </dd>
-                </div>
-                <div>
-                    <dt class="text-xs text-neutral-500">Kategori</dt>
-                    <dd class="text-sm font-medium">
-                        {{ event.kategori ?? '-' }}
-                    </dd>
-                </div>
-                <div>
-                    <dt class="text-xs text-neutral-500">Status</dt>
-                    <dd class="text-sm font-medium" data-test="detail-status">
-                        {{ labelStatus[event.status] ?? event.status }}
-                    </dd>
-                </div>
-                <div class="sm:col-span-2">
-                    <dt class="text-xs text-neutral-500">Deskripsi</dt>
-                    <dd class="text-sm whitespace-pre-line">
-                        {{ event.deskripsi || '-' }}
-                    </dd>
-                </div>
-            </dl>
-        </DashCard>
-
-        <DaftarSuratIzinEo :surat-izin="event.surat_izin" />
-        <DaftarDokumenKesepakatanEo
-            :dokumen="event.dokumen_kesepakatan ?? []"
-        />
-        <FormKajianAkademisi
-            :event-id="event.id"
-            :dapat-unggah="false"
-            :dokumen-kajian="event.kajian_akademisi ?? []"
-        />
-
-        <!-- Informasi publik yang tampil di halaman detail pengunjung -->
-        <DashCard judul="Informasi publik event">
-            <p class="mb-5 text-xs text-neutral-500">
-                Data ini tampil di halaman detail event publik. Hanya bisa
-                diubah selama event belum ditutup.
-            </p>
-
-            <div
-                v-if="memuatInformasi"
-                class="py-6 text-center text-sm text-neutral-500"
+        <div class="flex gap-2 border-b">
+            <button
+                v-for="pilihan in [
+                    { id: 'detail', label: 'Detail event' },
+                    { id: 'riwayat', label: 'Riwayat diskusi' },
+                ] as const"
+                :key="pilihan.id"
+                type="button"
+                class="border-b-2 px-3 py-2 text-sm font-semibold"
+                :class="
+                    tab === pilihan.id
+                        ? 'border-[#17564C] text-[#17564C]'
+                        : 'border-transparent text-neutral-500'
+                "
+                :aria-pressed="tab === pilihan.id"
+                :data-test="`tab-${pilihan.id}`"
+                @click="tab = pilihan.id"
             >
-                Memuat informasi publik...
-            </div>
+                {{ pilihan.label }}
+            </button>
+        </div>
 
-            <div v-else class="flex flex-col gap-8">
-                <!-- informasi & regulasi (bisa diubah langsung di sini) -->
-                <section
-                    class="rounded-lg border bg-neutral-50 p-3"
-                    data-test="kelola-regulasi"
-                >
-                    <div class="flex items-start justify-between gap-3">
-                        <h3 class="font-bold">Informasi &amp; regulasi</h3>
-                        <button
-                            v-if="
-                                informasi.dapat_diubah &&
-                                modeEdit?.bagian !== 'regulasi'
-                            "
-                            type="button"
-                            class="shrink-0 text-xs font-semibold text-[#17564C] hover:underline"
-                            data-test="ubah-regulasi"
-                            @click="mulaiUbahRegulasi"
-                        >
-                            Ubah
-                        </button>
+        <RiwayatDiskusiEo v-if="tab === 'riwayat'" :event-id="event.id" />
+
+        <div v-show="tab === 'detail'" class="flex flex-col gap-4">
+            <DashCard judul="Informasi event">
+                <dl class="grid gap-4 sm:grid-cols-2">
+                    <div>
+                        <dt class="text-xs text-neutral-500">Periode</dt>
+                        <dd class="text-sm font-medium">{{ event.periode }}</dd>
                     </div>
-
-                    <template v-if="modeEdit?.bagian === 'regulasi'">
-                        <div class="mt-2 space-y-1">
-                            <textarea
-                                v-model="formUbahRegulasi.informasi_regulasi"
-                                rows="4"
-                                :class="kelasInput"
-                                :aria-invalid="
-                                    Boolean(galatUbah.informasi_regulasi)
-                                "
-                                data-test="input-ubah-regulasi"
-                            />
-                            <InputError
-                                :message="galatUbah.informasi_regulasi"
-                            />
-                        </div>
-                        <div class="mt-2 flex gap-2">
-                            <button
-                                type="button"
-                                :disabled="memprosesUbah"
-                                class="rounded-lg bg-[#17564C] px-3 py-1.5 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-50"
-                                data-test="simpan-regulasi"
-                                @click="simpanUbahRegulasi"
-                            >
-                                {{ memprosesUbah ? 'Menyimpan...' : 'Simpan' }}
-                            </button>
-                            <button
-                                type="button"
-                                class="rounded-lg border px-3 py-1.5 text-xs font-semibold hover:bg-neutral-100"
-                                data-test="batal-ubah-regulasi"
-                                @click="batalUbah"
-                            >
-                                Batal
-                            </button>
-                        </div>
-                    </template>
-
-                    <template v-else>
-                        <p
-                            class="mt-1 text-sm whitespace-pre-line text-neutral-700"
+                    <div>
+                        <dt class="text-xs text-neutral-500">Lokasi</dt>
+                        <dd class="text-sm font-medium">
+                            {{ event.lokasi ?? '-' }}
+                        </dd>
+                    </div>
+                    <div>
+                        <dt class="text-xs text-neutral-500">Kategori</dt>
+                        <dd class="text-sm font-medium">
+                            {{ event.kategori ?? '-' }}
+                        </dd>
+                    </div>
+                    <div>
+                        <dt class="text-xs text-neutral-500">Status</dt>
+                        <dd
+                            class="text-sm font-medium"
+                            data-test="detail-status"
                         >
-                            {{ informasi.informasi_regulasi || 'Belum diisi.' }}
-                        </p>
-                        <Link
-                            v-if="informasi.dapat_diubah"
-                            :href="`/eo/events/${event.id}/ubah`"
-                            class="mt-2 inline-block text-xs font-semibold text-[#17564C] hover:underline"
-                        >
-                            Ubah data event lainnya
-                        </Link>
-                    </template>
-                </section>
+                            {{ labelStatus[event.status] ?? event.status }}
+                        </dd>
+                    </div>
+                    <div class="sm:col-span-2">
+                        <dt class="text-xs text-neutral-500">Deskripsi</dt>
+                        <dd class="text-sm whitespace-pre-line">
+                            {{ event.deskripsi || '-' }}
+                        </dd>
+                    </div>
+                </dl>
+            </DashCard>
 
-                <!-- rundown -->
-                <section data-test="kelola-rundown">
-                    <h3 class="font-bold">Rundown acara</h3>
-                    <p class="text-xs text-neutral-500">
-                        Urutan acara yang dilihat pengunjung, diurutkan otomatis
-                        berdasarkan waktu mulai.
-                    </p>
+            <DaftarSuratIzinEo :surat-izin="event.surat_izin" />
+            <DaftarDokumenKesepakatanEo
+                :dokumen="event.dokumen_kesepakatan ?? []"
+            />
+            <FormKajianAkademisi
+                :event-id="event.id"
+                :dapat-unggah="false"
+                :dokumen-kajian="event.kajian_akademisi ?? []"
+            />
 
-                    <ul
-                        v-if="informasi.rundown.length > 0"
-                        class="mt-3 divide-y rounded-lg border"
+            <!-- Informasi publik yang tampil di halaman detail pengunjung -->
+            <DashCard judul="Informasi publik event">
+                <p class="mb-5 text-xs text-neutral-500">
+                    Data ini tampil di halaman detail event publik. Hanya bisa
+                    diubah selama event belum ditutup.
+                </p>
+
+                <div
+                    v-if="memuatInformasi"
+                    class="py-6 text-center text-sm text-neutral-500"
+                >
+                    Memuat informasi publik...
+                </div>
+
+                <div v-else class="flex flex-col gap-8">
+                    <!-- informasi & regulasi (bisa diubah langsung di sini) -->
+                    <section
+                        class="rounded-lg border bg-neutral-50 p-3"
+                        data-test="kelola-regulasi"
                     >
-                        <li
-                            v-for="butir in informasi.rundown"
-                            :key="butir.id"
-                            class="p-3"
-                        >
-                            <template
+                        <div class="flex items-start justify-between gap-3">
+                            <h3 class="font-bold">Informasi &amp; regulasi</h3>
+                            <button
                                 v-if="
-                                    modeEdit?.bagian === 'rundown' &&
-                                    modeEdit.id === butir.id
+                                    informasi.dapat_diubah &&
+                                    modeEdit?.bagian !== 'regulasi'
                                 "
+                                type="button"
+                                class="shrink-0 text-xs font-semibold text-[#17564C] hover:underline"
+                                data-test="ubah-regulasi"
+                                @click="mulaiUbahRegulasi"
                             >
-                                <div class="grid gap-3 sm:grid-cols-2">
-                                    <div class="space-y-1 sm:col-span-2">
-                                        <label
-                                            class="text-xs font-medium"
-                                            :for="`ubah-rundown-judul-${butir.id}`"
-                                        >
-                                            Judul aktivitas
-                                        </label>
-                                        <input
-                                            :id="`ubah-rundown-judul-${butir.id}`"
-                                            v-model="
-                                                formUbahRundown.judul_aktivitas
-                                            "
-                                            type="text"
-                                            maxlength="255"
-                                            :class="kelasInput"
-                                            :aria-invalid="
-                                                Boolean(
-                                                    galatUbah.judul_aktivitas,
-                                                )
-                                            "
-                                        />
-                                        <InputError
-                                            :message="galatUbah.judul_aktivitas"
-                                        />
-                                    </div>
-                                    <div class="space-y-1">
-                                        <label
-                                            class="text-xs font-medium"
-                                            :for="`ubah-rundown-mulai-${butir.id}`"
-                                        >
-                                            Waktu mulai
-                                        </label>
-                                        <input
-                                            :id="`ubah-rundown-mulai-${butir.id}`"
-                                            v-model="
-                                                formUbahRundown.waktu_mulai
-                                            "
-                                            type="datetime-local"
-                                            :class="kelasInput"
-                                            :aria-invalid="
-                                                Boolean(galatUbah.waktu_mulai)
-                                            "
-                                        />
-                                        <InputError
-                                            :message="galatUbah.waktu_mulai"
-                                        />
-                                    </div>
-                                    <div class="space-y-1">
-                                        <label
-                                            class="text-xs font-medium"
-                                            :for="`ubah-rundown-selesai-${butir.id}`"
-                                        >
-                                            Waktu selesai (opsional)
-                                        </label>
-                                        <input
-                                            :id="`ubah-rundown-selesai-${butir.id}`"
-                                            v-model="
-                                                formUbahRundown.waktu_selesai
-                                            "
-                                            type="datetime-local"
-                                            :class="kelasInput"
-                                            :aria-invalid="
-                                                Boolean(galatUbah.waktu_selesai)
-                                            "
-                                        />
-                                        <InputError
-                                            :message="galatUbah.waktu_selesai"
-                                        />
-                                    </div>
-                                    <div class="space-y-1 sm:col-span-2">
-                                        <label
-                                            class="text-xs font-medium"
-                                            :for="`ubah-rundown-deskripsi-${butir.id}`"
-                                        >
-                                            Deskripsi (opsional)
-                                        </label>
-                                        <textarea
-                                            :id="`ubah-rundown-deskripsi-${butir.id}`"
-                                            v-model="formUbahRundown.deskripsi"
-                                            rows="2"
-                                            :class="kelasInput"
-                                        />
-                                    </div>
-                                </div>
-                                <div class="mt-3 flex gap-2">
-                                    <button
-                                        type="button"
-                                        :disabled="memprosesUbah"
-                                        class="rounded-lg bg-[#17564C] px-3 py-1.5 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-50"
-                                        :data-test="`simpan-rundown-${butir.id}`"
-                                        @click="simpanUbahRundown"
-                                    >
-                                        {{
-                                            memprosesUbah
-                                                ? 'Menyimpan...'
-                                                : 'Simpan'
-                                        }}
-                                    </button>
-                                    <button
-                                        type="button"
-                                        class="rounded-lg border px-3 py-1.5 text-xs font-semibold hover:bg-neutral-100"
-                                        @click="batalUbah"
-                                    >
-                                        Batal
-                                    </button>
-                                </div>
-                            </template>
+                                Ubah
+                            </button>
+                        </div>
 
-                            <div
-                                v-else
-                                class="flex items-start justify-between gap-3"
-                            >
-                                <div class="min-w-0">
-                                    <p class="text-sm font-semibold">
-                                        {{ butir.judul }}
-                                    </p>
-                                    <p class="text-xs text-neutral-500">
-                                        {{ tampilWaktu(butir.waktu_mulai) }}
-                                        <template v-if="butir.waktu_selesai">
-                                            –
-                                            {{
-                                                tampilWaktu(butir.waktu_selesai)
-                                            }}
-                                        </template>
-                                    </p>
-                                    <p
-                                        v-if="butir.deskripsi"
-                                        class="mt-1 text-xs text-neutral-600"
-                                    >
-                                        {{ butir.deskripsi }}
-                                    </p>
-                                </div>
-                                <div
-                                    v-if="informasi.dapat_diubah"
-                                    class="flex shrink-0 items-center gap-3"
-                                >
-                                    <button
-                                        type="button"
-                                        class="text-xs font-semibold text-[#17564C] hover:underline"
-                                        :data-test="`ubah-rundown-${butir.id}`"
-                                        @click="mulaiUbahRundown(butir)"
-                                    >
-                                        Ubah
-                                    </button>
-                                    <button
-                                        type="button"
-                                        class="text-xs font-semibold text-destructive hover:underline"
-                                        @click="hapusRundown(butir.id)"
-                                    >
-                                        Hapus
-                                    </button>
-                                </div>
+                        <template v-if="modeEdit?.bagian === 'regulasi'">
+                            <div class="mt-2 space-y-1">
+                                <textarea
+                                    v-model="
+                                        formUbahRegulasi.informasi_regulasi
+                                    "
+                                    rows="4"
+                                    :class="kelasInput"
+                                    :aria-invalid="
+                                        Boolean(galatUbah.informasi_regulasi)
+                                    "
+                                    data-test="input-ubah-regulasi"
+                                />
+                                <InputError
+                                    :message="galatUbah.informasi_regulasi"
+                                />
                             </div>
-                        </li>
-                    </ul>
-                    <p v-else class="mt-3 text-sm text-neutral-500">
-                        Belum ada rundown.
-                    </p>
+                            <div class="mt-2 flex gap-2">
+                                <button
+                                    type="button"
+                                    :disabled="memprosesUbah"
+                                    class="rounded-lg bg-[#17564C] px-3 py-1.5 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-50"
+                                    data-test="simpan-regulasi"
+                                    @click="simpanUbahRegulasi"
+                                >
+                                    {{
+                                        memprosesUbah
+                                            ? 'Menyimpan...'
+                                            : 'Simpan'
+                                    }}
+                                </button>
+                                <button
+                                    type="button"
+                                    class="rounded-lg border px-3 py-1.5 text-xs font-semibold hover:bg-neutral-100"
+                                    data-test="batal-ubah-regulasi"
+                                    @click="batalUbah"
+                                >
+                                    Batal
+                                </button>
+                            </div>
+                        </template>
 
-                    <form
-                        v-if="informasi.dapat_diubah"
-                        class="mt-4 grid gap-3 sm:grid-cols-2"
-                        novalidate
-                        @submit.prevent="tambahRundown"
-                    >
-                        <div class="space-y-1 sm:col-span-2">
-                            <label
-                                class="text-xs font-medium"
-                                for="rundown_judul"
-                            >
-                                Judul aktivitas
-                            </label>
-                            <input
-                                id="rundown_judul"
-                                v-model="formRundown.judul_aktivitas"
-                                type="text"
-                                maxlength="255"
-                                :class="kelasInput"
-                                :aria-invalid="Boolean(galat.judul_aktivitas)"
-                                data-test="rundown-judul"
-                            />
-                            <InputError :message="galat.judul_aktivitas" />
-                        </div>
-                        <div class="space-y-1">
-                            <label
-                                class="text-xs font-medium"
-                                for="rundown_mulai"
-                            >
-                                Waktu mulai
-                            </label>
-                            <input
-                                id="rundown_mulai"
-                                v-model="formRundown.waktu_mulai"
-                                type="datetime-local"
-                                :class="kelasInput"
-                                :aria-invalid="Boolean(galat.waktu_mulai)"
-                                data-test="rundown-mulai"
-                            />
-                            <InputError :message="galat.waktu_mulai" />
-                        </div>
-                        <div class="space-y-1">
-                            <label
-                                class="text-xs font-medium"
-                                for="rundown_selesai"
-                            >
-                                Waktu selesai (opsional)
-                            </label>
-                            <input
-                                id="rundown_selesai"
-                                v-model="formRundown.waktu_selesai"
-                                type="datetime-local"
-                                :class="kelasInput"
-                                :aria-invalid="Boolean(galat.waktu_selesai)"
-                            />
-                            <InputError :message="galat.waktu_selesai" />
-                        </div>
-                        <div class="space-y-1 sm:col-span-2">
-                            <label
-                                class="text-xs font-medium"
-                                for="rundown_deskripsi"
-                            >
-                                Deskripsi (opsional)
-                            </label>
-                            <textarea
-                                id="rundown_deskripsi"
-                                v-model="formRundown.deskripsi"
-                                rows="2"
-                                :class="kelasInput"
-                            />
-                        </div>
-                        <div class="sm:col-span-2">
-                            <button
-                                type="submit"
-                                :disabled="memprosesRundown"
-                                class="rounded-lg bg-[#17564C] px-4 py-2 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50"
-                                data-test="tambah-rundown"
+                        <template v-else>
+                            <p
+                                class="mt-1 text-sm whitespace-pre-line text-neutral-700"
                             >
                                 {{
-                                    memprosesRundown
-                                        ? 'Menyimpan...'
-                                        : '+ Tambah rundown'
+                                    informasi.informasi_regulasi ||
+                                    'Belum diisi.'
                                 }}
-                            </button>
-                        </div>
-                    </form>
-                </section>
+                            </p>
+                            <Link
+                                v-if="informasi.dapat_diubah"
+                                :href="`/eo/events/${event.id}/ubah`"
+                                class="mt-2 inline-block text-xs font-semibold text-[#17564C] hover:underline"
+                            >
+                                Ubah data event lainnya
+                            </Link>
+                        </template>
+                    </section>
 
-                <!-- layout & dokumen -->
-                <section class="border-t pt-6" data-test="kelola-dokumen">
-                    <h3 class="font-bold">Layout &amp; dokumen</h3>
-                    <p class="text-xs text-neutral-500">
-                        Denah venue dan berkas pendukung yang bisa diunduh
-                        pengunjung (PDF/JPG/PNG, maks. 5 MB).
-                    </p>
+                    <!-- rundown -->
+                    <section data-test="kelola-rundown">
+                        <h3 class="font-bold">Rundown acara</h3>
+                        <p class="text-xs text-neutral-500">
+                            Urutan acara yang dilihat pengunjung, diurutkan
+                            otomatis berdasarkan waktu mulai.
+                        </p>
 
-                    <ul
-                        v-if="informasi.dokumen.length > 0"
-                        class="mt-3 divide-y rounded-lg border"
-                    >
-                        <li
-                            v-for="dok in informasi.dokumen"
-                            :key="dok.id"
-                            class="p-3"
+                        <ul
+                            v-if="informasi.rundown.length > 0"
+                            class="mt-3 divide-y rounded-lg border"
                         >
-                            <template
-                                v-if="
-                                    modeEdit?.bagian === 'dokumen' &&
-                                    modeEdit.id === dok.id
-                                "
+                            <li
+                                v-for="butir in informasi.rundown"
+                                :key="butir.id"
+                                class="p-3"
                             >
-                                <div class="grid gap-3 sm:grid-cols-3">
-                                    <div class="space-y-1">
-                                        <label
-                                            class="text-xs font-medium"
-                                            :for="`ubah-dokumen-nama-${dok.id}`"
-                                        >
-                                            Nama dokumen
-                                        </label>
-                                        <input
-                                            :id="`ubah-dokumen-nama-${dok.id}`"
-                                            v-model="
-                                                formUbahDokumen.nama_dokumen
-                                            "
-                                            type="text"
-                                            maxlength="255"
-                                            :class="kelasInput"
-                                            :aria-invalid="
-                                                Boolean(galatUbah.nama_dokumen)
-                                            "
-                                        />
-                                        <InputError
-                                            :message="galatUbah.nama_dokumen"
-                                        />
+                                <template
+                                    v-if="
+                                        modeEdit?.bagian === 'rundown' &&
+                                        modeEdit.id === butir.id
+                                    "
+                                >
+                                    <div class="grid gap-3 sm:grid-cols-2">
+                                        <div class="space-y-1 sm:col-span-2">
+                                            <label
+                                                class="text-xs font-medium"
+                                                :for="`ubah-rundown-judul-${butir.id}`"
+                                            >
+                                                Judul aktivitas
+                                            </label>
+                                            <input
+                                                :id="`ubah-rundown-judul-${butir.id}`"
+                                                v-model="
+                                                    formUbahRundown.judul_aktivitas
+                                                "
+                                                type="text"
+                                                maxlength="255"
+                                                :class="kelasInput"
+                                                :aria-invalid="
+                                                    Boolean(
+                                                        galatUbah.judul_aktivitas,
+                                                    )
+                                                "
+                                            />
+                                            <InputError
+                                                :message="
+                                                    galatUbah.judul_aktivitas
+                                                "
+                                            />
+                                        </div>
+                                        <div class="space-y-1">
+                                            <label
+                                                class="text-xs font-medium"
+                                                :for="`ubah-rundown-mulai-${butir.id}`"
+                                            >
+                                                Waktu mulai
+                                            </label>
+                                            <input
+                                                :id="`ubah-rundown-mulai-${butir.id}`"
+                                                v-model="
+                                                    formUbahRundown.waktu_mulai
+                                                "
+                                                type="datetime-local"
+                                                :class="kelasInput"
+                                                :aria-invalid="
+                                                    Boolean(
+                                                        galatUbah.waktu_mulai,
+                                                    )
+                                                "
+                                            />
+                                            <InputError
+                                                :message="galatUbah.waktu_mulai"
+                                            />
+                                        </div>
+                                        <div class="space-y-1">
+                                            <label
+                                                class="text-xs font-medium"
+                                                :for="`ubah-rundown-selesai-${butir.id}`"
+                                            >
+                                                Waktu selesai (opsional)
+                                            </label>
+                                            <input
+                                                :id="`ubah-rundown-selesai-${butir.id}`"
+                                                v-model="
+                                                    formUbahRundown.waktu_selesai
+                                                "
+                                                type="datetime-local"
+                                                :class="kelasInput"
+                                                :aria-invalid="
+                                                    Boolean(
+                                                        galatUbah.waktu_selesai,
+                                                    )
+                                                "
+                                            />
+                                            <InputError
+                                                :message="
+                                                    galatUbah.waktu_selesai
+                                                "
+                                            />
+                                        </div>
+                                        <div class="space-y-1 sm:col-span-2">
+                                            <label
+                                                class="text-xs font-medium"
+                                                :for="`ubah-rundown-deskripsi-${butir.id}`"
+                                            >
+                                                Deskripsi (opsional)
+                                            </label>
+                                            <textarea
+                                                :id="`ubah-rundown-deskripsi-${butir.id}`"
+                                                v-model="
+                                                    formUbahRundown.deskripsi
+                                                "
+                                                rows="2"
+                                                :class="kelasInput"
+                                            />
+                                        </div>
                                     </div>
-                                    <div class="space-y-1">
-                                        <label
-                                            class="text-xs font-medium"
-                                            :for="`ubah-dokumen-jenis-${dok.id}`"
+                                    <div class="mt-3 flex gap-2">
+                                        <button
+                                            type="button"
+                                            :disabled="memprosesUbah"
+                                            class="rounded-lg bg-[#17564C] px-3 py-1.5 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-50"
+                                            :data-test="`simpan-rundown-${butir.id}`"
+                                            @click="simpanUbahRundown"
                                         >
-                                            Jenis
-                                        </label>
-                                        <select
-                                            :id="`ubah-dokumen-jenis-${dok.id}`"
-                                            v-model="formUbahDokumen.jenis"
-                                            :class="kelasInput"
+                                            {{
+                                                memprosesUbah
+                                                    ? 'Menyimpan...'
+                                                    : 'Simpan'
+                                            }}
+                                        </button>
+                                        <button
+                                            type="button"
+                                            class="rounded-lg border px-3 py-1.5 text-xs font-semibold hover:bg-neutral-100"
+                                            @click="batalUbah"
                                         >
-                                            <option value="dokumen">
-                                                Dokumen
-                                            </option>
-                                            <option value="layout">
-                                                Layout
-                                            </option>
-                                        </select>
-                                        <InputError
-                                            :message="galatUbah.jenis"
-                                        />
+                                            Batal
+                                        </button>
                                     </div>
-                                    <div class="space-y-1">
-                                        <label
-                                            class="text-xs font-medium"
-                                            :for="`ubah-dokumen-file-${dok.id}`"
-                                        >
-                                            Ganti berkas (opsional)
-                                        </label>
-                                        <input
-                                            :id="`ubah-dokumen-file-${dok.id}`"
-                                            type="file"
-                                            accept=".pdf,.jpg,.jpeg,.png"
-                                            :class="kelasInput"
-                                            @change="pilihBerkasUbah"
-                                        />
-                                        <p class="text-[11px] text-neutral-500">
-                                            Kosongkan bila berkas tidak diganti.
-                                        </p>
-                                        <InputError :message="galatUbah.file" />
-                                    </div>
-                                </div>
-                                <div class="mt-3 flex gap-2">
-                                    <button
-                                        type="button"
-                                        :disabled="memprosesUbah"
-                                        class="rounded-lg bg-[#17564C] px-3 py-1.5 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-50"
-                                        :data-test="`simpan-dokumen-${dok.id}`"
-                                        @click="simpanUbahDokumen"
-                                    >
-                                        {{
-                                            memprosesUbah
-                                                ? 'Menyimpan...'
-                                                : 'Simpan'
-                                        }}
-                                    </button>
-                                    <button
-                                        type="button"
-                                        class="rounded-lg border px-3 py-1.5 text-xs font-semibold hover:bg-neutral-100"
-                                        @click="batalUbah"
-                                    >
-                                        Batal
-                                    </button>
-                                </div>
-                            </template>
+                                </template>
 
-                            <div
-                                v-else
-                                class="flex items-center justify-between gap-3"
-                            >
-                                <div class="min-w-0">
-                                    <p class="truncate text-sm font-semibold">
-                                        {{ dok.nama }}
-                                    </p>
-                                    <span
-                                        class="mt-1 inline-block rounded-full px-2 py-0.5 text-[11px] font-semibold"
-                                        :class="
-                                            dok.jenis === 'layout'
-                                                ? 'bg-[#17564C]/10 text-[#17564C]'
-                                                : 'bg-neutral-100 text-neutral-700'
-                                        "
+                                <div
+                                    v-else
+                                    class="flex items-start justify-between gap-3"
+                                >
+                                    <div class="min-w-0">
+                                        <p class="text-sm font-semibold">
+                                            {{ butir.judul }}
+                                        </p>
+                                        <p class="text-xs text-neutral-500">
+                                            {{ tampilWaktu(butir.waktu_mulai) }}
+                                            <template
+                                                v-if="butir.waktu_selesai"
+                                            >
+                                                –
+                                                {{
+                                                    tampilWaktu(
+                                                        butir.waktu_selesai,
+                                                    )
+                                                }}
+                                            </template>
+                                        </p>
+                                        <p
+                                            v-if="butir.deskripsi"
+                                            class="mt-1 text-xs text-neutral-600"
+                                        >
+                                            {{ butir.deskripsi }}
+                                        </p>
+                                    </div>
+                                    <div
+                                        v-if="informasi.dapat_diubah"
+                                        class="flex shrink-0 items-center gap-3"
                                     >
-                                        {{
-                                            dok.jenis === 'layout'
-                                                ? 'Layout'
-                                                : 'Dokumen'
-                                        }}
-                                    </span>
-                                </div>
-                                <div class="flex shrink-0 items-center gap-3">
-                                    <a
-                                        :href="dok.unduh_url"
-                                        class="text-xs font-semibold text-[#17564C] hover:underline"
-                                    >
-                                        Unduh
-                                    </a>
-                                    <template v-if="informasi.dapat_diubah">
                                         <button
                                             type="button"
                                             class="text-xs font-semibold text-[#17564C] hover:underline"
-                                            :data-test="`ubah-dokumen-${dok.id}`"
-                                            @click="mulaiUbahDokumen(dok)"
+                                            :data-test="`ubah-rundown-${butir.id}`"
+                                            @click="mulaiUbahRundown(butir)"
                                         >
                                             Ubah
                                         </button>
                                         <button
                                             type="button"
                                             class="text-xs font-semibold text-destructive hover:underline"
-                                            @click="hapusDokumen(dok.id)"
+                                            @click="hapusRundown(butir.id)"
                                         >
                                             Hapus
                                         </button>
-                                    </template>
-                                </div>
-                            </div>
-                        </li>
-                    </ul>
-                    <p v-else class="mt-3 text-sm text-neutral-500">
-                        Belum ada layout atau dokumen.
-                    </p>
-
-                    <form
-                        v-if="informasi.dapat_diubah"
-                        class="mt-4 grid gap-3 sm:grid-cols-3"
-                        novalidate
-                        @submit.prevent="unggahDokumen"
-                    >
-                        <div class="space-y-1">
-                            <label
-                                class="text-xs font-medium"
-                                for="dokumen_nama"
-                            >
-                                Nama dokumen
-                            </label>
-                            <input
-                                id="dokumen_nama"
-                                v-model="formDokumen.nama_dokumen"
-                                type="text"
-                                maxlength="255"
-                                :class="kelasInput"
-                                :aria-invalid="Boolean(galat.nama_dokumen)"
-                            />
-                            <InputError :message="galat.nama_dokumen" />
-                        </div>
-                        <div class="space-y-1">
-                            <label
-                                class="text-xs font-medium"
-                                for="dokumen_jenis"
-                            >
-                                Jenis
-                            </label>
-                            <select
-                                id="dokumen_jenis"
-                                v-model="formDokumen.jenis"
-                                :class="kelasInput"
-                            >
-                                <option value="dokumen">Dokumen</option>
-                                <option value="layout">Layout</option>
-                            </select>
-                            <InputError :message="galat.jenis" />
-                        </div>
-                        <div class="space-y-1">
-                            <label
-                                class="text-xs font-medium"
-                                for="dokumen_file"
-                            >
-                                Berkas
-                            </label>
-                            <input
-                                id="dokumen_file"
-                                type="file"
-                                accept=".pdf,.jpg,.jpeg,.png"
-                                :class="kelasInput"
-                                @change="pilihBerkas"
-                            />
-                            <InputError :message="galat.file" />
-                        </div>
-                        <div class="sm:col-span-3">
-                            <button
-                                type="submit"
-                                :disabled="memprosesDokumen"
-                                class="rounded-lg bg-[#17564C] px-4 py-2 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50"
-                                data-test="unggah-dokumen"
-                            >
-                                {{
-                                    memprosesDokumen
-                                        ? 'Mengunggah...'
-                                        : '+ Unggah dokumen'
-                                }}
-                            </button>
-                        </div>
-                    </form>
-                </section>
-
-                <!-- PBI-056: Kelola berkas permohonan izin -->
-                <section
-                    class="border-t pt-6"
-                    data-test="kelola-permohonan-izin"
-                >
-                    <h3 class="font-bold">Berkas permohonan izin</h3>
-
-                    <p class="text-xs text-neutral-500">
-                        Unggah dokumen perizinan yang akan diperiksa Pemerintah
-                        Daerah. Format PDF/JPG/PNG, ukuran maksimal 5 MB.
-                        Dokumen ini tidak ditampilkan kepada pengunjung umum.
-                    </p>
-
-                    <ul
-                        v-if="informasi.permohonan_izin.length > 0"
-                        class="mt-3 divide-y rounded-lg border"
-                    >
-                        <li
-                            v-for="dokumen in informasi.permohonan_izin"
-                            :key="dokumen.id"
-                            class="flex flex-wrap items-center justify-between gap-2 p-3"
-                        >
-                            <div class="min-w-0">
-                                <p class="truncate text-sm font-semibold">
-                                    {{ dokumen.nama }}
-                                </p>
-
-                                <p class="text-xs text-neutral-500">
-                                    Diunggah
-                                    {{ tampilWaktu(dokumen.diunggah_pada) }}
-                                </p>
-                            </div>
-
-                            <span
-                                class="rounded-full bg-amber-100 px-2 py-1 text-[11px] font-semibold text-amber-800"
-                            >
-                                Khusus Pemda
-                            </span>
-                        </li>
-                    </ul>
-
-                    <p v-else class="mt-3 text-sm text-neutral-500">
-                        Belum ada berkas permohonan izin yang diunggah.
-                    </p>
-
-                    <form
-                        v-if="informasi.dapat_diubah"
-                        class="mt-4 grid gap-3 sm:grid-cols-2"
-                        novalidate
-                        @submit.prevent="unggahPermohonanIzin"
-                    >
-                        <div class="space-y-1">
-                            <label
-                                for="permohonan_izin_nama"
-                                class="text-xs font-medium"
-                            >
-                                Nama berkas
-                            </label>
-
-                            <input
-                                id="permohonan_izin_nama"
-                                v-model="formPermohonanIzin.nama_dokumen"
-                                type="text"
-                                maxlength="255"
-                                required
-                                :class="kelasInput"
-                                :aria-invalid="
-                                    Boolean(galatPermohonanIzin.nama_dokumen)
-                                "
-                                placeholder="Contoh: Surat Permohonan Izin"
-                            />
-
-                            <InputError
-                                :message="galatPermohonanIzin.nama_dokumen"
-                            />
-                        </div>
-
-                        <div class="space-y-1">
-                            <label
-                                for="permohonan_izin_file"
-                                class="text-xs font-medium"
-                            >
-                                Pilih berkas
-                            </label>
-
-                            <input
-                                id="permohonan_izin_file"
-                                ref="masukanPermohonanIzin"
-                                type="file"
-                                accept=".pdf,.jpg,.jpeg,.png"
-                                required
-                                :class="kelasInput"
-                                @change="pilihBerkasPermohonanIzin"
-                            />
-
-                            <InputError :message="galatPermohonanIzin.file" />
-                        </div>
-
-                        <div class="sm:col-span-2">
-                            <button
-                                type="submit"
-                                :disabled="memprosesPermohonanIzin"
-                                class="rounded-lg bg-[#17564C] px-4 py-2 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50"
-                                data-test="unggah-permohonan-izin"
-                            >
-                                {{
-                                    memprosesPermohonanIzin
-                                        ? 'Mengunggah...'
-                                        : '+ Unggah berkas permohonan izin'
-                                }}
-                            </button>
-                        </div>
-                    </form>
-
-                    <p v-else class="mt-3 text-xs text-neutral-500">
-                        Event ini tidak dapat diubah sehingga unggahan baru
-                        dinonaktifkan.
-                    </p>
-                </section>
-
-                <!-- PBI-060: Kelola materi promosi untuk Media -->
-                <section
-                    class="border-t pt-6"
-                    data-test="kelola-materi-promosi"
-                >
-                    <h3 class="font-bold">Materi promosi event</h3>
-
-                    <p class="text-xs text-neutral-500">
-                        Unggah materi promosi (poster, panduan media, atau press
-                        kit) yang dapat diunduh oleh Media peserta event. Format
-                        PDF/JPG/PNG, ukuran maksimal 5 MB. Dokumen ini tidak
-                        ditampilkan kepada pengunjung umum.
-                    </p>
-
-                    <ul
-                        v-if="informasi.materi_promosi.length > 0"
-                        class="mt-3 divide-y rounded-lg border"
-                        data-test="daftar-materi-promosi-eo"
-                    >
-                        <li
-                            v-for="dokumen in informasi.materi_promosi"
-                            :key="dokumen.id"
-                            class="flex flex-wrap items-center justify-between gap-2 p-3"
-                        >
-                            <div class="min-w-0">
-                                <p class="truncate text-sm font-semibold">
-                                    {{ dokumen.nama }}
-                                </p>
-
-                                <p class="text-xs text-neutral-500">
-                                    Diunggah
-                                    {{ tampilWaktu(dokumen.diunggah_pada) }}
-                                </p>
-                            </div>
-
-                            <span
-                                class="rounded-full bg-[#17564C]/10 px-2 py-1 text-[11px] font-semibold text-[#17564C]"
-                            >
-                                Khusus Media
-                            </span>
-                        </li>
-                    </ul>
-
-                    <p
-                        v-else
-                        class="mt-3 text-sm text-neutral-500"
-                        data-test="belum-ada-materi-promosi-eo"
-                    >
-                        Belum ada materi promosi yang diunggah.
-                    </p>
-
-                    <form
-                        v-if="informasi.dapat_diubah"
-                        class="mt-4 grid gap-3 sm:grid-cols-2"
-                        novalidate
-                        @submit.prevent="unggahMateriPromosi"
-                    >
-                        <div class="space-y-1">
-                            <label
-                                for="materi_promosi_nama"
-                                class="text-xs font-medium"
-                            >
-                                Nama materi promosi
-                            </label>
-
-                            <input
-                                id="materi_promosi_nama"
-                                v-model="formMateriPromosi.nama_dokumen"
-                                type="text"
-                                maxlength="255"
-                                required
-                                :class="kelasInput"
-                                :aria-invalid="
-                                    Boolean(galatMateriPromosi.nama_dokumen)
-                                "
-                                placeholder="Contoh: Press Kit Festival 2026"
-                                data-test="materi-promosi-nama"
-                            />
-
-                            <InputError
-                                :message="galatMateriPromosi.nama_dokumen"
-                            />
-                        </div>
-
-                        <div class="space-y-1">
-                            <label
-                                for="materi_promosi_file"
-                                class="text-xs font-medium"
-                            >
-                                Pilih berkas
-                            </label>
-
-                            <input
-                                id="materi_promosi_file"
-                                ref="masukanMateriPromosi"
-                                type="file"
-                                accept=".pdf,.jpg,.jpeg,.png"
-                                required
-                                :class="kelasInput"
-                                :aria-invalid="Boolean(galatMateriPromosi.file)"
-                                data-test="materi-promosi-file"
-                                @change="pilihBerkasMateriPromosi"
-                            />
-
-                            <InputError :message="galatMateriPromosi.file" />
-                        </div>
-
-                        <div class="sm:col-span-2">
-                            <button
-                                type="submit"
-                                :disabled="memprosesMateriPromosi"
-                                class="rounded-lg bg-[#17564C] px-4 py-2 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50"
-                                data-test="unggah-materi-promosi"
-                            >
-                                {{
-                                    memprosesMateriPromosi
-                                        ? 'Mengunggah...'
-                                        : '+ Unggah materi promosi'
-                                }}
-                            </button>
-                        </div>
-                    </form>
-
-                    <p v-else class="mt-3 text-xs text-neutral-500">
-                        Event ini tidak dapat diubah sehingga unggahan baru
-                        dinonaktifkan.
-                    </p>
-                </section>
-
-                <!-- kontak darurat -->
-                <section class="border-t pt-6" data-test="kelola-kontak">
-                    <h3 class="font-bold">Kontak darurat</h3>
-                    <p class="text-xs text-neutral-500">
-                        {{ informasi.kontak_darurat.length }} dari
-                        {{ informasi.batas_kontak_darurat }} kontak terpakai.
-                    </p>
-
-                    <ul
-                        v-if="informasi.kontak_darurat.length > 0"
-                        class="mt-3 divide-y rounded-lg border"
-                    >
-                        <li
-                            v-for="kontak in informasi.kontak_darurat"
-                            :key="kontak.id"
-                            class="p-3"
-                        >
-                            <template
-                                v-if="
-                                    modeEdit?.bagian === 'kontak' &&
-                                    modeEdit.id === kontak.id
-                                "
-                            >
-                                <div class="grid gap-3 sm:grid-cols-2">
-                                    <div class="space-y-1">
-                                        <label
-                                            class="text-xs font-medium"
-                                            :for="`ubah-kontak-nama-${kontak.id}`"
-                                        >
-                                            Nama kontak
-                                        </label>
-                                        <input
-                                            :id="`ubah-kontak-nama-${kontak.id}`"
-                                            v-model="formUbahKontak.nama"
-                                            type="text"
-                                            maxlength="100"
-                                            :class="kelasInput"
-                                            :aria-invalid="
-                                                Boolean(galatUbah.nama)
-                                            "
-                                        />
-                                        <InputError :message="galatUbah.nama" />
-                                    </div>
-                                    <div class="space-y-1">
-                                        <label
-                                            class="text-xs font-medium"
-                                            :for="`ubah-kontak-nomor-${kontak.id}`"
-                                        >
-                                            Nomor telepon
-                                        </label>
-                                        <input
-                                            :id="`ubah-kontak-nomor-${kontak.id}`"
-                                            v-model="
-                                                formUbahKontak.nomor_telepon
-                                            "
-                                            type="tel"
-                                            maxlength="20"
-                                            :class="kelasInput"
-                                            :aria-invalid="
-                                                Boolean(galatUbah.nomor_telepon)
-                                            "
-                                        />
-                                        <InputError
-                                            :message="galatUbah.nomor_telepon"
-                                        />
                                     </div>
                                 </div>
-                                <div class="mt-3 flex gap-2">
-                                    <button
-                                        type="button"
-                                        :disabled="memprosesUbah"
-                                        class="rounded-lg bg-[#17564C] px-3 py-1.5 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-50"
-                                        :data-test="`simpan-kontak-${kontak.id}`"
-                                        @click="simpanUbahKontak"
-                                    >
-                                        {{
-                                            memprosesUbah
-                                                ? 'Menyimpan...'
-                                                : 'Simpan'
-                                        }}
-                                    </button>
-                                    <button
-                                        type="button"
-                                        class="rounded-lg border px-3 py-1.5 text-xs font-semibold hover:bg-neutral-100"
-                                        @click="batalUbah"
-                                    >
-                                        Batal
-                                    </button>
-                                </div>
-                            </template>
+                            </li>
+                        </ul>
+                        <p v-else class="mt-3 text-sm text-neutral-500">
+                            Belum ada rundown.
+                        </p>
 
-                            <div
-                                v-else
-                                class="flex items-center justify-between gap-3"
+                        <form
+                            v-if="informasi.dapat_diubah"
+                            class="mt-4 grid gap-3 sm:grid-cols-2"
+                            novalidate
+                            @submit.prevent="tambahRundown"
+                        >
+                            <div class="space-y-1 sm:col-span-2">
+                                <label
+                                    class="text-xs font-medium"
+                                    for="rundown_judul"
+                                >
+                                    Judul aktivitas
+                                </label>
+                                <input
+                                    id="rundown_judul"
+                                    v-model="formRundown.judul_aktivitas"
+                                    type="text"
+                                    maxlength="255"
+                                    :class="kelasInput"
+                                    :aria-invalid="
+                                        Boolean(galat.judul_aktivitas)
+                                    "
+                                    data-test="rundown-judul"
+                                />
+                                <InputError :message="galat.judul_aktivitas" />
+                            </div>
+                            <div class="space-y-1">
+                                <label
+                                    class="text-xs font-medium"
+                                    for="rundown_mulai"
+                                >
+                                    Waktu mulai
+                                </label>
+                                <input
+                                    id="rundown_mulai"
+                                    v-model="formRundown.waktu_mulai"
+                                    type="datetime-local"
+                                    :class="kelasInput"
+                                    :aria-invalid="Boolean(galat.waktu_mulai)"
+                                    data-test="rundown-mulai"
+                                />
+                                <InputError :message="galat.waktu_mulai" />
+                            </div>
+                            <div class="space-y-1">
+                                <label
+                                    class="text-xs font-medium"
+                                    for="rundown_selesai"
+                                >
+                                    Waktu selesai (opsional)
+                                </label>
+                                <input
+                                    id="rundown_selesai"
+                                    v-model="formRundown.waktu_selesai"
+                                    type="datetime-local"
+                                    :class="kelasInput"
+                                    :aria-invalid="Boolean(galat.waktu_selesai)"
+                                />
+                                <InputError :message="galat.waktu_selesai" />
+                            </div>
+                            <div class="space-y-1 sm:col-span-2">
+                                <label
+                                    class="text-xs font-medium"
+                                    for="rundown_deskripsi"
+                                >
+                                    Deskripsi (opsional)
+                                </label>
+                                <textarea
+                                    id="rundown_deskripsi"
+                                    v-model="formRundown.deskripsi"
+                                    rows="2"
+                                    :class="kelasInput"
+                                />
+                            </div>
+                            <div class="sm:col-span-2">
+                                <button
+                                    type="submit"
+                                    :disabled="memprosesRundown"
+                                    class="rounded-lg bg-[#17564C] px-4 py-2 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50"
+                                    data-test="tambah-rundown"
+                                >
+                                    {{
+                                        memprosesRundown
+                                            ? 'Menyimpan...'
+                                            : '+ Tambah rundown'
+                                    }}
+                                </button>
+                            </div>
+                        </form>
+                    </section>
+
+                    <!-- layout & dokumen -->
+                    <section class="border-t pt-6" data-test="kelola-dokumen">
+                        <h3 class="font-bold">Layout &amp; dokumen</h3>
+                        <p class="text-xs text-neutral-500">
+                            Denah venue dan berkas pendukung yang bisa diunduh
+                            pengunjung (PDF/JPG/PNG, maks. 5 MB).
+                        </p>
+
+                        <ul
+                            v-if="informasi.dokumen.length > 0"
+                            class="mt-3 divide-y rounded-lg border"
+                        >
+                            <li
+                                v-for="dok in informasi.dokumen"
+                                :key="dok.id"
+                                class="p-3"
+                            >
+                                <template
+                                    v-if="
+                                        modeEdit?.bagian === 'dokumen' &&
+                                        modeEdit.id === dok.id
+                                    "
+                                >
+                                    <div class="grid gap-3 sm:grid-cols-3">
+                                        <div class="space-y-1">
+                                            <label
+                                                class="text-xs font-medium"
+                                                :for="`ubah-dokumen-nama-${dok.id}`"
+                                            >
+                                                Nama dokumen
+                                            </label>
+                                            <input
+                                                :id="`ubah-dokumen-nama-${dok.id}`"
+                                                v-model="
+                                                    formUbahDokumen.nama_dokumen
+                                                "
+                                                type="text"
+                                                maxlength="255"
+                                                :class="kelasInput"
+                                                :aria-invalid="
+                                                    Boolean(
+                                                        galatUbah.nama_dokumen,
+                                                    )
+                                                "
+                                            />
+                                            <InputError
+                                                :message="
+                                                    galatUbah.nama_dokumen
+                                                "
+                                            />
+                                        </div>
+                                        <div class="space-y-1">
+                                            <label
+                                                class="text-xs font-medium"
+                                                :for="`ubah-dokumen-jenis-${dok.id}`"
+                                            >
+                                                Jenis
+                                            </label>
+                                            <select
+                                                :id="`ubah-dokumen-jenis-${dok.id}`"
+                                                v-model="formUbahDokumen.jenis"
+                                                :class="kelasInput"
+                                            >
+                                                <option value="dokumen">
+                                                    Dokumen
+                                                </option>
+                                                <option value="layout">
+                                                    Layout
+                                                </option>
+                                            </select>
+                                            <InputError
+                                                :message="galatUbah.jenis"
+                                            />
+                                        </div>
+                                        <div class="space-y-1">
+                                            <label
+                                                class="text-xs font-medium"
+                                                :for="`ubah-dokumen-file-${dok.id}`"
+                                            >
+                                                Ganti berkas (opsional)
+                                            </label>
+                                            <input
+                                                :id="`ubah-dokumen-file-${dok.id}`"
+                                                type="file"
+                                                accept=".pdf,.jpg,.jpeg,.png"
+                                                :class="kelasInput"
+                                                @change="pilihBerkasUbah"
+                                            />
+                                            <p
+                                                class="text-[11px] text-neutral-500"
+                                            >
+                                                Kosongkan bila berkas tidak
+                                                diganti.
+                                            </p>
+                                            <InputError
+                                                :message="galatUbah.file"
+                                            />
+                                        </div>
+                                    </div>
+                                    <div class="mt-3 flex gap-2">
+                                        <button
+                                            type="button"
+                                            :disabled="memprosesUbah"
+                                            class="rounded-lg bg-[#17564C] px-3 py-1.5 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-50"
+                                            :data-test="`simpan-dokumen-${dok.id}`"
+                                            @click="simpanUbahDokumen"
+                                        >
+                                            {{
+                                                memprosesUbah
+                                                    ? 'Menyimpan...'
+                                                    : 'Simpan'
+                                            }}
+                                        </button>
+                                        <button
+                                            type="button"
+                                            class="rounded-lg border px-3 py-1.5 text-xs font-semibold hover:bg-neutral-100"
+                                            @click="batalUbah"
+                                        >
+                                            Batal
+                                        </button>
+                                    </div>
+                                </template>
+
+                                <div
+                                    v-else
+                                    class="flex items-center justify-between gap-3"
+                                >
+                                    <div class="min-w-0">
+                                        <p
+                                            class="truncate text-sm font-semibold"
+                                        >
+                                            {{ dok.nama }}
+                                        </p>
+                                        <span
+                                            class="mt-1 inline-block rounded-full px-2 py-0.5 text-[11px] font-semibold"
+                                            :class="
+                                                dok.jenis === 'layout'
+                                                    ? 'bg-[#17564C]/10 text-[#17564C]'
+                                                    : 'bg-neutral-100 text-neutral-700'
+                                            "
+                                        >
+                                            {{
+                                                dok.jenis === 'layout'
+                                                    ? 'Layout'
+                                                    : 'Dokumen'
+                                            }}
+                                        </span>
+                                    </div>
+                                    <div
+                                        class="flex shrink-0 items-center gap-3"
+                                    >
+                                        <a
+                                            :href="dok.unduh_url"
+                                            class="text-xs font-semibold text-[#17564C] hover:underline"
+                                        >
+                                            Unduh
+                                        </a>
+                                        <template v-if="informasi.dapat_diubah">
+                                            <button
+                                                type="button"
+                                                class="text-xs font-semibold text-[#17564C] hover:underline"
+                                                :data-test="`ubah-dokumen-${dok.id}`"
+                                                @click="mulaiUbahDokumen(dok)"
+                                            >
+                                                Ubah
+                                            </button>
+                                            <button
+                                                type="button"
+                                                class="text-xs font-semibold text-destructive hover:underline"
+                                                @click="hapusDokumen(dok.id)"
+                                            >
+                                                Hapus
+                                            </button>
+                                        </template>
+                                    </div>
+                                </div>
+                            </li>
+                        </ul>
+                        <p v-else class="mt-3 text-sm text-neutral-500">
+                            Belum ada layout atau dokumen.
+                        </p>
+
+                        <form
+                            v-if="informasi.dapat_diubah"
+                            class="mt-4 grid gap-3 sm:grid-cols-3"
+                            novalidate
+                            @submit.prevent="unggahDokumen"
+                        >
+                            <div class="space-y-1">
+                                <label
+                                    class="text-xs font-medium"
+                                    for="dokumen_nama"
+                                >
+                                    Nama dokumen
+                                </label>
+                                <input
+                                    id="dokumen_nama"
+                                    v-model="formDokumen.nama_dokumen"
+                                    type="text"
+                                    maxlength="255"
+                                    :class="kelasInput"
+                                    :aria-invalid="Boolean(galat.nama_dokumen)"
+                                />
+                                <InputError :message="galat.nama_dokumen" />
+                            </div>
+                            <div class="space-y-1">
+                                <label
+                                    class="text-xs font-medium"
+                                    for="dokumen_jenis"
+                                >
+                                    Jenis
+                                </label>
+                                <select
+                                    id="dokumen_jenis"
+                                    v-model="formDokumen.jenis"
+                                    :class="kelasInput"
+                                >
+                                    <option value="dokumen">Dokumen</option>
+                                    <option value="layout">Layout</option>
+                                </select>
+                                <InputError :message="galat.jenis" />
+                            </div>
+                            <div class="space-y-1">
+                                <label
+                                    class="text-xs font-medium"
+                                    for="dokumen_file"
+                                >
+                                    Berkas
+                                </label>
+                                <input
+                                    id="dokumen_file"
+                                    type="file"
+                                    accept=".pdf,.jpg,.jpeg,.png"
+                                    :class="kelasInput"
+                                    @change="pilihBerkas"
+                                />
+                                <InputError :message="galat.file" />
+                            </div>
+                            <div class="sm:col-span-3">
+                                <button
+                                    type="submit"
+                                    :disabled="memprosesDokumen"
+                                    class="rounded-lg bg-[#17564C] px-4 py-2 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50"
+                                    data-test="unggah-dokumen"
+                                >
+                                    {{
+                                        memprosesDokumen
+                                            ? 'Mengunggah...'
+                                            : '+ Unggah dokumen'
+                                    }}
+                                </button>
+                            </div>
+                        </form>
+                    </section>
+
+                    <!-- PBI-056: Kelola berkas permohonan izin -->
+                    <section
+                        class="border-t pt-6"
+                        data-test="kelola-permohonan-izin"
+                    >
+                        <h3 class="font-bold">Berkas permohonan izin</h3>
+
+                        <p class="text-xs text-neutral-500">
+                            Unggah dokumen perizinan yang akan diperiksa
+                            Pemerintah Daerah. Format PDF/JPG/PNG, ukuran
+                            maksimal 5 MB. Dokumen ini tidak ditampilkan kepada
+                            pengunjung umum.
+                        </p>
+
+                        <ul
+                            v-if="informasi.permohonan_izin.length > 0"
+                            class="mt-3 divide-y rounded-lg border"
+                        >
+                            <li
+                                v-for="dokumen in informasi.permohonan_izin"
+                                :key="dokumen.id"
+                                class="flex flex-wrap items-center justify-between gap-2 p-3"
                             >
                                 <div class="min-w-0">
                                     <p class="truncate text-sm font-semibold">
-                                        {{ kontak.nama }}
+                                        {{ dokumen.nama }}
                                     </p>
-                                    <a
-                                        :href="`tel:${kontak.nomor_telepon}`"
-                                        class="text-xs text-[#17564C] hover:underline"
-                                    >
-                                        {{ kontak.nomor_telepon }}
-                                    </a>
+
+                                    <p class="text-xs text-neutral-500">
+                                        Diunggah
+                                        {{ tampilWaktu(dokumen.diunggah_pada) }}
+                                    </p>
                                 </div>
-                                <div
-                                    v-if="informasi.dapat_diubah"
-                                    class="flex shrink-0 items-center gap-3"
+
+                                <span
+                                    class="rounded-full bg-amber-100 px-2 py-1 text-[11px] font-semibold text-amber-800"
                                 >
-                                    <button
-                                        type="button"
-                                        class="text-xs font-semibold text-[#17564C] hover:underline"
-                                        :data-test="`ubah-kontak-${kontak.id}`"
-                                        @click="mulaiUbahKontak(kontak)"
-                                    >
-                                        Ubah
-                                    </button>
-                                    <button
-                                        type="button"
-                                        class="text-xs font-semibold text-destructive hover:underline"
-                                        @click="hapusKontak(kontak.id)"
-                                    >
-                                        Hapus
-                                    </button>
-                                </div>
+                                    Khusus Pemda
+                                </span>
+                            </li>
+                        </ul>
+
+                        <p v-else class="mt-3 text-sm text-neutral-500">
+                            Belum ada berkas permohonan izin yang diunggah.
+                        </p>
+
+                        <form
+                            v-if="informasi.dapat_diubah"
+                            class="mt-4 grid gap-3 sm:grid-cols-2"
+                            novalidate
+                            @submit.prevent="unggahPermohonanIzin"
+                        >
+                            <div class="space-y-1">
+                                <label
+                                    for="permohonan_izin_nama"
+                                    class="text-xs font-medium"
+                                >
+                                    Nama berkas
+                                </label>
+
+                                <input
+                                    id="permohonan_izin_nama"
+                                    v-model="formPermohonanIzin.nama_dokumen"
+                                    type="text"
+                                    maxlength="255"
+                                    required
+                                    :class="kelasInput"
+                                    :aria-invalid="
+                                        Boolean(
+                                            galatPermohonanIzin.nama_dokumen,
+                                        )
+                                    "
+                                    placeholder="Contoh: Surat Permohonan Izin"
+                                />
+
+                                <InputError
+                                    :message="galatPermohonanIzin.nama_dokumen"
+                                />
                             </div>
-                        </li>
-                    </ul>
-                    <p v-else class="mt-3 text-sm text-neutral-500">
-                        Belum ada kontak darurat.
-                    </p>
 
-                    <form
-                        v-if="informasi.dapat_diubah && !kuotaKontakPenuh"
-                        class="mt-4 grid gap-3 sm:grid-cols-2"
-                        novalidate
-                        @submit.prevent="tambahKontak"
+                            <div class="space-y-1">
+                                <label
+                                    for="permohonan_izin_file"
+                                    class="text-xs font-medium"
+                                >
+                                    Pilih berkas
+                                </label>
+
+                                <input
+                                    id="permohonan_izin_file"
+                                    ref="masukanPermohonanIzin"
+                                    type="file"
+                                    accept=".pdf,.jpg,.jpeg,.png"
+                                    required
+                                    :class="kelasInput"
+                                    @change="pilihBerkasPermohonanIzin"
+                                />
+
+                                <InputError
+                                    :message="galatPermohonanIzin.file"
+                                />
+                            </div>
+
+                            <div class="sm:col-span-2">
+                                <button
+                                    type="submit"
+                                    :disabled="memprosesPermohonanIzin"
+                                    class="rounded-lg bg-[#17564C] px-4 py-2 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50"
+                                    data-test="unggah-permohonan-izin"
+                                >
+                                    {{
+                                        memprosesPermohonanIzin
+                                            ? 'Mengunggah...'
+                                            : '+ Unggah berkas permohonan izin'
+                                    }}
+                                </button>
+                            </div>
+                        </form>
+
+                        <p v-else class="mt-3 text-xs text-neutral-500">
+                            Event ini tidak dapat diubah sehingga unggahan baru
+                            dinonaktifkan.
+                        </p>
+                    </section>
+
+                    <!-- PBI-060: Kelola materi promosi untuk Media -->
+                    <section
+                        class="border-t pt-6"
+                        data-test="kelola-materi-promosi"
                     >
-                        <div class="space-y-1">
-                            <label
-                                class="text-xs font-medium"
-                                for="kontak_nama"
-                            >
-                                Nama kontak
-                            </label>
-                            <input
-                                id="kontak_nama"
-                                v-model="formKontak.nama"
-                                type="text"
-                                maxlength="100"
-                                :class="kelasInput"
-                                :aria-invalid="Boolean(galat.nama)"
-                                data-test="kontak-nama"
-                            />
-                            <InputError :message="galat.nama" />
-                        </div>
-                        <div class="space-y-1">
-                            <label
-                                class="text-xs font-medium"
-                                for="kontak_nomor"
-                            >
-                                Nomor telepon
-                            </label>
-                            <input
-                                id="kontak_nomor"
-                                v-model="formKontak.nomor_telepon"
-                                type="tel"
-                                maxlength="20"
-                                :class="kelasInput"
-                                :aria-invalid="Boolean(galat.nomor_telepon)"
-                                data-test="kontak-nomor"
-                            />
-                            <InputError :message="galat.nomor_telepon" />
-                        </div>
-                        <div class="sm:col-span-2">
-                            <button
-                                type="submit"
-                                :disabled="memprosesKontak"
-                                class="rounded-lg bg-[#17564C] px-4 py-2 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50"
-                                data-test="tambah-kontak"
-                            >
-                                {{
-                                    memprosesKontak
-                                        ? 'Menyimpan...'
-                                        : '+ Tambah kontak'
-                                }}
-                            </button>
-                        </div>
-                    </form>
+                        <h3 class="font-bold">Materi promosi event</h3>
 
-                    <p
-                        v-else-if="informasi.dapat_diubah"
-                        class="mt-3 rounded-lg bg-amber-50 p-3 text-xs text-amber-900"
-                    >
-                        Kuota kontak darurat sudah penuh. Hapus salah satu untuk
-                        menambah kontak baru.
-                    </p>
-                </section>
-            </div>
-        </DashCard>
+                        <p class="text-xs text-neutral-500">
+                            Unggah materi promosi (poster, panduan media, atau
+                            press kit) yang dapat diunduh oleh Media peserta
+                            event. Format PDF/JPG/PNG, ukuran maksimal 5 MB.
+                            Dokumen ini tidak ditampilkan kepada pengunjung
+                            umum.
+                        </p>
 
+                        <ul
+                            v-if="informasi.materi_promosi.length > 0"
+                            class="mt-3 divide-y rounded-lg border"
+                            data-test="daftar-materi-promosi-eo"
+                        >
+                            <li
+                                v-for="dokumen in informasi.materi_promosi"
+                                :key="dokumen.id"
+                                class="flex flex-wrap items-center justify-between gap-2 p-3"
+                            >
+                                <div class="min-w-0">
+                                    <p class="truncate text-sm font-semibold">
+                                        {{ dokumen.nama }}
+                                    </p>
+
+                                    <p class="text-xs text-neutral-500">
+                                        Diunggah
+                                        {{ tampilWaktu(dokumen.diunggah_pada) }}
+                                    </p>
+                                </div>
+
+                                <span
+                                    class="rounded-full bg-[#17564C]/10 px-2 py-1 text-[11px] font-semibold text-[#17564C]"
+                                >
+                                    Khusus Media
+                                </span>
+                            </li>
+                        </ul>
+
+                        <p
+                            v-else
+                            class="mt-3 text-sm text-neutral-500"
+                            data-test="belum-ada-materi-promosi-eo"
+                        >
+                            Belum ada materi promosi yang diunggah.
+                        </p>
+
+                        <form
+                            v-if="informasi.dapat_diubah"
+                            class="mt-4 grid gap-3 sm:grid-cols-2"
+                            novalidate
+                            @submit.prevent="unggahMateriPromosi"
+                        >
+                            <div class="space-y-1">
+                                <label
+                                    for="materi_promosi_nama"
+                                    class="text-xs font-medium"
+                                >
+                                    Nama materi promosi
+                                </label>
+
+                                <input
+                                    id="materi_promosi_nama"
+                                    v-model="formMateriPromosi.nama_dokumen"
+                                    type="text"
+                                    maxlength="255"
+                                    required
+                                    :class="kelasInput"
+                                    :aria-invalid="
+                                        Boolean(galatMateriPromosi.nama_dokumen)
+                                    "
+                                    placeholder="Contoh: Press Kit Festival 2026"
+                                    data-test="materi-promosi-nama"
+                                />
+
+                                <InputError
+                                    :message="galatMateriPromosi.nama_dokumen"
+                                />
+                            </div>
+
+                            <div class="space-y-1">
+                                <label
+                                    for="materi_promosi_file"
+                                    class="text-xs font-medium"
+                                >
+                                    Pilih berkas
+                                </label>
+
+                                <input
+                                    id="materi_promosi_file"
+                                    ref="masukanMateriPromosi"
+                                    type="file"
+                                    accept=".pdf,.jpg,.jpeg,.png"
+                                    required
+                                    :class="kelasInput"
+                                    :aria-invalid="
+                                        Boolean(galatMateriPromosi.file)
+                                    "
+                                    data-test="materi-promosi-file"
+                                    @change="pilihBerkasMateriPromosi"
+                                />
+
+                                <InputError
+                                    :message="galatMateriPromosi.file"
+                                />
+                            </div>
+
+                            <div class="sm:col-span-2">
+                                <button
+                                    type="submit"
+                                    :disabled="memprosesMateriPromosi"
+                                    class="rounded-lg bg-[#17564C] px-4 py-2 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50"
+                                    data-test="unggah-materi-promosi"
+                                >
+                                    {{
+                                        memprosesMateriPromosi
+                                            ? 'Mengunggah...'
+                                            : '+ Unggah materi promosi'
+                                    }}
+                                </button>
+                            </div>
+                        </form>
+
+                        <p v-else class="mt-3 text-xs text-neutral-500">
+                            Event ini tidak dapat diubah sehingga unggahan baru
+                            dinonaktifkan.
+                        </p>
+                    </section>
+
+                    <!-- kontak darurat -->
+                    <section class="border-t pt-6" data-test="kelola-kontak">
+                        <h3 class="font-bold">Kontak darurat</h3>
+                        <p class="text-xs text-neutral-500">
+                            {{ informasi.kontak_darurat.length }} dari
+                            {{ informasi.batas_kontak_darurat }} kontak
+                            terpakai.
+                        </p>
+
+                        <ul
+                            v-if="informasi.kontak_darurat.length > 0"
+                            class="mt-3 divide-y rounded-lg border"
+                        >
+                            <li
+                                v-for="kontak in informasi.kontak_darurat"
+                                :key="kontak.id"
+                                class="p-3"
+                            >
+                                <template
+                                    v-if="
+                                        modeEdit?.bagian === 'kontak' &&
+                                        modeEdit.id === kontak.id
+                                    "
+                                >
+                                    <div class="grid gap-3 sm:grid-cols-2">
+                                        <div class="space-y-1">
+                                            <label
+                                                class="text-xs font-medium"
+                                                :for="`ubah-kontak-nama-${kontak.id}`"
+                                            >
+                                                Nama kontak
+                                            </label>
+                                            <input
+                                                :id="`ubah-kontak-nama-${kontak.id}`"
+                                                v-model="formUbahKontak.nama"
+                                                type="text"
+                                                maxlength="100"
+                                                :class="kelasInput"
+                                                :aria-invalid="
+                                                    Boolean(galatUbah.nama)
+                                                "
+                                            />
+                                            <InputError
+                                                :message="galatUbah.nama"
+                                            />
+                                        </div>
+                                        <div class="space-y-1">
+                                            <label
+                                                class="text-xs font-medium"
+                                                :for="`ubah-kontak-nomor-${kontak.id}`"
+                                            >
+                                                Nomor telepon
+                                            </label>
+                                            <input
+                                                :id="`ubah-kontak-nomor-${kontak.id}`"
+                                                v-model="
+                                                    formUbahKontak.nomor_telepon
+                                                "
+                                                type="tel"
+                                                maxlength="20"
+                                                :class="kelasInput"
+                                                :aria-invalid="
+                                                    Boolean(
+                                                        galatUbah.nomor_telepon,
+                                                    )
+                                                "
+                                            />
+                                            <InputError
+                                                :message="
+                                                    galatUbah.nomor_telepon
+                                                "
+                                            />
+                                        </div>
+                                    </div>
+                                    <div class="mt-3 flex gap-2">
+                                        <button
+                                            type="button"
+                                            :disabled="memprosesUbah"
+                                            class="rounded-lg bg-[#17564C] px-3 py-1.5 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-50"
+                                            :data-test="`simpan-kontak-${kontak.id}`"
+                                            @click="simpanUbahKontak"
+                                        >
+                                            {{
+                                                memprosesUbah
+                                                    ? 'Menyimpan...'
+                                                    : 'Simpan'
+                                            }}
+                                        </button>
+                                        <button
+                                            type="button"
+                                            class="rounded-lg border px-3 py-1.5 text-xs font-semibold hover:bg-neutral-100"
+                                            @click="batalUbah"
+                                        >
+                                            Batal
+                                        </button>
+                                    </div>
+                                </template>
+
+                                <div
+                                    v-else
+                                    class="flex items-center justify-between gap-3"
+                                >
+                                    <div class="min-w-0">
+                                        <p
+                                            class="truncate text-sm font-semibold"
+                                        >
+                                            {{ kontak.nama }}
+                                        </p>
+                                        <a
+                                            :href="`tel:${kontak.nomor_telepon}`"
+                                            class="text-xs text-[#17564C] hover:underline"
+                                        >
+                                            {{ kontak.nomor_telepon }}
+                                        </a>
+                                    </div>
+                                    <div
+                                        v-if="informasi.dapat_diubah"
+                                        class="flex shrink-0 items-center gap-3"
+                                    >
+                                        <button
+                                            type="button"
+                                            class="text-xs font-semibold text-[#17564C] hover:underline"
+                                            :data-test="`ubah-kontak-${kontak.id}`"
+                                            @click="mulaiUbahKontak(kontak)"
+                                        >
+                                            Ubah
+                                        </button>
+                                        <button
+                                            type="button"
+                                            class="text-xs font-semibold text-destructive hover:underline"
+                                            @click="hapusKontak(kontak.id)"
+                                        >
+                                            Hapus
+                                        </button>
+                                    </div>
+                                </div>
+                            </li>
+                        </ul>
+                        <p v-else class="mt-3 text-sm text-neutral-500">
+                            Belum ada kontak darurat.
+                        </p>
+
+                        <form
+                            v-if="informasi.dapat_diubah && !kuotaKontakPenuh"
+                            class="mt-4 grid gap-3 sm:grid-cols-2"
+                            novalidate
+                            @submit.prevent="tambahKontak"
+                        >
+                            <div class="space-y-1">
+                                <label
+                                    class="text-xs font-medium"
+                                    for="kontak_nama"
+                                >
+                                    Nama kontak
+                                </label>
+                                <input
+                                    id="kontak_nama"
+                                    v-model="formKontak.nama"
+                                    type="text"
+                                    maxlength="100"
+                                    :class="kelasInput"
+                                    :aria-invalid="Boolean(galat.nama)"
+                                    data-test="kontak-nama"
+                                />
+                                <InputError :message="galat.nama" />
+                            </div>
+                            <div class="space-y-1">
+                                <label
+                                    class="text-xs font-medium"
+                                    for="kontak_nomor"
+                                >
+                                    Nomor telepon
+                                </label>
+                                <input
+                                    id="kontak_nomor"
+                                    v-model="formKontak.nomor_telepon"
+                                    type="tel"
+                                    maxlength="20"
+                                    :class="kelasInput"
+                                    :aria-invalid="Boolean(galat.nomor_telepon)"
+                                    data-test="kontak-nomor"
+                                />
+                                <InputError :message="galat.nomor_telepon" />
+                            </div>
+                            <div class="sm:col-span-2">
+                                <button
+                                    type="submit"
+                                    :disabled="memprosesKontak"
+                                    class="rounded-lg bg-[#17564C] px-4 py-2 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50"
+                                    data-test="tambah-kontak"
+                                >
+                                    {{
+                                        memprosesKontak
+                                            ? 'Menyimpan...'
+                                            : '+ Tambah kontak'
+                                    }}
+                                </button>
+                            </div>
+                        </form>
+
+                        <p
+                            v-else-if="informasi.dapat_diubah"
+                            class="mt-3 rounded-lg bg-amber-50 p-3 text-xs text-amber-900"
+                        >
+                            Kuota kontak darurat sudah penuh. Hapus salah satu
+                            untuk menambah kontak baru.
+                        </p>
+                    </section>
+                </div>
+            </DashCard>
+        </div>
         <Dialog :open="dialogBuka" @update:open="ubahDialog">
             <DialogContent class="sm:max-w-md">
                 <DialogHeader
