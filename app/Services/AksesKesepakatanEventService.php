@@ -45,4 +45,20 @@ class AksesKesepakatanEventService
             )
             ->exists();
     }
+
+    public function vendorTerlibat(User $vendor, Event $event): bool
+    {
+        if ($vendor->role !== User::ROLE_VENDOR) {
+            return false;
+        }
+
+        return PermintaanKerjaSama::query()
+            ->where('event_id', $event->event_id)
+            ->where('stakeholder_akun_id', $vendor->id)
+            ->exists()
+            || KeanggotaanEvent::query()
+                ->where('event_id', $event->event_id)
+                ->where('akun_id', $vendor->id)
+                ->exists();
+    }
 }
