@@ -273,6 +273,11 @@ Route::prefix('v1')->middleware('web')->group(function () {
             ->prefix('pemda')
             ->name('api.v1.pemda.')
             ->group(function () {
+                Route::get(
+                    '/riwayat-aktivitas',
+                    [\App\Http\Controllers\Api\V1\Pemda\RiwayatAktivitasController::class, 'index']
+                )->name('riwayat-aktivitas.index');
+            
                 Route::post(
                     '/events/{event}/surat-izin',
                     [PemdaEventController::class, 'storeSuratIzin']
