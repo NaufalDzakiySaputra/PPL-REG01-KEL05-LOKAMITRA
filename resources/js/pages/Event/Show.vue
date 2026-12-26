@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3';
+import { Head, Link, router } from '@inertiajs/vue3';
+import { ref } from 'vue';
+import { api, ApiError } from '@/lib/api';
 import {
     ArrowLeft,
     CalendarDays,
@@ -50,9 +52,40 @@ type DetailEvent = {
     rundown: ButirRundown[];
     dokumen: ButirDokumen[];
     kontak_darurat: ButirKontak[];
+    sudah_terdaftar: boolean | null;
 };
 
-defineProps<{ event: DetailEvent }>();
+const props = defineProps<{ event: DetailEvent }>();
+
+// PBI-097: proses bergabung ke event.
+const memproses = ref(false);
+const berhasil = ref(false);
+const galat = ref('');
+
+async function bergabung(): Promise<void> {
+    memproses.value = true;
+    galat.value = '';
+
+    try {
+        await api.post(
+            `/api/v1/pengunjung/events/${props.event.id}/bergabung`,
+        );
+        berhasil.value = true;
+    } catch (error) {
+        galat.value =
+            error instanceof ApiError
+                ? error.message
+                : 'Gagal bergabung. Silakan coba lagi.';
+    } finally {
+        // Samakan status tombol dan jumlah peserta dengan server.
+        router.reload({
+            only: ['event'],
+            onFinish: () => {
+                memproses.value = false;
+            },
+        });
+    }
+}
 
 const palet = [
     '#4CC95F',
@@ -101,6 +134,36 @@ const palet = [
                 <p class="mt-3 flex items-center gap-1.5 text-sm text-white/90">
                     <MapPin class="size-4" /> {{ event.lokasi }}
                 </p>
+                <div v-if="event.sudah_terdaftar !== null" class="mt-5">
+                    <button
+                        type="button"
+                        class="inline-flex items-center gap-2 rounded-lg bg-white px-5 py-2.5 text-sm font-bold text-[#155F55] disabled:opacity-70"
+                        :disabled="
+                            memproses || berhasil || event.sudah_terdaftar
+                        "
+                        data-test="tombol-bergabung"
+                        @click="bergabung"
+                    >
+                        <CheckCircle2
+                            v-if="berhasil || event.sudah_terdaftar"
+                            class="size-4"
+                        />
+                        {{
+                            berhasil || event.sudah_terdaftar
+                                ? 'Sudah Terdaftar'
+                                : memproses
+                                  ? 'Memproses...'
+                                  : 'Bergabung'
+                        }}
+                    </button>
+                    <p
+                        v-if="galat && !event.sudah_terdaftar"
+                        role="alert"
+                        class="mt-2 text-sm font-semibold text-white"
+                    >
+                        {{ galat }}
+                    </p>
+                </div>
             </div>
         </section>
 
