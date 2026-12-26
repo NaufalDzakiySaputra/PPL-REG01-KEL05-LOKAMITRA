@@ -268,6 +268,10 @@ Route::middleware(['auth', PreventBackHistory::class])->group(function () {
         // Timeline & Kalender: jadwal dan rundown pelaksanaan event (F-11 / PBI-074)
         Route::get('/timeline', [MitraTimelineController::class, 'index'])
             ->name('timeline.index');
+
+        // PBI-087: halaman riwayat materi publikasi dan koordinasi.
+        Route::inertia('/riwayat', 'media/riwayat/Index')
+            ->name('riwayat.index');
     });
 
     // Forum Diskusi (F-07): satu halaman bersama untuk enam peran mitra.

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\DokumenEvent;
 use App\Models\Event;
 use App\Models\User;
+use App\Models\RiwayatAktivitas;
 use App\Services\ForumAksesService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -39,6 +40,14 @@ class MateriPromosiController extends Controller
             404,
             'Berkas materi promosi tidak ditemukan.'
         );
+
+        RiwayatAktivitas::create([
+            'akun_id' => $user->id,
+            'event_id' => $event->event_id,
+            'jenis_aktivitas' => 'materi_diunduh',
+            'deskripsi' => "Mengunduh materi \"{$dokumen->nama_dokumen}\".",
+            'waktu_aktivitas' => now(),
+        ]);
 
         return Storage::disk('local')->download(
             $dokumen->lokasi_file,
