@@ -43,8 +43,11 @@ async function ambilTugas() {
     error.value = '';
 
     try {
-        const response = await api.get('/api/v1/eo/tugas');
-        tugas.value = response.data.data;
+        const response = await api.get<{
+            data: PaginationData;
+        }>('/api/v1/eo/tugas');
+
+        tugas.value = response.data;
     } catch {
         error.value = 'Gagal mengambil daftar tugas.';
     } finally {
@@ -134,14 +137,14 @@ defineOptions({
             </div>
 
             <div v-else class="overflow-x-auto">
-                <table class="w-full min-w-[750px] text-left text-sm">
+                <table class="w-full min-w-[900px] table-fixed text-left text-sm">
                     <thead>
                         <tr class="border-b text-xs text-neutral-500">
-                            <th class="px-3 py-3 font-semibold">Judul Tugas</th>
-                            <th class="px-3 py-3 font-semibold">Event</th>
-                            <th class="px-3 py-3 font-semibold">Penerima</th>
-                            <th class="px-3 py-3 font-semibold">Deadline</th>
-                            <th class="px-3 py-3 font-semibold">Status</th>
+                            <th class="w-[30%] px-3 py-3 font-semibold">Judul Tugas</th>
+                            <th class="w-[20%] px-3 py-3 font-semibold">Event</th>
+                            <th class="w-[18%] px-3 py-3 font-semibold">Penerima</th>
+                            <th class="w-[17%] px-3 py-3 font-semibold">Deadline</th>
+                            <th class="w-[15%] px-3 py-3 font-semibold">Status</th>
                         </tr>
                     </thead>
 
@@ -160,7 +163,7 @@ defineOptions({
                             <td class="px-3 py-4">{{ item.event.nama }}</td>
                             <td class="px-3 py-4">
                                 <p class="font-semibold">{{ item.penerima.nama }}</p>
-                                <p class="text-xs text-neutral-500 capitalize">
+                                <p class="whitespace-nowrap text-xs text-neutral-500 capitalize">
                                     {{ item.penerima.role }}
                                 </p>
                             </td>

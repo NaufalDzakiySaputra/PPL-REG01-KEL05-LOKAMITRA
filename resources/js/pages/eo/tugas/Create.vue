@@ -10,6 +10,7 @@ import type { ApiResponse } from '@/types/api';
 type EventItem = {
     id: number;
     nama_event: string;
+    status: string;
 };
 
 type AnggotaItem = {
@@ -40,18 +41,17 @@ const hariIni = new Date(Date.now() - new Date().getTimezoneOffset() * 60000)
     .slice(0, 10);
 
 const kelasInput =
-    'w-full rounded-lg border border-input bg-background px-3 py-2 text-sm outline-none transition focus-visible:ring-2 focus-visible:ring-ring aria-[invalid=true]:border-destructive';
+    'w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground outline-none transition focus-visible:ring-2 focus-visible:ring-ring aria-[invalid=true]:border-destructive';
 
 async function ambilEvent(): Promise<void> {
     loadingEvent.value = true;
 
     try {
-        const response = await api.get('/api/v1/eo/events');
+        const response = await api.get<{
+            data: EventItem[];
+        }>('/api/v1/eo/events');
 
-        events.value = response.data.data.data.map((item: any) => ({
-            id: item.id,
-            nama_event: item.nama_event,
-        }));
+        events.value = response.data;
     } catch {
         toast.error('Gagal mengambil daftar event.');
     } finally {
@@ -70,11 +70,13 @@ async function ambilAnggota(): Promise<void> {
     loadingAnggota.value = true;
 
     try {
-        const response = await api.get(
+        const response = await api.get<{
+            data: AnggotaItem[];
+        }>(
             `/api/v1/eo/events/${form.event_id}/anggota`,
         );
 
-        anggota.value = response.data.data;
+        anggota.value = response.data;
     } catch {
         toast.error('Gagal mengambil daftar stakeholder event.');
     } finally {
@@ -158,13 +160,15 @@ defineOptions({
                             :disabled="loadingEvent"
                             :aria-invalid="Boolean(errors.event_id)"
                         >
-                            <option value="">
+                            <option value="" class="bg-white text-gray-900">
                                 {{ loadingEvent ? 'Memuat event...' : 'Pilih event' }}
                             </option>
+
                             <option
                                 v-for="event in events"
                                 :key="event.id"
                                 :value="String(event.id)"
+                                class="bg-white text-gray-900"
                             >
                                 {{ event.nama_event }}
                             </option>

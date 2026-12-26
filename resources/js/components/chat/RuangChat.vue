@@ -88,19 +88,24 @@ const channelName = `ruang.${props.ruang.id}`;
 onMounted(() => {
     gulirKeBawah();
 
-    // Listen WebSocket untuk pesan baru
-    window.Echo.channel(channelName).listen(
-        '.pesan.dikirim',
-        (data: { pesan: PesanChat }) => {
-            daftarPesan.value.push(data.pesan);
-            gulirKeBawah();
-        },
-    );
+    // Listen WebSocket jika Laravel Echo tersedia
+    if (window.Echo) {
+        window.Echo.channel(channelName).listen(
+            '.pesan.dikirim',
+            (data: { pesan: PesanChat }) => {
+                daftarPesan.value.push(data.pesan);
+                gulirKeBawah();
+            },
+        );
+    }
 });
 
 onUnmounted(() => {
-    window.Echo.leaveChannel(channelName);
+    if (window.Echo) {
+        window.Echo.leaveChannel(channelName);
+    }
 });
+
 </script>
 
 <template>
