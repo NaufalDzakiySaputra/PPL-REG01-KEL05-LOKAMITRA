@@ -245,6 +245,10 @@ Route::middleware(['auth', PreventBackHistory::class])->group(function () {
         // Timeline & Kalender: jadwal kegiatan dan tenggat tugas (F-11 / PBI-073)
         Route::get('/timeline', [MitraTimelineController::class, 'index'])
             ->name('timeline.index');
+
+        // PBI-086: halaman riwayat dokumen dan pendampingan.
+        Route::inertia('/riwayat', 'akademisi/riwayat/Index')
+            ->name('riwayat.index');
     });
 
     Route::get('/media/dashboard', MediaDashboardController::class)
