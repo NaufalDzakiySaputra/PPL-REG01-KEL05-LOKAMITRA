@@ -32,6 +32,9 @@ class ForumAksesService
 
     public function bolehMengakses(User $user, Event $event): bool
     {
+        if ($user->role === User::ROLE_PENGUNJUNG) {
+            return false;
+        }
         if (! in_array($event->status_event, self::STATUS_BISA_DIBACA, true)) {
             return false;
         }

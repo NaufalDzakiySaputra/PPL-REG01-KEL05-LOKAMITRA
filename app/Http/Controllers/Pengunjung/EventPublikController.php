@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Pengunjung;
 use App\Http\Controllers\Controller;
 use App\Models\DokumenEvent;
 use App\Models\Event;
+use App\Models\KeanggotaanEvent;
+use App\Models\User;
 use App\Services\Dashboard\PengunjungDashboardService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -29,6 +31,7 @@ class EventPublikController extends Controller
 
     // Detail event publik: bisa dilihat tanpa login sebelum mendaftar.
     public function show(
+        Request $request,
         Event $event,
         PengunjungDashboardService $katalog
     ): Response {
@@ -38,10 +41,19 @@ class EventPublikController extends Controller
             404
         );
 
-        return Inertia::render(
-            'Event/Show',
-            $katalog->detailEvent($event)
-        );
+        $data = $katalog->detailEvent($event);
+        $user = $request->user();
+
+        // null berarti bukan Pengunjung, sehingga tombol disembunyikan.
+        $data['event']['sudah_terdaftar'] = $user?->role === User::ROLE_PENGUNJUNG
+            ? KeanggotaanEvent::query()
+                ->where('event_id', $event->event_id)
+                ->where('akun_id', $user->id)
+                ->where('status_keanggotaan', KeanggotaanEvent::STATUS_DITERIMA)
+                ->exists()
+            : null;
+
+        return Inertia::render('Event/Show', $data);
     }
 
     // Unduh dokumen/layout milik event yang masih dipublikasikan.

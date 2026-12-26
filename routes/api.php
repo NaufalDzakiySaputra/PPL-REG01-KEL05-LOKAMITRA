@@ -422,6 +422,15 @@ Route::prefix('v1')->middleware('web')->group(function () {
                     ->name('events.riwayat');
             });
 
+        // PBI-097: Pengunjung bergabung ke event.
+        Route::middleware('role:pengunjung')
+            ->post(
+                '/pengunjung/events/{event}/bergabung',
+                [\App\Http\Controllers\Api\V1\Pengunjung\GabungEventController::class, 'store']
+            )
+            ->whereNumber('event')
+            ->name('api.v1.pengunjung.events.bergabung');
+
         // PBI-060: Media peserta event mengunduh materi promosi.
         Route::middleware('role:media')
             ->prefix('media')

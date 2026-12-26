@@ -26,6 +26,7 @@ class EventController extends Controller
             ->tersediaUmum()
             ->withCount([
                 'keanggotaan as keanggotaan_count' => fn ($k) => $k
+                    ->stakeholder()
                     ->where(
                         'status_keanggotaan',
                         KeanggotaanEvent::STATUS_DITERIMA
