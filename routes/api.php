@@ -396,7 +396,9 @@ Route::prefix('v1')->middleware('web')->group(function () {
                 )
                     ->whereNumber('event')
                     ->name('events.dokumen-kajian.store');
-            });
+                Route::get('/riwayat', [\App\Http\Controllers\Api\V1\Akademisi\RiwayatController::class, 'index'])
+                    ->name('riwayat.index');
+            });  
 
         // EO dan stakeholder yang memiliki akses event dapat mengunduh kajian.
         Route::middleware('role:eo,vendor,pemda,komunitas,akademisi,media')
