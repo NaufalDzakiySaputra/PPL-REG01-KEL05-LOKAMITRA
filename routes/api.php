@@ -433,6 +433,10 @@ Route::prefix('v1')->middleware('web')->group(function () {
                 )
                     ->whereNumber(['event', 'dokumen'])
                     ->name('events.materi-promosi.download');
+
+                // PBI-087: riwayat materi publikasi dan koordinasi.
+                Route::get('/riwayat', [\App\Http\Controllers\Api\V1\Media\RiwayatController::class, 'index'])
+                    ->name('riwayat.index');
             });
     });
 });
