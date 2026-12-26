@@ -17,20 +17,22 @@ declare global {
     }
 }
 
-window.Pusher = Pusher;
+if (typeof window !== 'undefined') {
+    window.Pusher = Pusher;
 
-const reverbAppKey = import.meta.env.VITE_REVERB_APP_KEY;
+    const reverbAppKey = import.meta.env.VITE_REVERB_APP_KEY;
 
-if (reverbAppKey) {
-    window.Echo = new Echo({
-        broadcaster: 'reverb',
-        key: reverbAppKey,
-        wsHost: import.meta.env.VITE_REVERB_HOST || 'localhost',
-        wsPort: Number(import.meta.env.VITE_REVERB_PORT || 8080),
-        wssPort: Number(import.meta.env.VITE_REVERB_PORT || 8080),
-        forceTLS: false,
-        enabledTransports: ['ws', 'wss'],
-    });
+    if (reverbAppKey) {
+        window.Echo = new Echo({
+            broadcaster: 'reverb',
+            key: reverbAppKey,
+            wsHost: import.meta.env.VITE_REVERB_HOST || 'localhost',
+            wsPort: Number(import.meta.env.VITE_REVERB_PORT || 8080),
+            wssPort: Number(import.meta.env.VITE_REVERB_PORT || 8080),
+            forceTLS: false,
+            enabledTransports: ['ws', 'wss'],
+        });
+    }
 }
 
 void createInertiaApp({

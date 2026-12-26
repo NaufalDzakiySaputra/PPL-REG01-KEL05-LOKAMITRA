@@ -28,6 +28,7 @@ use App\Http\Controllers\Api\V1\RoleProfileController;
 use App\Http\Controllers\Api\V1\Vendor\DokumenKesepakatanController;
 use App\Http\Controllers\Api\V1\Vendor\PartnershipRequestController as VendorPartnershipRequestController;
 use App\Http\Controllers\Api\V1\Vendor\RiwayatKerjaSamaController;
+use App\Http\Controllers\Api\V1\Vendor\TugasController as VendorTugasController;
 use App\Http\Controllers\Pemda\EventController as PemdaEventController;
 use Illuminate\Support\Facades\Route;
 
@@ -298,6 +299,10 @@ Route::prefix('v1')->middleware('web')->group(function () {
                 Route::patch('/partnership-requests/{permintaan}/keputusan', [VendorPartnershipRequestController::class, 'keputusan'])
                     ->whereNumber('permintaan')
                     ->name('partnership-requests.keputusan');
+                
+                Route::patch('/tugas/{tugas}/status', [VendorTugasController::class, 'updateStatus'])
+                    ->whereNumber('tugas')
+                    ->name('tugas.status.update');
 
                 // PBI-058: Upload dokumen kesepakatan oleh Vendor.
                 Route::post(
