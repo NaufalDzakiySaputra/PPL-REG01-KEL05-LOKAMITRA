@@ -115,6 +115,7 @@ class HalamanChatController extends Controller
     {
         $terakhir = $grup->pesan->first();
         $jumlahAnggota = $grup->event->keanggotaan()
+            ->stakeholder()
             ->where('status_keanggotaan', KeanggotaanEvent::STATUS_DITERIMA)
             ->count();
 

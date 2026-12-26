@@ -32,7 +32,7 @@ class PengunjungDashboardService
         $query = Event::query()
             ->tersediaUmum()
             ->withCount([
-                'keanggotaan as stakeholder_count' => fn ($k) => $k->where('status_keanggotaan', KeanggotaanEvent::STATUS_DITERIMA),
+                'keanggotaan as stakeholder_count' => fn ($k) => $k->stakeholder()->where('status_keanggotaan', KeanggotaanEvent::STATUS_DITERIMA),
             ]);
 
         if ($q !== '') {
@@ -94,6 +94,7 @@ class PengunjungDashboardService
                 'kategori' => $e->kategori_event,
                 'lokasi' => $e->lokasi,
                 'stakeholder' => $e->keanggotaan()
+                    ->stakeholder()
                     ->where(
                         'status_keanggotaan',
                         KeanggotaanEvent::STATUS_DITERIMA

@@ -29,6 +29,7 @@ class EventPublikResource extends JsonResource
             'lokasi' => $this->lokasi,
             'stakeholder' => $this->keanggotaan_count
                 ?? $this->keanggotaan()
+                    ->stakeholder()
                     ->where('status_keanggotaan', KeanggotaanEvent::STATUS_DITERIMA)
                     ->count(),
             'tanggal_mulai' => $this->tanggal_mulai?->toDateString(),

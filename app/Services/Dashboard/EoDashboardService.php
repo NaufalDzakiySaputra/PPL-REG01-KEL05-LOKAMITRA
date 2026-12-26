@@ -47,6 +47,7 @@ class EoDashboardService
         $anggota = KeanggotaanEvent::query()
             ->with('akun:id,name,role')
             ->where('event_id', $event->event_id)
+            ->stakeholder()
             ->where('status_keanggotaan', KeanggotaanEvent::STATUS_DITERIMA)
             ->get();
 
