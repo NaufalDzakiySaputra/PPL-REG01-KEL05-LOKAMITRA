@@ -30,6 +30,7 @@ class AppServiceProvider extends ServiceProvider
         \App\Models\LampiranForum::class,
         \App\Models\DokumenEvent::class,
         \App\Models\PermintaanKerjaSama::class,
+        \App\Models\Tugas::class,
     ] as $model) {
         $model::observe(\App\Observers\PencatatAktivitasObserver::class);
     }

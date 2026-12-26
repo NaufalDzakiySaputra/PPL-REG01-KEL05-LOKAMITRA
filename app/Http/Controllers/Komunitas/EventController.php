@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Event;
 use App\Services\Dashboard\PengunjungDashboardService;
 use App\Services\ForumAksesService;
+use App\Models\KeanggotaanEvent;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Inertia\Inertia;
@@ -50,6 +51,13 @@ class EventController extends Controller
             404,
         );
 
-        return Inertia::render('komunitas/events/Show', $katalog->detailEvent($event));
+        $data = $katalog->detailEvent($event);
+        $data['event']['punya_riwayat'] = KeanggotaanEvent::query()
+            ->where('event_id', $event->event_id)
+            ->where('akun_id', $request->user()->id)
+            ->where('status_keanggotaan', KeanggotaanEvent::STATUS_DITERIMA)
+            ->exists();
+
+        return Inertia::render('komunitas/events/Show', $data);
     }
 }

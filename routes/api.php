@@ -406,6 +406,19 @@ Route::prefix('v1')->middleware('web')->group(function () {
             )
             ->whereNumber(['event', 'dokumen'])
             ->name('api.v1.events.dokumen-kajian.download');
+        
+        // PBI-085: riwayat diskusi dan tugas Komunitas Lokal.
+        Route::middleware('role:komunitas')
+            ->prefix('komunitas')
+            ->name('api.v1.komunitas.')
+            ->group(function () {
+                Route::get(
+                    '/events/{event}/riwayat',
+                    [\App\Http\Controllers\Api\V1\Komunitas\RiwayatController::class, 'index']
+                )
+                    ->whereNumber('event')
+                    ->name('events.riwayat');
+            });
 
         // PBI-060: Media peserta event mengunduh materi promosi.
         Route::middleware('role:media')

@@ -8,6 +8,7 @@ use App\Models\LampiranForum;
 use App\Models\PermintaanKerjaSama;
 use App\Models\PesanForum;
 use App\Models\RiwayatAktivitas;
+use App\Models\Tugas;
 use Illuminate\Database\Eloquent\Model;
 
 class PencatatAktivitasObserver
@@ -45,6 +46,15 @@ class PencatatAktivitasObserver
             $this->catat(
                 auth()->id(), $model->event_id,
                 'dokumen_diperbarui', "Memperbarui dokumen \"{$model->nama_dokumen}\"."
+            );
+        }
+                if ($model instanceof Tugas && $model->wasChanged('status_tugas')) {
+            $status = str_replace('_', ' ', $model->status_tugas);
+
+            $this->catat(
+                $model->penerima_akun_id, $model->event_id,
+                'tugas_status_diperbarui',
+                "Status tugas \"{$model->judul}\" menjadi {$status}."
             );
         }
     }
