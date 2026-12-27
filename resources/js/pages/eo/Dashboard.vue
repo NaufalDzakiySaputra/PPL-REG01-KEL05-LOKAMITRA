@@ -58,8 +58,10 @@ const labelKebutuhan: Record<string, { teks: string; kelas: string }> = {
         kelas: 'bg-emerald-100 text-emerald-800',
     },
     tersusun: { teks: 'Tersusun', kelas: 'bg-emerald-100 text-emerald-800' },
+    tersedia: { teks: 'Tersedia', kelas: 'bg-emerald-100 text-emerald-800' },
     berjalan: { teks: 'Berjalan', kelas: 'bg-amber-100 text-amber-800' },
     menunggu: { teks: 'Menunggu', kelas: 'bg-blue-100 text-blue-800' },
+    belum_ada: { teks: 'Belum ada', kelas: 'bg-neutral-200 text-neutral-700' },
     draft: { teks: 'Draft', kelas: 'bg-neutral-200 text-neutral-700' },
 };
 
