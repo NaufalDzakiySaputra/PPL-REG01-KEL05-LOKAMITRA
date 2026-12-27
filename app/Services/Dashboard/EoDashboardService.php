@@ -112,7 +112,7 @@ class EoDashboardService
         return max(0, (int) round($selisih / 86400));
     }
 
-    // Satu baris per kebutuhan: 5 stakeholder + rundown dari timeline.
+    // Satu baris per kebutuhan: 5 stakeholder + rundown dari timeline + dokumen.
     private function kebutuhan(Event $event, Collection $anggota, Collection $tugas): array
     {
         $baris = [];
@@ -147,6 +147,14 @@ class EoDashboardService
             'keterangan' => $agenda > 0 ? "{$agenda} agenda tersusun" : 'Belum ada agenda',
             'status' => $agenda > 0 ? 'tersusun' : 'draft',
             'siap' => $agenda > 0,
+        ];
+
+        $dokumen = $event->dokumen()->count();
+        $baris[] = [
+            'judul' => 'Dokumen dan layout',
+            'keterangan' => $dokumen > 0 ? "{$dokumen} dokumen tersimpan" : 'Belum ada dokumen',
+            'status' => $dokumen > 0 ? 'tersedia' : 'belum_ada',
+            'siap' => $dokumen > 0,
         ];
 
         return $baris;
