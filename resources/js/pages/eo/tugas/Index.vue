@@ -28,11 +28,23 @@ type PaginationData = {
     total: number;
 };
 
+type RingkasanTugas = {
+    belum_mulai: number;
+    berjalan: number;
+    selesai: number;
+};
+
 const tugas = ref<PaginationData>({
     data: [],
     current_page: 1,
     last_page: 1,
     total: 0,
+});
+
+const ringkasan = ref<RingkasanTugas>({
+    belum_mulai: 0,
+    berjalan: 0,
+    selesai: 0,
 });
 
 const loading = ref(true);
@@ -45,9 +57,11 @@ async function ambilTugas() {
     try {
         const response = await api.get<{
             data: PaginationData;
+            ringkasan: RingkasanTugas;
         }>('/api/v1/eo/tugas');
 
         tugas.value = response.data;
+        ringkasan.value = response.ringkasan;
     } catch {
         error.value = 'Gagal mengambil daftar tugas.';
     } finally {
@@ -57,6 +71,16 @@ async function ambilTugas() {
 
 function formatStatus(status: string) {
     return status.replaceAll('_', ' ');
+}
+
+function warnaStatus(status: string) {
+    const warna: Record<string, string> = {
+        belum_mulai: 'bg-neutral-100 text-neutral-700 dark:bg-white/10 dark:text-neutral-200',
+        berjalan: 'bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300',
+        selesai: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300',
+    };
+
+    return warna[status] ?? 'bg-neutral-100 text-neutral-700';
 }
 
 function formatTanggal(tanggal: string) {
@@ -171,7 +195,10 @@ defineOptions({
                                 {{ formatTanggal(item.tanggal_deadline) }}
                             </td>
                             <td class="px-3 py-4">
-                                <span class="rounded-full bg-neutral-100 px-3 py-1 text-xs font-medium capitalize text-neutral-700 dark:bg-white/10 dark:text-neutral-200">
+                                <span
+                                    class="rounded-full px-3 py-1 text-xs font-medium capitalize"
+                                    :class="warnaStatus(item.status)"
+                                >
                                     {{ formatStatus(item.status) }}
                                 </span>
                             </td>
@@ -179,6 +206,31 @@ defineOptions({
                     </tbody>
                 </table>
             </div>
+                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <DashCard>
+                <p class="text-sm text-neutral-500">Belum Dimulai</p>
+                <p class="mt-2 text-3xl font-extrabold text-neutral-700 dark:text-neutral-200">
+                    {{ ringkasan.belum_mulai }}
+                </p>
+                <p class="mt-1 text-xs text-neutral-500">Tugas menunggu dikerjakan</p>
+            </DashCard>
+
+            <DashCard>
+                <p class="text-sm text-neutral-500">Sedang Berjalan</p>
+                <p class="mt-2 text-3xl font-extrabold text-amber-600">
+                    {{ ringkasan.berjalan }}
+                </p>
+                <p class="mt-1 text-xs text-neutral-500">Tugas dalam proses pengerjaan</p>
+            </DashCard>
+
+            <DashCard>
+                <p class="text-sm text-neutral-500">Selesai</p>
+                <p class="mt-2 text-3xl font-extrabold text-emerald-600">
+                    {{ ringkasan.selesai }}
+                </p>
+                <p class="mt-1 text-xs text-neutral-500">Tugas telah diselesaikan</p>
+            </DashCard>
+        </div>
         </DashCard>
     </div>
 </template>

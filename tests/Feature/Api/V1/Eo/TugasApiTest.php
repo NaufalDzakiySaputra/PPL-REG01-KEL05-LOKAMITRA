@@ -155,4 +155,30 @@ public function test_eo_tidak_bisa_memberikan_tugas_kepada_anggota_yang_belum_di
 
     $this->assertDatabaseCount('tugas', 0);
 }
+public function test_eo_melihat_status_tugas_terbaru_setelah_vendor_memperbaruinya(): void
+{
+    [$user, $eo] = $this->eoAktif();
+    $event = $this->buatEvent($eo);
+    $vendor = $this->vendorDiterima($event);
+
+    $tugas = Tugas::create([
+        'event_id' => $event->event_id,
+        'penerima_akun_id' => $vendor->id,
+        'judul' => 'Menyiapkan konsumsi acara',
+        'tanggal_deadline' => now()->addDays(3),
+        'status_tugas' => Tugas::STATUS_BELUM,
+    ]);
+
+    $this->actingAs($vendor)
+        ->patchJson("/api/v1/vendor/tugas/{$tugas->tugas_id}/status", [
+            'status_tugas' => Tugas::STATUS_BERJALAN,
+        ])
+        ->assertOk()
+        ->assertJsonPath('data.status_tugas', Tugas::STATUS_BERJALAN);
+
+    $this->actingAs($user)
+        ->getJson('/api/v1/eo/tugas')
+        ->assertOk()
+        ->assertJsonPath('data.data.0.status', Tugas::STATUS_BERJALAN);
+}
 }

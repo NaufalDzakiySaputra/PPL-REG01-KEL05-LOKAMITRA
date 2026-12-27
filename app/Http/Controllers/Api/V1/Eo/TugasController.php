@@ -15,37 +15,59 @@ class TugasController extends Controller
     /**
      * Menampilkan daftar tugas dari seluruh event milik EO yang login.
      */
-    public function index(Request $request): JsonResponse
-    {
-        $eo = $request->user()->eo;
+    
+/**
+ * Menampilkan daftar tugas dan ringkasan progres seluruh event milik EO.
+ */
+public function index(Request $request): JsonResponse
+{
+    $eo = $request->user()->eo;
 
-        abort_if($eo === null, 403, 'Profil EO tidak ditemukan.');
+    abort_if($eo === null, 403, 'Profil EO tidak ditemukan.');
 
-        $tugas = Tugas::query()
-            ->whereHas('event', fn ($query) => $query
-                ->where('eo_id', $eo->eo_id))
-            ->with(['event', 'penerima'])
-            ->latest()
-            ->paginate(10)
-            ->through(fn (Tugas $item) => [
-                'id' => $item->tugas_id,
-                'judul' => $item->judul,
-                'deskripsi' => $item->deskripsi,
-                'tanggal_deadline' => $item->tanggal_deadline->toDateTimeString(),
-                'status' => $item->status_tugas,
-                'event' => [
-                    'id' => $item->event->event_id,
-                    'nama' => $item->event->nama_event,
-                ],
-                'penerima' => [
-                    'id' => $item->penerima->id,
-                    'nama' => $item->penerima->name,
-                    'role' => $item->penerima->role,
-                ],
-            ]);
+    $query = Tugas::query()
+        ->whereHas('event', fn ($query) => $query
+            ->where('eo_id', $eo->eo_id));
 
-        return response()->json(['data' => $tugas]);
-    }
+    // Menghitung seluruh tugas berdasarkan status, tanpa terpengaruh pagination.
+    $jumlahStatus = (clone $query)
+        ->selectRaw('status_tugas, COUNT(*) as total')
+        ->groupBy('status_tugas')
+        ->pluck('total', 'status_tugas');
+
+    $ringkasan = [
+        'belum_mulai' => (int) ($jumlahStatus[Tugas::STATUS_BELUM] ?? 0),
+        'berjalan' => (int) ($jumlahStatus[Tugas::STATUS_BERJALAN] ?? 0),
+        'selesai' => (int) ($jumlahStatus[Tugas::STATUS_SELESAI] ?? 0),
+    ];
+
+    $tugas = (clone $query)
+        ->with(['event', 'penerima'])
+        ->latest()
+        ->paginate(10)
+        ->through(fn (Tugas $item) => [
+            'id' => $item->tugas_id,
+            'judul' => $item->judul,
+            'deskripsi' => $item->deskripsi,
+            'tanggal_deadline' => $item->tanggal_deadline->toDateTimeString(),
+            'status' => $item->status_tugas,
+            'event' => [
+                'id' => $item->event->event_id,
+                'nama' => $item->event->nama_event,
+            ],
+            'penerima' => [
+                'id' => $item->penerima->id,
+                'nama' => $item->penerima->name,
+                'role' => $item->penerima->role,
+            ],
+        ]);
+
+    return response()->json([
+        'data' => $tugas,
+        'ringkasan' => $ringkasan,
+    ]);
+}
+
 
     /**
      * Menampilkan anggota event yang memenuhi syarat sebagai penerima tugas.
