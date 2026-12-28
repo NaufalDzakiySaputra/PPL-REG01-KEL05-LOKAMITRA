@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Event extends Model
 {
@@ -116,6 +117,12 @@ class Event extends Model
     public function pengumuman(): HasMany
     {
         return $this->hasMany(Pengumuman::class, 'event_id', 'event_id');
+    }
+
+    // PBI-078: laporan evaluasi event yang disusun EO.
+    public function laporanEvaluasi(): HasOne
+    {
+        return $this->hasOne(LaporanEvaluasi::class, 'event_id', 'event_id');
     }
 
     public function dapatDiubah(): bool

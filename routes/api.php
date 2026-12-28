@@ -13,6 +13,7 @@ use App\Http\Controllers\Api\V1\CsrfTokenController;
 use App\Http\Controllers\Api\V1\Eo\EventController as EoEventController;
 use App\Http\Controllers\Api\V1\Eo\EventOptionController;
 use App\Http\Controllers\Api\V1\Eo\InformasiPublikEventController;
+use App\Http\Controllers\Api\V1\Eo\LaporanEvaluasiController;
 use App\Http\Controllers\Api\V1\Eo\PartnershipRequestController;
 use App\Http\Controllers\Api\V1\Eo\RiwayatDiskusiController;
 use App\Http\Controllers\Api\V1\Eo\StakeholderController;
@@ -220,6 +221,21 @@ Route::prefix('v1')->middleware('web')->group(function () {
             )
                 ->whereNumber('event')
                 ->name('events.materi-promosi.store');
+
+            // PBI-078: Laporan evaluasi event (hanya untuk event yang sudah ditutup).
+            Route::get(
+                '/events/{event}/laporan-evaluasi',
+                [LaporanEvaluasiController::class, 'show']
+            )
+                ->whereNumber('event')
+                ->name('events.laporan-evaluasi.show');
+
+            Route::post(
+                '/events/{event}/laporan-evaluasi',
+                [LaporanEvaluasiController::class, 'store']
+            )
+                ->whereNumber('event')
+                ->name('events.laporan-evaluasi.store');
 
             // Informasi publik event (PBI-035, PBI-036): rundown, layout/dokumen,
             // regulasi, dan kontak darurat.
