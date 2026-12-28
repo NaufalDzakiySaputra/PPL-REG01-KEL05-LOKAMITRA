@@ -29,12 +29,14 @@ class RoleMenuService
         'pengumuman.index' => ['Papan Informasi', 'pengumuman'],
         'laporan.index' => ['Laporan', 'laporan'],
         'riwayat.index' => ['Riwayat Aktivitas', 'riwayat'],
+        'pencarian.index' => ['Pencarian', 'search'],
     ];
 
     // Modul yang tampil per kelompok role (urutan = urutan di sidebar).
     private const MODUL_EO = [
         'events.index', 'stakeholders.index', 'kerja-sama.index', 'forum.index', 'chat.index', 'dokumen.index',
         'tugas.index', 'timeline.index', 'pengumuman.index', 'laporan.index', 'riwayat.index',
+        'pencarian.index',
     ];
 
     private const MODUL_MITRA = [

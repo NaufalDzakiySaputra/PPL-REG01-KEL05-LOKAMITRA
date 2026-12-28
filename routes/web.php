@@ -11,6 +11,7 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Chat\HalamanChatController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Eo\DashboardController as EoDashboardController;
+use App\Http\Controllers\Eo\PencarianController as EoPencarianController;
 use App\Http\Controllers\Eo\EventController as EoEventController;
 use App\Http\Controllers\Eo\LaporanEvaluasiController as EoLaporanEvaluasiController;
 use App\Http\Controllers\Eo\PartnershipController as EoPartnershipController;
@@ -162,6 +163,10 @@ Route::middleware(['auth', PreventBackHistory::class])->group(function () {
         // PBI-061: Pengelolaan tugas operasional.
         Route::get('/tugas', [EoTugasController::class, 'index'])
             ->name('tugas.index');
+
+        // PBI-090: Pencarian dokumen, tugas, dan riwayat pesan.
+        Route::get('/pencarian', [EoPencarianController::class, 'index'])
+            ->name('pencarian.index');
 
         Route::get('/tugas/buat', [EoTugasController::class, 'create'])
             ->name('tugas.create');
