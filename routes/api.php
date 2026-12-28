@@ -478,6 +478,13 @@ Route::prefix('v1')->middleware('web')->group(function () {
             ->prefix('media')
             ->name('api.v1.media.')
             ->group(function () {
+        // PBI-067: Media memperbarui progres tugas publikasi.
+        Route::patch(
+            '/tugas/{tugas}/status',
+            [\App\Http\Controllers\Api\V1\Media\TugasController::class, 'updateStatus']
+        )
+            ->whereNumber('tugas')
+            ->name('tugas.status.update');
                 Route::get(
                     '/events/{event}/materi-promosi/{dokumen}/download',
                     [MateriPromosiController::class, 'download']
