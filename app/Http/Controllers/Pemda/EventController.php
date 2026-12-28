@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Pemda\StoreSuratIzinRequest;
 use App\Models\DokumenEvent;
 use App\Models\Event;
+use App\Models\Tugas;
 use App\Models\KeanggotaanEvent;
 use App\Services\Dashboard\PengunjungDashboardService;
 use App\Services\ForumAksesService;
@@ -25,7 +26,8 @@ class EventController extends Controller
         PengunjungDashboardService $katalog
     ): Response {
         $data = $katalog->katalog(
-            $request->only(['q', 'kategori', 'kota', 'urut'])
+            $request->only(['q', 'kategori', 'kota', 'urut']),
+            $request->user()->id
         );
 
         /** @var LengthAwarePaginator $halaman */
@@ -59,6 +61,22 @@ class EventController extends Controller
 
         $data = $katalog->detailEvent($event);
         // PBI-084: Memeriksa apakah Pemda merupakan anggota event yang diterima.
+        $pemda = $request->user();
+
+        $tugasPemda = $event->tugas()
+            ->where('penerima_akun_id', $pemda->id)
+            ->orderBy('tanggal_deadline')
+            ->get()
+            ->map(fn (Tugas $tugas) => [
+                'id' => $tugas->tugas_id,
+                'judul' => $tugas->judul,
+                'deskripsi' => $tugas->deskripsi,
+                'deadline' => $tugas->tanggal_deadline?->toIso8601String(),
+                'status_tugas' => $tugas->status_tugas,
+            ])
+            ->all();
+
+        $data['event']['tugas_pemda'] = $tugasPemda;
         $data['event']['dapat_melihat_riwayat'] = KeanggotaanEvent::query()
             ->where('event_id', $event->event_id)
             ->where('akun_id', $request->user()->id)

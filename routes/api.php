@@ -302,6 +302,12 @@ Route::prefix('v1')->middleware('web')->group(function () {
                 )
                     ->whereNumber('event')
                     ->name('events.surat-izin.store');
+            Route::patch(
+            '/tugas/{tugas}/status',
+            [\App\Http\Controllers\Api\V1\Pemda\TugasController::class, 'updateStatus']
+        )
+            ->whereNumber('tugas')
+            ->name('tugas.status.update');
             });
 
         // Ajakan kerja sama untuk vendor (F-08 / PBI-051): lihat ajakan masuk
