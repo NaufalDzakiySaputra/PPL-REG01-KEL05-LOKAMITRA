@@ -890,6 +890,29 @@ async function unggahMateriPromosi(): Promise<void> {
                 :event-ditutup="event.status === 'ditutup'"
                 :laporan-awal="event.laporan_evaluasi ?? null"
             />
+            <div
+                v-if="event.status === 'ditutup' || event.laporan_evaluasi"
+                class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-neutral-200/80 bg-white px-5 py-4 dark:border-border dark:bg-card"
+                data-test="akses-laporan-evaluasi"
+            >
+                <div>
+                    <p class="text-sm font-bold">Laporan Evaluasi Event</p>
+                    <p class="text-xs text-neutral-500">
+                        {{
+                            event.laporan_evaluasi
+                                ? 'Laporan evaluasi sudah tersusun. Lihat laporan lengkapnya.'
+                                : 'Event sudah ditutup. Susun lalu lihat laporan evaluasi event ini.'
+                        }}
+                    </p>
+                </div>
+                <Link
+                    :href="`/eo/laporan/${event.id}`"
+                    class="inline-flex rounded-lg bg-[#17564C] px-4 py-2.5 text-sm font-semibold text-white transition hover:opacity-90"
+                    data-test="lihat-laporan-evaluasi"
+                >
+                    Lihat laporan evaluasi
+                </Link>
+            </div>
 
             <!-- Informasi publik yang tampil di halaman detail pengunjung -->
             <DashCard judul="Informasi publik event">
