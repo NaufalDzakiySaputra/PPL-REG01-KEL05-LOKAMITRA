@@ -41,6 +41,9 @@ class ChatAksesService
      * Sementara false: alur pendaftaran peserta event belum tersedia di web,
      * sehingga mitra tidak akan pernah punya keanggotaan "diterima".
      * Kembalikan ke true setelah pendaftaran event dibuat.
+     *
+     * Keputusan ini dipertahankan pada PBI-050 dan PBI-052, termasuk untuk
+     * Pemerintah Daerah yang memakai group chat event yang sama.
      */
     private const WAJIB_ANGGOTA_EVENT = false;
 
