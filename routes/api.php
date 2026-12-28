@@ -447,6 +447,14 @@ Route::prefix('v1')->middleware('web')->group(function () {
                 )
                     ->whereNumber('event')
                     ->name('events.riwayat');
+
+                // PBI-065: Komunitas Lokal memperbarui progres tugas.
+                Route::patch(
+                    '/tugas/{tugas}/status',
+                    [\App\Http\Controllers\Api\V1\Komunitas\TugasController::class, 'updateStatus']
+                )
+                    ->whereNumber('tugas')
+                    ->name('tugas.status.update');
             });
 
         // PBI-097: Pengunjung bergabung ke event.
