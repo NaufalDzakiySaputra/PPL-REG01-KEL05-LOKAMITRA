@@ -22,15 +22,29 @@ class PengunjungDashboardService
     // Urutan warna kartu sementara (sebelum ada poster).
     public const JUMLAH_WARNA = 6;
 
-    public function katalog(array $masukan): array
+    public function katalog(array $masukan, ?int $akunId = null): array
     {
         $q = trim((string) ($masukan['q'] ?? ''));
         $kategori = (string) ($masukan['kategori'] ?? '');
         $kota = (string) ($masukan['kota'] ?? '');
         $urut = ($masukan['urut'] ?? 'terdekat') === 'terbaru' ? 'terbaru' : 'terdekat';
 
+        
         $query = Event::query()
-            ->tersediaUmum()
+            ->where(function ($eventQuery) use ($akunId) {
+                $eventQuery->tersediaUmum();
+
+                if ($akunId !== null) {
+                    $eventQuery->orWhereHas('keanggotaan', function ($keanggotaanQuery) use ($akunId) {
+                        $keanggotaanQuery
+                            ->where('akun_id', $akunId)
+                            ->where(
+                                'status_keanggotaan',
+                                KeanggotaanEvent::STATUS_DITERIMA
+                            );
+                    });
+                }
+            })
             ->withCount([
                 'keanggotaan as stakeholder_count' => fn ($k) => $k->stakeholder()->where('status_keanggotaan', KeanggotaanEvent::STATUS_DITERIMA),
             ]);
