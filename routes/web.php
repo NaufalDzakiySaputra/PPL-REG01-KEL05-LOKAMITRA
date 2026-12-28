@@ -11,6 +11,7 @@ use App\Http\Controllers\Chat\HalamanChatController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Eo\DashboardController as EoDashboardController;
 use App\Http\Controllers\Eo\EventController as EoEventController;
+use App\Http\Controllers\Eo\LaporanEvaluasiController as EoLaporanEvaluasiController;
 use App\Http\Controllers\Eo\PartnershipController as EoPartnershipController;
 use App\Http\Controllers\Eo\StakeholderController as EoStakeholderController;
 use App\Http\Controllers\Eo\TimelineController as EoTimelineController;
@@ -136,6 +137,14 @@ Route::middleware(['auth', PreventBackHistory::class])->group(function () {
         )
             ->whereNumber(['event', 'dokumen'])
             ->name('events.dokumen-kesepakatan.download');
+
+        // PBI-079: EO melihat laporan evaluasi event miliknya.
+        Route::get('/laporan', [EoLaporanEvaluasiController::class, 'index'])
+            ->name('laporan.index');
+
+        Route::get('/laporan/{event}', [EoLaporanEvaluasiController::class, 'show'])
+            ->whereNumber('event')
+            ->name('laporan.show');
 
         Route::get('/timeline', [EoTimelineController::class, 'index'])->name('timeline.index');
         // PBI-057: EO mengunduh surat izin yang telah diproses Pemda.
