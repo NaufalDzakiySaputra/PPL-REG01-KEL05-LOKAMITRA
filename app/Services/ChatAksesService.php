@@ -42,8 +42,8 @@ class ChatAksesService
      * sehingga mitra tidak akan pernah punya keanggotaan "diterima".
      * Kembalikan ke true setelah pendaftaran event dibuat.
      *
-     * Keputusan ini dipertahankan pada PBI-050 dan PBI-052, termasuk untuk
-     * Pemerintah Daerah yang memakai group chat event yang sama.
+     * Keputusan ini dipertahankan pada PBI-050, PBI-052 (Pemerintah Daerah),
+     * dan PBI-053 (Komunitas Lokal) yang memakai group chat event yang sama.
      */
     private const WAJIB_ANGGOTA_EVENT = false;
 
