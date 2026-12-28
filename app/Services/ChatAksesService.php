@@ -43,7 +43,8 @@ class ChatAksesService
      * Kembalikan ke true setelah pendaftaran event dibuat.
      *
      * Keputusan ini dipertahankan pada PBI-050, PBI-052 (Pemerintah Daerah),
-     * dan PBI-053 (Komunitas Lokal) yang memakai group chat event yang sama.
+     * PBI-053 (Komunitas Lokal), dan PBI-054 (Akademisi) yang memakai group
+     * chat event yang sama.
      */
     private const WAJIB_ANGGOTA_EVENT = false;
 
