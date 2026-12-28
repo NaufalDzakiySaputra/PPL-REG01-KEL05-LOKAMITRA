@@ -417,6 +417,13 @@ Route::prefix('v1')->middleware('web')->group(function () {
             ->prefix('akademisi')
             ->name('api.v1.akademisi.')
             ->group(function () {
+                // PBI-066: Akademisi memperbarui progres tugas pendampingan.
+        Route::patch(
+            '/tugas/{tugas}/status',
+            [\App\Http\Controllers\Api\V1\Akademisi\TugasController::class, 'updateStatus']
+        )
+            ->whereNumber('tugas')
+            ->name('tugas.status.update');
                 Route::post(
                     '/events/{event}/dokumen-kajian',
                     [DokumenKajianController::class, 'store']

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Akademisi;
 
 use App\Http\Controllers\Controller;
 use App\Models\Event;
+use App\Models\Tugas;
 use App\Services\Dashboard\PengunjungDashboardService;
 use App\Services\ForumAksesService;
 use Illuminate\Http\Request;
@@ -50,6 +51,26 @@ class EventController extends Controller
             404,
         );
 
-        return Inertia::render('akademisi/events/Show', $katalog->detailEvent($event));
+        $data = $katalog->detailEvent($event);
+
+        // PBI-066: Mengambil tugas pendampingan yang diberikan kepada Akademisi.
+        $akademisi = $request->user();
+
+        $tugasAkademisi = $event->tugas()
+            ->where('penerima_akun_id', $akademisi->id)
+            ->orderBy('tanggal_deadline')
+            ->get()
+            ->map(fn (Tugas $tugas) => [
+                'id' => $tugas->tugas_id,
+                'judul' => $tugas->judul,
+                'deskripsi' => $tugas->deskripsi,
+                'deadline' => $tugas->tanggal_deadline?->toIso8601String(),
+                'status_tugas' => $tugas->status_tugas,
+            ])
+            ->all();
+
+        $data['event']['tugas_akademisi'] = $tugasAkademisi;
+
+        return Inertia::render('akademisi/events/Show', $data);
     }
 }
