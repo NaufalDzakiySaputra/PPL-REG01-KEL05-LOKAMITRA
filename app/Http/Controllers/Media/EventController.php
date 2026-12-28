@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Media;
 use App\Http\Controllers\Controller;
 use App\Models\DokumenEvent;
 use App\Models\Event;
+use App\Models\Tugas;
 use App\Services\Dashboard\PengunjungDashboardService;
 use App\Services\ForumAksesService;
 use Illuminate\Http\Request;
@@ -83,6 +84,24 @@ class EventController extends Controller
                 ])
                 ->all()
             : [];
+
+                // PBI-067: Mengambil tugas publikasi yang diberikan kepada Media.
+        $media = $request->user();
+
+        $tugasMedia = $event->tugas()
+            ->where('penerima_akun_id', $media->id)
+            ->orderBy('tanggal_deadline')
+            ->get()
+            ->map(fn (Tugas $tugas) => [
+                'id' => $tugas->tugas_id,
+                'judul' => $tugas->judul,
+                'deskripsi' => $tugas->deskripsi,
+                'deadline' => $tugas->tanggal_deadline?->toIso8601String(),
+                'status_tugas' => $tugas->status_tugas,
+            ])
+            ->all();
+
+        $data['event']['tugas_media'] = $tugasMedia;
 
         return Inertia::render('media/events/Show', $data);
     }
