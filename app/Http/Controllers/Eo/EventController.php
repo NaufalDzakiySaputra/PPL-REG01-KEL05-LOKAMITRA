@@ -147,6 +147,17 @@ class EventController extends Controller
             ])
             ->all();
 
+        // PBI-078: laporan evaluasi event yang sudah disusun EO.
+        $laporan = $event->laporanEvaluasi;
+        $data['laporan_evaluasi'] = $laporan ? [
+            'id' => $laporan->laporan_evaluasi_id,
+            'ringkasan' => $laporan->ringkasan,
+            'evaluasi' => $laporan->evaluasi,
+            'kendala' => $laporan->kendala,
+            'rekomendasi' => $laporan->rekomendasi,
+            'tanggal_disimpan' => $laporan->tanggal_disimpan?->toIso8601String(),
+        ] : null;
+
         return Inertia::render('eo/events/Show', [
             'event' => $data,
         ]);

@@ -18,6 +18,7 @@ import { api, ApiError } from '@/lib/api';
 import DaftarSuratIzinEo from '@/components/event/DaftarSuratIzinEo.vue';
 import DaftarDokumenKesepakatanEo from '@/components/event/DaftarDokumenKesepakatanEo.vue';
 import FormKajianAkademisi from '@/components/event/FormKajianAkademisi.vue';
+import FormLaporanEvaluasi from '@/components/event/FormLaporanEvaluasi.vue';
 import RiwayatDiskusiEo from '@/components/event/RiwayatDiskusiEo.vue';
 
 const props = defineProps<{
@@ -61,6 +62,14 @@ const props = defineProps<{
             jenis: 'materi_promosi';
             diunggah_pada: string | null;
         }[];
+        laporan_evaluasi?: {
+            id: number;
+            ringkasan: string;
+            evaluasi: string;
+            kendala: string | null;
+            rekomendasi: string | null;
+            tanggal_disimpan: string | null;
+        } | null;
     };
 }>();
 
@@ -875,6 +884,11 @@ async function unggahMateriPromosi(): Promise<void> {
                 :event-id="event.id"
                 :dapat-unggah="false"
                 :dokumen-kajian="event.kajian_akademisi ?? []"
+            />
+            <FormLaporanEvaluasi
+                :event-id="event.id"
+                :event-ditutup="event.status === 'ditutup'"
+                :laporan-awal="event.laporan_evaluasi ?? null"
             />
 
             <!-- Informasi publik yang tampil di halaman detail pengunjung -->
