@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\V1\Admin\EventController as AdminEventController;
+use App\Http\Controllers\Api\V1\Admin\LaporanAktivitasController as AdminLaporanAktivitasController;
 use App\Http\Controllers\Api\V1\Admin\PengajuanController as AdminPengajuanController;
 use App\Http\Controllers\Api\V1\Akademisi\DokumenKajianController;
 use App\Http\Controllers\Api\V1\Auth\ForgotPasswordController;
@@ -400,6 +401,10 @@ Route::prefix('v1')->middleware('web')->group(function () {
                 });
             Route::get('admin/log-aktivitas', [\App\Http\Controllers\Api\V1\Admin\RiwayatAktivitasController::class, 'index'])
                 ->name('api.v1.admin.log-aktivitas.index');
+
+            // PBI-080: laporan aktivitas keseluruhan untuk Pengelola Platform.
+            Route::get('admin/laporan-aktivitas', [AdminLaporanAktivitasController::class, 'index'])
+                ->name('api.v1.admin.laporan-aktivitas.index');
         });
         // PBI-059: Akademisi mengunggah kajian pada event yang diikuti.
         Route::middleware('role:akademisi')

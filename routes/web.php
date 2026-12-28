@@ -3,6 +3,7 @@
 
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\EventController as AdminEventController;
+use App\Http\Controllers\Admin\LaporanAktivitasController as AdminLaporanAktivitasController;
 use App\Http\Controllers\Admin\PengajuanController;
 use App\Http\Controllers\Akademisi\DashboardController as AkademisiDashboardController;
 use App\Http\Controllers\Akademisi\EventController as AkademisiEventController;
@@ -118,6 +119,10 @@ Route::middleware(['auth', PreventBackHistory::class])->group(function () {
 
         Route::get('/riwayat', [\App\Http\Controllers\Admin\RiwayatAktivitasController::class, 'index'])
             ->name('riwayat.index');
+
+        // PBI-080: tinjauan laporan aktivitas keseluruhan untuk Pengelola Platform.
+        Route::get('/laporan', [AdminLaporanAktivitasController::class, 'index'])
+            ->name('laporan.index');
 
     });
 
