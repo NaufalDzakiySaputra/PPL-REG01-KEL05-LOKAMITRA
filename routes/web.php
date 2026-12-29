@@ -26,6 +26,7 @@ use App\Http\Controllers\Media\EventController as MediaEventController;
 use App\Http\Controllers\Mitra\TimelineController as MitraTimelineController;
 use App\Http\Controllers\Pemda\DashboardController as PemdaDashboardController;
 use App\Http\Controllers\Pemda\EventController as PemdaEventController;
+use App\Http\Controllers\Pemda\PencarianController as PemdaPencarianController;
 use App\Http\Controllers\Pengunjung\DashboardController as PengunjungDashboardController;
 use App\Http\Controllers\Pengunjung\EventPublikController;
 use App\Http\Controllers\Settings\RoleProfileController;
@@ -218,6 +219,9 @@ Route::middleware(['auth', PreventBackHistory::class])->group(function () {
     Route::prefix('pemda')->name('pemda.')->middleware('role:pemda')->group(function () {
         Route::get('/events', [PemdaEventController::class, 'index'])
             ->name('events.index');
+
+        Route::get('/pencarian', [PemdaPencarianController::class, 'index'])
+            ->name('pencarian.index');
 
         Route::get('/events/{event}', [PemdaEventController::class, 'show'])
             ->whereNumber('event')
