@@ -53,6 +53,7 @@ class RoleMenuService
     private const MODUL_VENDOR = [
         'events.index', 'kerja-sama.index', 'forum.index', 'chat.index', 'dokumen.index',
         'tugas.index', 'timeline.index', 'pengumuman.index', 'riwayat.index',
+        'pencarian.index',
     ];
 
     public function untuk(User $user): array
