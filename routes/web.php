@@ -33,6 +33,7 @@ use App\Http\Controllers\Settings\RoleProfileController;
 use App\Http\Controllers\Vendor\DashboardController as VendorDashboardController;
 use App\Http\Controllers\Vendor\EventController as VendorEventController;
 use App\Http\Controllers\Vendor\PartnershipController as VendorPartnershipController;
+use App\Http\Controllers\Vendor\PencarianController as VendorPencarianController;
 use App\Http\Middleware\PreventBackHistory;
 use Illuminate\Support\Facades\Route;
 use Laravel\Fortify\Http\Controllers\AuthenticatedSessionController as FortifyAuthenticatedSessionController;
@@ -194,8 +195,16 @@ Route::middleware(['auth', PreventBackHistory::class])->group(function () {
     // Informasi event publik untuk Vendor/UMKM (F-06 / PBI-039):
     // hanya event yang sudah dipublikasikan dan belum berakhir.
     Route::prefix('vendor')->name('vendor.')->middleware('role:vendor')->group(function () {
-        Route::get('/events', [VendorEventController::class, 'index'])
-            ->name('events.index');
+    Route::get('/events', [VendorEventController::class, 'index'])
+        ->name('events.index');
+
+    // Pencarian Event dan Tugas Vendor (F-15 / PBI-093).
+    Route::get('/pencarian', [VendorPencarianController::class, 'index'])
+        ->name('pencarian.index');
+
+    Route::get('/events/{event}', [VendorEventController::class, 'show'])
+        ->whereNumber('event')
+        ->name('events.show');
 
         Route::get('/events/{event}', [VendorEventController::class, 'show'])
             ->whereNumber('event')
