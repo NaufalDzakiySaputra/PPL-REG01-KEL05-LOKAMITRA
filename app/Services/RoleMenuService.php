@@ -44,6 +44,12 @@ class RoleMenuService
         'tugas.index', 'timeline.index', 'pengumuman.index', 'riwayat.index',
     ];
 
+    private const MODUL_PEMDA = [
+        'events.index', 'forum.index', 'chat.index', 'dokumen.index',
+        'tugas.index', 'timeline.index', 'pengumuman.index', 'riwayat.index',
+        'pencarian.index',
+    ];
+
     private const MODUL_VENDOR = [
         'events.index', 'kerja-sama.index', 'forum.index', 'chat.index', 'dokumen.index',
         'tugas.index', 'timeline.index', 'pengumuman.index', 'riwayat.index',
@@ -55,8 +61,9 @@ class RoleMenuService
             User::ROLE_ADMIN => $this->admin(),
             User::ROLE_EO => $this->peran($user, self::MODUL_EO, true),
             User::ROLE_VENDOR => $this->peran($user, self::MODUL_VENDOR, true),
-            User::ROLE_PEMDA, User::ROLE_KOMUNITAS,
-            User::ROLE_AKADEMISI, User::ROLE_MEDIA => $this->peran($user, self::MODUL_MITRA, true),
+            User::ROLE_PEMDA => $this->peran($user, self::MODUL_PEMDA, true),
+            User::ROLE_KOMUNITAS, User::ROLE_AKADEMISI,
+            User::ROLE_MEDIA => $this->peran($user, self::MODUL_MITRA, true),
             default => ['panel' => null, 'tema' => 'terang', 'peranLabel' => '', 'items' => []],
         };
     }
