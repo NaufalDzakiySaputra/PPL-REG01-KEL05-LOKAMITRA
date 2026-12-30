@@ -4,6 +4,7 @@ import { ref } from 'vue';
 import { api, ApiError } from '@/lib/api';
 import DetailEvent from '@/components/event/DetailEvent.vue';
 import FormDokumenKesepakatanVendor from '@/components/event/FormDokumenKesepakatanVendor.vue';
+import RiwayatKerjaSamaVendor from '@/components/event/RiwayatKerjaSamaVendor.vue';
 import type { DetailEventData } from '@/types/event';
 
 type ButirDokumenKesepakatan = {
@@ -26,6 +27,7 @@ const props = defineProps<{
         dapat_unggah_kesepakatan: boolean;
         dokumen_kesepakatan: ButirDokumenKesepakatan[];
         tugas_vendor: ButirTugasVendor[];
+        punya_riwayat: boolean;
     };
 }>();
 
@@ -195,6 +197,10 @@ defineOptions({
                     </div>
                 </div>
             </div>
+        </div>
+
+        <div v-if="event.punya_riwayat" class="px-4 pb-6 md:px-6">
+            <RiwayatKerjaSamaVendor :event-id="event.id" />
         </div>
     </div>
 </template>
