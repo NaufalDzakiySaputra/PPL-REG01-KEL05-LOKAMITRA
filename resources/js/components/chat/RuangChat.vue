@@ -90,7 +90,7 @@ onMounted(() => {
 
     // Listen WebSocket jika Laravel Echo tersedia
     if (window.Echo) {
-        window.Echo.channel(channelName).listen(
+        window.Echo.private(channelName).listen(
             '.pesan.dikirim',
             (data: { pesan: PesanChat }) => {
                 daftarPesan.value.push(data.pesan);
@@ -102,7 +102,7 @@ onMounted(() => {
 
 onUnmounted(() => {
     if (window.Echo) {
-        window.Echo.leaveChannel(channelName);
+        window.Echo.leave(channelName);
     }
 });
 </script>

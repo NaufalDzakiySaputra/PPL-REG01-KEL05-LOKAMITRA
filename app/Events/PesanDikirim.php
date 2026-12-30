@@ -3,6 +3,8 @@
 namespace App\Events;
 
 use App\Models\PesanChat;
+use App\Http\Resources\PesanChatResource;
+use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Broadcasting\Channel;
 use Illuminate\Broadcasting\InteractsWithSockets;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
@@ -28,9 +30,7 @@ class PesanDikirim implements ShouldBroadcast
      */
     public function broadcastOn(): array
     {
-        return [
-            new Channel('ruang.'.$this->pesan->grup_chat_id),
-        ];
+        return [new PrivateChannel('ruang.'.$this->pesan->grup_chat_id)];
     }
 
     /**
@@ -49,13 +49,7 @@ class PesanDikirim implements ShouldBroadcast
     public function broadcastWith(): array
     {
         return [
-            'pesan' => [
-                'id' => $this->pesan->pesan_chat_id,
-                'isi_pesan' => $this->pesan->isi_pesan,
-                'akun_id' => $this->pesan->pengirim_akun_id,
-                'nama' => $this->pesan->pengirim->nama,
-                'created_at' => $this->pesan->waktu_kirim->toDateTimeString(),
-            ],
+            'pesan' => (new PesanChatResource($this->pesan->loadMissing('pengirim')))->resolve(),
         ];
     }
 }

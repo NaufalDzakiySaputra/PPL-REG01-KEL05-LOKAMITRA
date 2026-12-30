@@ -7,6 +7,7 @@ use App\Models\Event;
 use App\Models\GrupChat;
 use App\Models\KeanggotaanEvent;
 use App\Models\User;
+use App\Models\PermintaanKerjaSama;
 use Illuminate\Database\Eloquent\Collection;
 
 /**
@@ -37,16 +38,26 @@ class ChatAksesService
         User::ROLE_MEDIA,
     ];
 
-    /**
-     * Sementara false: alur pendaftaran peserta event belum tersedia di web,
-     * sehingga mitra tidak akan pernah punya keanggotaan "diterima".
-     * Kembalikan ke true setelah pendaftaran event dibuat.
-     *
-     * Keputusan ini dipertahankan pada PBI-050, PBI-052 (Pemerintah Daerah),
-     * PBI-053 (Komunitas Lokal), PBI-054 (Akademisi), dan PBI-055 (Media)
-     * yang memakai group chat event yang sama.
-     */
-    private const WAJIB_ANGGOTA_EVENT = false;
+    /** Event yang chat-nya boleh diikuti akun ini (di luar kepemilikan EO). */
+    private function eventIdsDiizinkan(User $user): array
+    {
+        $ids = KeanggotaanEvent::query()
+            ->where('akun_id', $user->id)
+            ->where('status_keanggotaan', KeanggotaanEvent::STATUS_DITERIMA)
+            ->pluck('event_id')
+            ->all();
+
+        // Peran selain Vendor belum punya halaman terima/tolak.
+        if ($this->adalahMitra($user) && $user->role !== User::ROLE_VENDOR) {
+            $ids = array_merge($ids, PermintaanKerjaSama::query()
+                ->where('stakeholder_akun_id', $user->id)
+                ->where('status', PermintaanKerjaSama::STATUS_MENUNGGU)
+                ->pluck('event_id')
+                ->all());
+        }
+
+        return $ids;
+    }
 
     public function bolehMengakses(User $user, GrupChat $grup): bool
     {
@@ -59,16 +70,7 @@ class ChatAksesService
         if ($this->adalahPemilikEvent($user, $event)) {
             return true;
         }
-
-        if (! self::WAJIB_ANGGOTA_EVENT && $this->adalahMitra($user)) {
-            return true;
-        }
-
-        return KeanggotaanEvent::query()
-            ->where('event_id', $event->event_id)
-            ->where('akun_id', $user->id)
-            ->where('status_keanggotaan', KeanggotaanEvent::STATUS_DITERIMA)
-            ->exists();
+        return in_array($event->event_id, $this->eventIdsDiizinkan($user));
     }
 
     /**
@@ -159,25 +161,9 @@ class ChatAksesService
      */
     public function ruangUntuk(User $user): Collection
     {
-        // Sementara: mitra melihat semua ruang karena pendaftaran event belum ada.
-        if (! self::WAJIB_ANGGOTA_EVENT && $this->adalahMitra($user)) {
-            return GrupChat::query()
-                ->whereHas('event', fn ($query) => $query->whereIn('status_event', self::STATUS_BISA_DIBACA))
-                ->with([
-                    'event',
-                    'pesan' => fn ($pesan) => $pesan->latest('waktu_kirim'),
-                ])
-                ->latest('tanggal_dibuat')
-                ->get();
-        }
-
         $eoIds = Eo::query()->where('akun_id', $user->id)->pluck('eo_id')->all();
 
-        $eventIds = KeanggotaanEvent::query()
-            ->where('akun_id', $user->id)
-            ->where('status_keanggotaan', KeanggotaanEvent::STATUS_DITERIMA)
-            ->pluck('event_id')
-            ->all();
+        $eventIds = $this->eventIdsDiizinkan($user);
 
         if ($eoIds !== []) {
             $eventIds = array_merge(

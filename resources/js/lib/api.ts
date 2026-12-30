@@ -124,6 +124,12 @@ async function request<T>(
         headers[csrf.name] = csrf.value;
     }
 
+    const socketId = window.Echo?.socketId();
+
+    if (socketId) {
+        headers['X-Socket-ID'] = socketId;
+    }
+
     const options: RequestInit = {
         method,
         credentials: 'same-origin',
