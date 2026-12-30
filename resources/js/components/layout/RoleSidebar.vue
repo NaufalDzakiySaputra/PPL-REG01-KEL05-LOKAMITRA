@@ -60,17 +60,6 @@ const { getInitials } = useInitials();
                     />
                     {{ item.label }}
                 </Link>
-                <span
-                    v-else
-                    class="flex cursor-not-allowed items-center gap-3 rounded-lg px-3 py-2 text-sm text-neutral-400 dark:text-neutral-500"
-                    title="Segera tersedia"
-                >
-                    <component
-                        :is="menuIcons[item.ikon]"
-                        class="size-4 shrink-0"
-                    />
-                    {{ item.label }}
-                </span>
             </template>
         </nav>
 

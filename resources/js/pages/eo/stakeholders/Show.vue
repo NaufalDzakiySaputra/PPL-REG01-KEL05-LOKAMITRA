@@ -12,6 +12,7 @@ import { api, ApiError } from '@/lib/api';
 
 type Stakeholder = {
     id: number;
+    type: string;
     nama: string;
     nama_akun: string;
     kategori: string;
@@ -91,7 +92,11 @@ async function kirimPermintaan() {
     }
 }
 
-onMounted(ambilEvent);
+onMounted(() => {
+    if (props.stakeholder.type === 'vendor') {
+        void ambilEvent();
+    }
+});
 
 defineOptions({
     layout: {
@@ -268,6 +273,7 @@ defineOptions({
 
         <!-- Form pengajuan kerja sama -->
         <section
+            v-if="stakeholder.type === 'vendor'"
             class="rounded-2xl border border-neutral-200 bg-white p-6 shadow-sm dark:border-border dark:bg-card"
         >
             <div class="mb-5">
