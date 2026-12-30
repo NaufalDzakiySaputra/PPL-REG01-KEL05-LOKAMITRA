@@ -80,7 +80,6 @@ class RoleMenuService
                 $this->item('Dashboard Admin', 'dashboard', 'admin.dashboard'),
                 $this->item('Verifikasi dan Arsip', 'verifikasi', 'admin.pengajuan.index'),
                 $this->item('Daftar Event', 'event', 'admin.events.index'),
-                $this->item('Kelola Stakeholder', 'stakeholder', 'admin.stakeholder.index'),
                 $this->item('Laporan Aktivitas', 'laporan', 'admin.laporan.index'),
                 $this->item('Riwayat Aktivitas', 'riwayat', 'admin.riwayat.index'),
                 $this->item('Pencarian', 'search', 'admin.pencarian.index'),
