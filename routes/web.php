@@ -4,10 +4,12 @@
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\EventController as AdminEventController;
 use App\Http\Controllers\Admin\LaporanAktivitasController as AdminLaporanAktivitasController;
+use App\Http\Controllers\Admin\PencarianController as AdminPencarianController;
 use App\Http\Controllers\Admin\PengajuanController;
 use App\Http\Controllers\Admin\RiwayatAktivitasController;
 use App\Http\Controllers\Akademisi\DashboardController as AkademisiDashboardController;
 use App\Http\Controllers\Akademisi\EventController as AkademisiEventController;
+use App\Http\Controllers\Akademisi\PencarianController as AkademisiPencarianController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Chat\HalamanChatController;
 use App\Http\Controllers\DashboardController;
@@ -22,8 +24,10 @@ use App\Http\Controllers\Eo\TugasController as EoTugasController;
 use App\Http\Controllers\Forum\HalamanForumController;
 use App\Http\Controllers\Komunitas\DashboardController as KomunitasDashboardController;
 use App\Http\Controllers\Komunitas\EventController as KomunitasEventController;
+use App\Http\Controllers\Komunitas\PencarianController as KomunitasPencarianController;
 use App\Http\Controllers\Media\DashboardController as MediaDashboardController;
 use App\Http\Controllers\Media\EventController as MediaEventController;
+use App\Http\Controllers\Media\PencarianController as MediaPencarianController;
 use App\Http\Controllers\Mitra\TimelineController as MitraTimelineController;
 use App\Http\Controllers\Pemda\DashboardController as PemdaDashboardController;
 use App\Http\Controllers\Pemda\EventController as PemdaEventController;
@@ -123,6 +127,10 @@ Route::middleware(['auth', PreventBackHistory::class])->group(function () {
 
         Route::get('/riwayat', [RiwayatAktivitasController::class, 'index'])
             ->name('riwayat.index');
+
+        // PBI-091: Pencarian data event dan aktivitas untuk Pengelola Platform.
+        Route::get('/pencarian', [AdminPencarianController::class, 'index'])
+            ->name('pencarian.index');
 
         // PBI-080: tinjauan laporan aktivitas keseluruhan untuk Pengelola Platform.
         Route::get('/laporan', [AdminLaporanAktivitasController::class, 'index'])
@@ -256,6 +264,10 @@ Route::middleware(['auth', PreventBackHistory::class])->group(function () {
             ->whereNumber('event')
             ->name('events.show');
 
+        // PBI-094: Pencarian informasi event, jadwal, dan tugas Komunitas Lokal.
+        Route::get('/pencarian', [KomunitasPencarianController::class, 'index'])
+            ->name('pencarian.index');
+
         // Timeline & Kalender: jadwal dan tenggat event yang diikuti (F-11 / PBI-069)
         Route::get('/timeline', [MitraTimelineController::class, 'index'])
             ->name('timeline.index');
@@ -274,6 +286,10 @@ Route::middleware(['auth', PreventBackHistory::class])->group(function () {
         Route::get('/events/{event}', [AkademisiEventController::class, 'show'])
             ->whereNumber('event')
             ->name('events.show');
+
+        // PBI-095: Pencarian dokumen dan informasi kegiatan Akademisi.
+        Route::get('/pencarian', [AkademisiPencarianController::class, 'index'])
+            ->name('pencarian.index');
 
         // Timeline & Kalender: jadwal kegiatan dan tenggat tugas (F-11 / PBI-073)
         Route::get('/timeline', [MitraTimelineController::class, 'index'])
@@ -297,6 +313,10 @@ Route::middleware(['auth', PreventBackHistory::class])->group(function () {
         Route::get('/events/{event}', [MediaEventController::class, 'show'])
             ->whereNumber('event')
             ->name('events.show');
+
+        // PBI-096: Pencarian informasi event dan materi publikasi Media.
+        Route::get('/pencarian', [MediaPencarianController::class, 'index'])
+            ->name('pencarian.index');
 
         // Timeline & Kalender: jadwal dan rundown pelaksanaan event (F-11 / PBI-074)
         Route::get('/timeline', [MitraTimelineController::class, 'index'])

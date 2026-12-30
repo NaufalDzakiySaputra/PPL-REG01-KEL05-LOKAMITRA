@@ -2,7 +2,9 @@
 
 namespace App\Support;
 
+use Carbon\Carbon;
 use Carbon\CarbonInterface;
+use DateTimeInterface;
 
 /**
  * Format tanggal bahasa Indonesia untuk tampilan dashboard.
@@ -10,6 +12,31 @@ use Carbon\CarbonInterface;
  */
 class FormatTanggal
 {
+    // Nilai atribut tanggal model bisa berupa objek tanggal atau string mentah.
+    public static function tanggal(mixed $nilai): ?string
+    {
+        return self::parse($nilai)?->toDateString();
+    }
+
+    // Format ISO-8601 untuk kebutuhan API/Inertia.
+    public static function iso(mixed $nilai): ?string
+    {
+        return self::parse($nilai)?->toIso8601String();
+    }
+
+    private static function parse(mixed $nilai): ?Carbon
+    {
+        if ($nilai instanceof DateTimeInterface) {
+            return Carbon::instance($nilai);
+        }
+
+        if (is_string($nilai) && trim($nilai) !== '') {
+            return Carbon::parse($nilai);
+        }
+
+        return null;
+    }
+
     // Contoh: ['hari' => '05', 'bulan' => 'NOV'] untuk lencana tanggal.
     public static function lencana(CarbonInterface $tanggal): array
     {

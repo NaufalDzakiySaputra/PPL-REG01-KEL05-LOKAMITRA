@@ -42,6 +42,7 @@ class RoleMenuService
     private const MODUL_MITRA = [
         'events.index', 'forum.index', 'chat.index', 'dokumen.index',
         'tugas.index', 'timeline.index', 'pengumuman.index', 'riwayat.index',
+        'pencarian.index',
     ];
 
     private const MODUL_PEMDA = [
@@ -82,6 +83,7 @@ class RoleMenuService
                 $this->item('Kelola Stakeholder', 'stakeholder', 'admin.stakeholder.index'),
                 $this->item('Laporan Aktivitas', 'laporan', 'admin.laporan.index'),
                 $this->item('Riwayat Aktivitas', 'riwayat', 'admin.riwayat.index'),
+                $this->item('Pencarian', 'search', 'admin.pencarian.index'),
             ],
         ];
     }
