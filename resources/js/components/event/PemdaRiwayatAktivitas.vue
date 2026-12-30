@@ -72,7 +72,9 @@ onMounted(() => {
 
 <template>
     <section class="rounded-xl border bg-card p-5 shadow-sm">
-        <div class="mb-5 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <div
+            class="mb-5 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between"
+        >
             <div>
                 <div class="flex items-center gap-2">
                     <History class="h-5 w-5 text-primary" />
@@ -137,9 +139,7 @@ onMounted(() => {
         >
             <FileText class="mx-auto mb-3 h-8 w-8 text-muted-foreground" />
 
-            <p class="font-medium">
-                Belum ada riwayat aktivitas perizinan
-            </p>
+            <p class="font-medium">Belum ada riwayat aktivitas perizinan</p>
 
             <p class="mt-1 text-sm text-muted-foreground">
                 Aktivitas pengajuan dan pemrosesan izin akan muncul di sini.

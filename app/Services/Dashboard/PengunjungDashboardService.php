@@ -29,7 +29,6 @@ class PengunjungDashboardService
         $kota = (string) ($masukan['kota'] ?? '');
         $urut = ($masukan['urut'] ?? 'terdekat') === 'terbaru' ? 'terbaru' : 'terdekat';
 
-        
         $query = Event::query()
             ->where(function ($eventQuery) use ($akunId) {
                 $eventQuery->tersediaUmum();

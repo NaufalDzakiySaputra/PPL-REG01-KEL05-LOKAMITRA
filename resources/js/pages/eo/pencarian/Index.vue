@@ -1,4 +1,3 @@
-
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
@@ -41,10 +40,11 @@ const props = defineProps<{
 
 const kataKunci = ref(props.q);
 
-const totalHasil = computed(() =>
-    props.hasil.dokumen.length +
-    props.hasil.tugas.length +
-    props.hasil.pesan.length
+const totalHasil = computed(
+    () =>
+        props.hasil.dokumen.length +
+        props.hasil.tugas.length +
+        props.hasil.pesan.length,
 );
 
 function formatTanggal(tanggal: string | null): string {
@@ -85,19 +85,17 @@ function labelStatus(status: string): string {
     <div class="min-h-screen bg-gray-50 p-4 md:p-6">
         <div class="mx-auto max-w-6xl space-y-6">
             <div>
-                <p class="text-sm font-medium text-[#17564C]">
-                    EO / Pencarian
-                </p>
-                <h1 class="mt-2 text-2xl font-bold text-gray-800">
-                    Pencarian
-                </h1>
+                <p class="text-sm font-medium text-[#17564C]">EO / Pencarian</p>
+                <h1 class="mt-2 text-2xl font-bold text-gray-800">Pencarian</h1>
                 <p class="mt-1 text-sm text-gray-500">
-                    Cari dokumen, tugas, dan riwayat pesan dari event
-                    yang dapat kamu akses.
+                    Cari dokumen, tugas, dan riwayat pesan dari event yang dapat
+                    kamu akses.
                 </p>
             </div>
 
-            <div class="rounded-xl border border-gray-100 bg-white p-5 shadow-sm">
+            <div
+                class="rounded-xl border border-gray-100 bg-white p-5 shadow-sm"
+            >
                 <form
                     action="/eo/pencarian"
                     method="GET"
@@ -108,7 +106,7 @@ function labelStatus(status: string): string {
                         type="search"
                         name="q"
                         placeholder="Masukkan kata kunci pencarian..."
-                        class="min-w-0 flex-1 rounded-lg border border-gray-300 px-4 py-3 text-sm outline-none transition focus:border-[#17564C] focus:ring-2 focus:ring-[#17564C]/20"
+                        class="min-w-0 flex-1 rounded-lg border border-gray-300 px-4 py-3 text-sm transition outline-none focus:border-[#17564C] focus:ring-2 focus:ring-[#17564C]/20"
                     />
 
                     <button
@@ -123,9 +121,7 @@ function labelStatus(status: string): string {
             <template v-if="q">
                 <div class="text-sm text-gray-600">
                     Menampilkan hasil untuk
-                    <span class="font-semibold text-gray-800">
-                        "{{ q }}"
-                    </span>
+                    <span class="font-semibold text-gray-800"> "{{ q }}" </span>
                     <span class="ml-1 text-gray-400">
                         ({{ totalHasil }} hasil)
                     </span>
@@ -146,17 +142,22 @@ function labelStatus(status: string): string {
 
                 <template v-else>
                     <!-- Dokumen -->
-                    <section class="rounded-xl border border-gray-100 bg-white p-5 shadow-sm">
+                    <section
+                        class="rounded-xl border border-gray-100 bg-white p-5 shadow-sm"
+                    >
                         <div class="mb-4 flex items-center justify-between">
-                            <h2 class="font-bold text-gray-800">
-                                Dokumen
-                            </h2>
-                            <span class="rounded-full bg-[#17564C]/10 px-3 py-1 text-xs font-semibold text-[#17564C]">
+                            <h2 class="font-bold text-gray-800">Dokumen</h2>
+                            <span
+                                class="rounded-full bg-[#17564C]/10 px-3 py-1 text-xs font-semibold text-[#17564C]"
+                            >
                                 {{ hasil.dokumen.length }} hasil
                             </span>
                         </div>
 
-                        <div v-if="hasil.dokumen.length" class="divide-y divide-gray-100">
+                        <div
+                            v-if="hasil.dokumen.length"
+                            class="divide-y divide-gray-100"
+                        >
                             <div
                                 v-for="dokumen in hasil.dokumen"
                                 :key="dokumen.id"
@@ -198,17 +199,22 @@ function labelStatus(status: string): string {
                     </section>
 
                     <!-- Tugas -->
-                    <section class="rounded-xl border border-gray-100 bg-white p-5 shadow-sm">
+                    <section
+                        class="rounded-xl border border-gray-100 bg-white p-5 shadow-sm"
+                    >
                         <div class="mb-4 flex items-center justify-between">
-                            <h2 class="font-bold text-gray-800">
-                                Tugas
-                            </h2>
-                            <span class="rounded-full bg-[#17564C]/10 px-3 py-1 text-xs font-semibold text-[#17564C]">
+                            <h2 class="font-bold text-gray-800">Tugas</h2>
+                            <span
+                                class="rounded-full bg-[#17564C]/10 px-3 py-1 text-xs font-semibold text-[#17564C]"
+                            >
                                 {{ hasil.tugas.length }} hasil
                             </span>
                         </div>
 
-                        <div v-if="hasil.tugas.length" class="divide-y divide-gray-100">
+                        <div
+                            v-if="hasil.tugas.length"
+                            class="divide-y divide-gray-100"
+                        >
                             <div
                                 v-for="tugas in hasil.tugas"
                                 :key="tugas.id"
@@ -222,12 +228,15 @@ function labelStatus(status: string): string {
                                     <span class="mx-1">•</span>
                                     Penerima: {{ tugas.penerima ?? '-' }}
                                 </p>
-                                <div class="mt-2 flex flex-wrap gap-3 text-xs text-gray-500">
+                                <div
+                                    class="mt-2 flex flex-wrap gap-3 text-xs text-gray-500"
+                                >
                                     <span>
                                         Status: {{ labelStatus(tugas.status) }}
                                     </span>
                                     <span>
-                                        Deadline: {{ formatTanggal(tugas.deadline) }}
+                                        Deadline:
+                                        {{ formatTanggal(tugas.deadline) }}
                                     </span>
                                 </div>
                             </div>
@@ -239,23 +248,32 @@ function labelStatus(status: string): string {
                     </section>
 
                     <!-- Riwayat Pesan -->
-                    <section class="rounded-xl border border-gray-100 bg-white p-5 shadow-sm">
+                    <section
+                        class="rounded-xl border border-gray-100 bg-white p-5 shadow-sm"
+                    >
                         <div class="mb-4 flex items-center justify-between">
                             <h2 class="font-bold text-gray-800">
                                 Riwayat Pesan
                             </h2>
-                            <span class="rounded-full bg-[#17564C]/10 px-3 py-1 text-xs font-semibold text-[#17564C]">
+                            <span
+                                class="rounded-full bg-[#17564C]/10 px-3 py-1 text-xs font-semibold text-[#17564C]"
+                            >
                                 {{ hasil.pesan.length }} hasil
                             </span>
                         </div>
 
-                        <div v-if="hasil.pesan.length" class="divide-y divide-gray-100">
+                        <div
+                            v-if="hasil.pesan.length"
+                            class="divide-y divide-gray-100"
+                        >
                             <div
                                 v-for="pesan in hasil.pesan"
                                 :key="pesan.id"
                                 class="py-4"
                             >
-                                <p class="whitespace-pre-wrap break-words text-sm text-gray-800">
+                                <p
+                                    class="text-sm break-words whitespace-pre-wrap text-gray-800"
+                                >
                                     {{ pesan.isi }}
                                 </p>
                                 <p class="mt-2 text-xs text-gray-500">
@@ -287,8 +305,8 @@ function labelStatus(status: string): string {
                     Mulai pencarian
                 </h2>
                 <p class="mt-1 text-sm text-gray-500">
-                    Masukkan kata kunci untuk mencari dokumen, tugas,
-                    atau riwayat pesan.
+                    Masukkan kata kunci untuk mencari dokumen, tugas, atau
+                    riwayat pesan.
                 </p>
             </div>
         </div>

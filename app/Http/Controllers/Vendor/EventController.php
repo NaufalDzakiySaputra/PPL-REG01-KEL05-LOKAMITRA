@@ -58,17 +58,17 @@ class EventController extends Controller
 
         $data = $katalog->detailEvent($event);
         $tugasVendor = $event->tugas()
-        ->where('penerima_akun_id', $vendor->id)
-        ->orderBy('tanggal_deadline')
-        ->get()
-        ->map(fn (Tugas $tugas) => [
-            'id' => $tugas->tugas_id,
-            'judul' => $tugas->judul,
-            'deskripsi' => $tugas->deskripsi,
-            'deadline' => $tugas->tanggal_deadline?->toIso8601String(),
-            'status_tugas' => $tugas->status_tugas,
-        ])
-        ->all();
+            ->where('penerima_akun_id', $vendor->id)
+            ->orderBy('tanggal_deadline')
+            ->get()
+            ->map(fn (Tugas $tugas) => [
+                'id' => $tugas->tugas_id,
+                'judul' => $tugas->judul,
+                'deskripsi' => $tugas->deskripsi,
+                'deadline' => $tugas->tanggal_deadline?->toIso8601String(),
+                'status_tugas' => $tugas->status_tugas,
+            ])
+            ->all();
 
         // Vendor hanya dapat mengunggah jika kerja sama sudah diterima.
         $dapatUnggah = $akses->vendorSudahDisepakati(

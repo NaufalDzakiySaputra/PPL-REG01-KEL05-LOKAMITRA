@@ -21,7 +21,7 @@ class PencarianController extends Controller
         $tugas = collect();
 
         if ($kataKunci !== '') {
-            $cari = '%' . $kataKunci . '%';
+            $cari = '%'.$kataKunci.'%';
 
             // Event publik yang belum berakhir atau event yang
             // keanggotaannya sudah diterima oleh Vendor.

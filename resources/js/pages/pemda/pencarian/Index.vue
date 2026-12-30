@@ -1,4 +1,3 @@
-
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3';
 import { computed } from 'vue';
@@ -45,16 +44,12 @@ function formatTanggal(tanggal: string | null): string {
 }
 
 function labelJenis(jenis: string): string {
-    return jenis === 'permohonan_izin'
-        ? 'Permohonan Izin'
-        : 'Surat Izin';
+    return jenis === 'permohonan_izin' ? 'Permohonan Izin' : 'Surat Izin';
 }
 
 defineOptions({
     layout: {
-        breadcrumbs: [
-            { title: 'Pencarian', href: '/pemda/pencarian' },
-        ],
+        breadcrumbs: [{ title: 'Pencarian', href: '/pemda/pencarian' }],
     },
 });
 </script>
@@ -68,7 +63,8 @@ defineOptions({
                 Pencarian Dokumen dan Informasi Event
             </h1>
             <p class="mt-1 text-sm text-gray-600">
-                Temukan dokumen perizinan dan informasi event berdasarkan kata kunci.
+                Temukan dokumen perizinan dan informasi event berdasarkan kata
+                kunci.
             </p>
         </div>
 
@@ -82,7 +78,7 @@ defineOptions({
                 name="q"
                 :value="q"
                 placeholder="Cari nama dokumen, event, lokasi, atau kategori..."
-                class="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm focus:border-[#17564C] focus:outline-none focus:ring-1 focus:ring-[#17564C]"
+                class="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm focus:border-[#17564C] focus:ring-1 focus:ring-[#17564C] focus:outline-none"
             />
 
             <button
@@ -94,8 +90,10 @@ defineOptions({
         </form>
 
         <div v-if="q" class="text-sm text-gray-600">
-            Ditemukan <strong>{{ totalHasil }}</strong> hasil untuk
-            "<strong>{{ q }}</strong>".
+            Ditemukan <strong>{{ totalHasil }}</strong> hasil untuk "<strong>{{
+                q
+            }}</strong
+            >".
         </div>
 
         <div
@@ -104,7 +102,8 @@ defineOptions({
         >
             <h2 class="font-semibold text-gray-800">Mulai pencarian</h2>
             <p class="mt-2 text-sm text-gray-500">
-                Masukkan kata kunci untuk mencari dokumen perizinan atau informasi event.
+                Masukkan kata kunci untuk mencari dokumen perizinan atau
+                informasi event.
             </p>
         </div>
 
@@ -132,7 +131,9 @@ defineOptions({
                         </h3>
                         <p class="mt-1 text-sm text-gray-600">
                             {{ labelJenis(dokumen.jenis) }}
-                            <span v-if="dokumen.event"> · {{ dokumen.event }}</span>
+                            <span v-if="dokumen.event">
+                                · {{ dokumen.event }}</span
+                            >
                         </p>
                         <p class="mt-1 text-xs text-gray-500">
                             Diunggah: {{ formatTanggal(dokumen.tanggal) }}

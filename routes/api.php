@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\V1\Admin\EventController as AdminEventController;
 use App\Http\Controllers\Api\V1\Admin\LaporanAktivitasController as AdminLaporanAktivitasController;
 use App\Http\Controllers\Api\V1\Admin\PengajuanController as AdminPengajuanController;
 use App\Http\Controllers\Api\V1\Akademisi\DokumenKajianController;
+use App\Http\Controllers\Api\V1\Akademisi\RiwayatController;
 use App\Http\Controllers\Api\V1\Auth\ForgotPasswordController;
 use App\Http\Controllers\Api\V1\Auth\LoginController;
 use App\Http\Controllers\Api\V1\Auth\LogoutController;
@@ -24,6 +25,8 @@ use App\Http\Controllers\Api\V1\Forum\PesanController;
 use App\Http\Controllers\Api\V1\Forum\TopikController;
 use App\Http\Controllers\Api\V1\Media\MateriPromosiController;
 use App\Http\Controllers\Api\V1\PasswordController;
+use App\Http\Controllers\Api\V1\Pemda\RiwayatAktivitasController;
+use App\Http\Controllers\Api\V1\Pengunjung\GabungEventController;
 use App\Http\Controllers\Api\V1\ProfileController;
 use App\Http\Controllers\Api\V1\Publik\EventController as EventPublikController;
 use App\Http\Controllers\Api\V1\RoleProfileController;
@@ -190,7 +193,7 @@ Route::prefix('v1')->middleware('web')->group(function () {
 
             Route::get('/events/options', [EventOptionController::class, 'index'])
                 ->name('events.options');
-            
+
             Route::get('/events/{event}/anggota', [TugasController::class, 'anggota'])
                 ->whereNumber('event')
                 ->name('events.anggota');
@@ -293,21 +296,21 @@ Route::prefix('v1')->middleware('web')->group(function () {
             ->group(function () {
                 Route::get(
                     '/riwayat-aktivitas',
-                    [\App\Http\Controllers\Api\V1\Pemda\RiwayatAktivitasController::class, 'index']
+                    [RiwayatAktivitasController::class, 'index']
                 )->name('riwayat-aktivitas.index');
-            
+
                 Route::post(
                     '/events/{event}/surat-izin',
                     [PemdaEventController::class, 'storeSuratIzin']
                 )
                     ->whereNumber('event')
                     ->name('events.surat-izin.store');
-            Route::patch(
-            '/tugas/{tugas}/status',
-            [\App\Http\Controllers\Api\V1\Pemda\TugasController::class, 'updateStatus']
-        )
-            ->whereNumber('tugas')
-            ->name('tugas.status.update');
+                Route::patch(
+                    '/tugas/{tugas}/status',
+                    [App\Http\Controllers\Api\V1\Pemda\TugasController::class, 'updateStatus']
+                )
+                    ->whereNumber('tugas')
+                    ->name('tugas.status.update');
             });
 
         // Ajakan kerja sama untuk vendor (F-08 / PBI-051): lihat ajakan masuk
@@ -322,7 +325,7 @@ Route::prefix('v1')->middleware('web')->group(function () {
                 Route::patch('/partnership-requests/{permintaan}/keputusan', [VendorPartnershipRequestController::class, 'keputusan'])
                     ->whereNumber('permintaan')
                     ->name('partnership-requests.keputusan');
-                
+
                 Route::patch('/tugas/{tugas}/status', [VendorTugasController::class, 'updateStatus'])
                     ->whereNumber('tugas')
                     ->name('tugas.status.update');
@@ -405,7 +408,7 @@ Route::prefix('v1')->middleware('web')->group(function () {
                         ->whereNumber('event')
                         ->name('archive');
                 });
-            Route::get('admin/log-aktivitas', [\App\Http\Controllers\Api\V1\Admin\RiwayatAktivitasController::class, 'index'])
+            Route::get('admin/log-aktivitas', [App\Http\Controllers\Api\V1\Admin\RiwayatAktivitasController::class, 'index'])
                 ->name('api.v1.admin.log-aktivitas.index');
 
             // PBI-080: laporan aktivitas keseluruhan untuk Pengelola Platform.
@@ -418,21 +421,21 @@ Route::prefix('v1')->middleware('web')->group(function () {
             ->name('api.v1.akademisi.')
             ->group(function () {
                 // PBI-066: Akademisi memperbarui progres tugas pendampingan.
-        Route::patch(
-            '/tugas/{tugas}/status',
-            [\App\Http\Controllers\Api\V1\Akademisi\TugasController::class, 'updateStatus']
-        )
-            ->whereNumber('tugas')
-            ->name('tugas.status.update');
+                Route::patch(
+                    '/tugas/{tugas}/status',
+                    [App\Http\Controllers\Api\V1\Akademisi\TugasController::class, 'updateStatus']
+                )
+                    ->whereNumber('tugas')
+                    ->name('tugas.status.update');
                 Route::post(
                     '/events/{event}/dokumen-kajian',
                     [DokumenKajianController::class, 'store']
                 )
                     ->whereNumber('event')
                     ->name('events.dokumen-kajian.store');
-                Route::get('/riwayat', [\App\Http\Controllers\Api\V1\Akademisi\RiwayatController::class, 'index'])
+                Route::get('/riwayat', [RiwayatController::class, 'index'])
                     ->name('riwayat.index');
-            });  
+            });
 
         // EO dan stakeholder yang memiliki akses event dapat mengunduh kajian.
         Route::middleware('role:eo,vendor,pemda,komunitas,akademisi,media')
@@ -442,7 +445,7 @@ Route::prefix('v1')->middleware('web')->group(function () {
             )
             ->whereNumber(['event', 'dokumen'])
             ->name('api.v1.events.dokumen-kajian.download');
-        
+
         // PBI-085: riwayat diskusi dan tugas Komunitas Lokal.
         Route::middleware('role:komunitas')
             ->prefix('komunitas')
@@ -450,7 +453,7 @@ Route::prefix('v1')->middleware('web')->group(function () {
             ->group(function () {
                 Route::get(
                     '/events/{event}/riwayat',
-                    [\App\Http\Controllers\Api\V1\Komunitas\RiwayatController::class, 'index']
+                    [App\Http\Controllers\Api\V1\Komunitas\RiwayatController::class, 'index']
                 )
                     ->whereNumber('event')
                     ->name('events.riwayat');
@@ -458,7 +461,7 @@ Route::prefix('v1')->middleware('web')->group(function () {
                 // PBI-065: Komunitas Lokal memperbarui progres tugas.
                 Route::patch(
                     '/tugas/{tugas}/status',
-                    [\App\Http\Controllers\Api\V1\Komunitas\TugasController::class, 'updateStatus']
+                    [App\Http\Controllers\Api\V1\Komunitas\TugasController::class, 'updateStatus']
                 )
                     ->whereNumber('tugas')
                     ->name('tugas.status.update');
@@ -468,7 +471,7 @@ Route::prefix('v1')->middleware('web')->group(function () {
         Route::middleware('role:pengunjung')
             ->post(
                 '/pengunjung/events/{event}/bergabung',
-                [\App\Http\Controllers\Api\V1\Pengunjung\GabungEventController::class, 'store']
+                [GabungEventController::class, 'store']
             )
             ->whereNumber('event')
             ->name('api.v1.pengunjung.events.bergabung');
@@ -478,13 +481,13 @@ Route::prefix('v1')->middleware('web')->group(function () {
             ->prefix('media')
             ->name('api.v1.media.')
             ->group(function () {
-        // PBI-067: Media memperbarui progres tugas publikasi.
-        Route::patch(
-            '/tugas/{tugas}/status',
-            [\App\Http\Controllers\Api\V1\Media\TugasController::class, 'updateStatus']
-        )
-            ->whereNumber('tugas')
-            ->name('tugas.status.update');
+                // PBI-067: Media memperbarui progres tugas publikasi.
+                Route::patch(
+                    '/tugas/{tugas}/status',
+                    [App\Http\Controllers\Api\V1\Media\TugasController::class, 'updateStatus']
+                )
+                    ->whereNumber('tugas')
+                    ->name('tugas.status.update');
                 Route::get(
                     '/events/{event}/materi-promosi/{dokumen}/download',
                     [MateriPromosiController::class, 'download']
@@ -493,7 +496,7 @@ Route::prefix('v1')->middleware('web')->group(function () {
                     ->name('events.materi-promosi.download');
 
                 // PBI-087: riwayat materi publikasi dan koordinasi.
-                Route::get('/riwayat', [\App\Http\Controllers\Api\V1\Media\RiwayatController::class, 'index'])
+                Route::get('/riwayat', [App\Http\Controllers\Api\V1\Media\RiwayatController::class, 'index'])
                     ->name('riwayat.index');
             });
     });

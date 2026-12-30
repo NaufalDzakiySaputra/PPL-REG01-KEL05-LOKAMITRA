@@ -19,9 +19,7 @@ const props = defineProps<{
     dokumenKesepakatan: ButirDokumenKesepakatan[];
 }>();
 
-const daftarDokumen = ref([
-    ...props.dokumenKesepakatan,
-]);
+const daftarDokumen = ref([...props.dokumenKesepakatan]);
 
 const namaDokumen = ref('');
 const berkas = ref<File | null>(null);
@@ -80,10 +78,7 @@ async function unggahDokumen(): Promise<void> {
         const hasil = await api.post<{
             message: string;
             data: ButirDokumenKesepakatan;
-        }>(
-            `/api/v1/vendor/events/${props.eventId}/dokumen-kesepakatan`,
-            data,
-        );
+        }>(`/api/v1/vendor/events/${props.eventId}/dokumen-kesepakatan`, data);
 
         daftarDokumen.value.unshift(hasil.data);
 
@@ -116,8 +111,8 @@ async function unggahDokumen(): Promise<void> {
         <template v-if="dapatUnggah">
             <p class="mb-4 text-sm text-neutral-600 dark:text-muted-foreground">
                 Unggah dokumen kesepakatan setelah kerja sama dengan EO
-                disetujui. Dokumen akan tersimpan pada event terkait dan
-                dapat diakses oleh EO pemilik event.
+                disetujui. Dokumen akan tersimpan pada event terkait dan dapat
+                diakses oleh EO pemilik event.
             </p>
 
             <form
@@ -193,9 +188,7 @@ async function unggahDokumen(): Promise<void> {
             </form>
 
             <div class="mt-6 border-t pt-5">
-                <h3 class="font-semibold">
-                    Dokumen yang telah diunggah
-                </h3>
+                <h3 class="font-semibold">Dokumen yang telah diunggah</h3>
 
                 <ul
                     v-if="daftarDokumen.length > 0"
@@ -249,13 +242,11 @@ async function unggahDokumen(): Promise<void> {
             class="rounded-lg border border-dashed p-5 text-center"
             data-test="belum-disepakati"
         >
-            <p class="text-sm font-semibold">
-                Kerja sama belum disepakati.
-            </p>
+            <p class="text-sm font-semibold">Kerja sama belum disepakati.</p>
 
             <p class="mt-1 text-xs text-neutral-500">
-                Formulir unggah dokumen kesepakatan akan tersedia setelah
-                Vendor menerima ajakan kerja sama dari EO.
+                Formulir unggah dokumen kesepakatan akan tersedia setelah Vendor
+                menerima ajakan kerja sama dari EO.
             </p>
         </div>
     </DashCard>

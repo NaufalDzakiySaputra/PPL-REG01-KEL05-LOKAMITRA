@@ -2,9 +2,9 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Builder;
 
 class KeanggotaanEvent extends Model
 {
@@ -44,6 +44,7 @@ class KeanggotaanEvent extends Model
     {
         return $this->belongsTo(User::class, 'akun_id');
     }
+
     public function scopeStakeholder(Builder $query): void
     {
         $query->whereHas('akun', fn ($akun) => $akun->where('role', '!=', User::ROLE_PENGUNJUNG));

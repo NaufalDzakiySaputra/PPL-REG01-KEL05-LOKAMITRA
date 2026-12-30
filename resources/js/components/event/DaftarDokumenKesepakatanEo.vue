@@ -29,8 +29,8 @@ function formatTanggal(iso: string | null): string {
 <template>
     <DashCard judul="Dokumen Kesepakatan Vendor">
         <p class="mb-4 text-sm text-neutral-600 dark:text-muted-foreground">
-            Dokumen kesepakatan yang diunggah oleh Vendor/UMKM
-            dengan kerja sama yang telah diterima pada event ini.
+            Dokumen kesepakatan yang diunggah oleh Vendor/UMKM dengan kerja sama
+            yang telah diterima pada event ini.
         </p>
 
         <ul

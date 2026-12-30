@@ -52,7 +52,9 @@ function gantiEvent(peristiwa: Event): void {
             </div>
 
             <div v-if="events.length > 1" class="w-full sm:w-72">
-                <label class="text-xs font-medium" for="pilih-event">Event</label>
+                <label class="text-xs font-medium" for="pilih-event"
+                    >Event</label
+                >
                 <select
                     id="pilih-event"
                     :value="event?.id"
@@ -60,7 +62,11 @@ function gantiEvent(peristiwa: Event): void {
                     data-test="pilih-event"
                     @change="gantiEvent"
                 >
-                    <option v-for="item in events" :key="item.id" :value="item.id">
+                    <option
+                        v-for="item in events"
+                        :key="item.id"
+                        :value="item.id"
+                    >
                         {{ item.nama }} ({{ item.periode }})
                     </option>
                 </select>
@@ -71,7 +77,8 @@ function gantiEvent(peristiwa: Event): void {
             <div class="py-6 text-center" data-test="belum-ikut-event">
                 <p class="font-semibold">Anda belum mengikuti event.</p>
                 <p class="mt-1 text-sm text-neutral-500">
-                    Jadwal dan tenggat akan tampil setelah Anda menjadi anggota sebuah event.
+                    Jadwal dan tenggat akan tampil setelah Anda menjadi anggota
+                    sebuah event.
                 </p>
                 <Button v-if="alamatEvent" as-child class="mt-4">
                     <Link :href="alamatEvent">Lihat daftar event</Link>
@@ -85,14 +92,23 @@ function gantiEvent(peristiwa: Event): void {
                     <div>
                         <p class="font-bold">{{ event.nama }}</p>
                         <p class="text-sm text-neutral-500">
-                            {{ event.periode }}<template v-if="event.lokasi"> · {{ event.lokasi }}</template>
+                            {{ event.periode
+                            }}<template v-if="event.lokasi">
+                                · {{ event.lokasi }}</template
+                            >
                         </p>
                     </div>
                     <div class="flex gap-2 text-xs font-semibold">
-                        <span class="rounded-full bg-emerald-100 px-3 py-1 text-emerald-800" data-test="jumlah-agenda">
+                        <span
+                            class="rounded-full bg-emerald-100 px-3 py-1 text-emerald-800"
+                            data-test="jumlah-agenda"
+                        >
                             {{ ringkasan.agenda }} agenda
                         </span>
-                        <span class="rounded-full bg-rose-100 px-3 py-1 text-rose-800" data-test="jumlah-tenggat">
+                        <span
+                            class="rounded-full bg-rose-100 px-3 py-1 text-rose-800"
+                            data-test="jumlah-tenggat"
+                        >
                             {{ ringkasan.tenggat }} tenggat
                         </span>
                     </div>

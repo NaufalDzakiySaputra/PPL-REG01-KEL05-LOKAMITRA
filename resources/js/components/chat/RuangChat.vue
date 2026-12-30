@@ -105,7 +105,6 @@ onUnmounted(() => {
         window.Echo.leaveChannel(channelName);
     }
 });
-
 </script>
 
 <template>

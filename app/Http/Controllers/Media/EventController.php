@@ -85,7 +85,7 @@ class EventController extends Controller
                 ->all()
             : [];
 
-                // PBI-067: Mengambil tugas publikasi yang diberikan kepada Media.
+        // PBI-067: Mengambil tugas publikasi yang diberikan kepada Media.
         $media = $request->user();
 
         $tugasMedia = $event->tugas()

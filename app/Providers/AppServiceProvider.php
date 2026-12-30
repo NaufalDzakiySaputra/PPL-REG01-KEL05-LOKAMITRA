@@ -2,6 +2,13 @@
 
 namespace App\Providers;
 
+use App\Models\DokumenEvent;
+use App\Models\Forum;
+use App\Models\LampiranForum;
+use App\Models\PermintaanKerjaSama;
+use App\Models\PesanForum;
+use App\Models\Tugas;
+use App\Observers\PencatatAktivitasObserver;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
@@ -25,15 +32,15 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureDefaults();
         foreach ([
-        \App\Models\Forum::class,
-        \App\Models\PesanForum::class,
-        \App\Models\LampiranForum::class,
-        \App\Models\DokumenEvent::class,
-        \App\Models\PermintaanKerjaSama::class,
-        \App\Models\Tugas::class,
-    ] as $model) {
-        $model::observe(\App\Observers\PencatatAktivitasObserver::class);
-    }
+            Forum::class,
+            PesanForum::class,
+            LampiranForum::class,
+            DokumenEvent::class,
+            PermintaanKerjaSama::class,
+            Tugas::class,
+        ] as $model) {
+            $model::observe(PencatatAktivitasObserver::class);
+        }
     }
 
     /**

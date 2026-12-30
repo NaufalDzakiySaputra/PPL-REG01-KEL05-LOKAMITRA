@@ -20,7 +20,7 @@ class PencarianController extends Controller
         $events = collect();
 
         if ($kataKunci !== '') {
-            $cari = '%' . $kataKunci . '%';
+            $cari = '%'.$kataKunci.'%';
 
             // Hanya event yang keanggotaannya telah diterima.
             $eventIds = KeanggotaanEvent::query()
