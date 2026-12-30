@@ -18,7 +18,7 @@ class MenuPerRoleTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page
                 ->where('menu.panel', 'PANEL ADMIN')
                 ->where('menu.tema', 'terang')
-                ->has('menu.items', 6)
+                ->has('menu.items', 7)
                 ->where('menu.items.0.label', 'Dashboard Admin')
                 ->where('menu.items.0.href', '/admin/dashboard')
                 ->where('menu.items.1.href', '/admin/pengajuan'));

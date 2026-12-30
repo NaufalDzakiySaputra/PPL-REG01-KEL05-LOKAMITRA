@@ -9,6 +9,7 @@ import {
     Megaphone,
     MessageCircle,
     MessageSquare,
+    Search,
     ShieldCheck,
     SquareCheckBig,
     UserRound,
@@ -31,5 +32,6 @@ export const menuIcons: Record<string, LucideIcon> = {
     pengumuman: Megaphone,
     laporan: ChartColumn,
     riwayat: Activity,
+    search: Search,
     profil: UserRound,
 };
