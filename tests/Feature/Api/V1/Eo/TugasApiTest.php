@@ -60,99 +60,102 @@ class TugasApiTest extends TestCase
 
         return $vendor;
     }
-public function test_eo_berhasil_membuat_tugas_untuk_stakeholder_event(): void
-{
-    [$user, $eo] = $this->eoAktif();
-    $event = $this->buatEvent($eo);
-    $vendor = $this->vendorDiterima($event);
 
-    $this->actingAs($user)
-        ->postJson('/api/v1/eo/tugas', [
+    public function test_eo_berhasil_membuat_tugas_untuk_stakeholder_event(): void
+    {
+        [$user, $eo] = $this->eoAktif();
+        $event = $this->buatEvent($eo);
+        $vendor = $this->vendorDiterima($event);
+
+        $this->actingAs($user)
+            ->postJson('/api/v1/eo/tugas', [
+                'event_id' => $event->event_id,
+                'penerima_akun_id' => $vendor->id,
+                'judul' => 'Menyiapkan konsumsi acara',
+                'deskripsi' => 'Menyiapkan konsumsi untuk panitia.',
+                'tanggal_deadline' => now()->addDays(3)->toDateTimeString(),
+            ])
+            ->assertCreated()
+            ->assertJsonPath('message', 'Tugas berhasil dibuat.')
+            ->assertJsonPath('data.judul', 'Menyiapkan konsumsi acara')
+            ->assertJsonPath('data.event.nama', 'Festival Budaya')
+            ->assertJsonPath('data.penerima.id', $vendor->id)
+            ->assertJsonPath('data.status', Tugas::STATUS_BELUM);
+
+        $this->assertDatabaseHas('tugas', [
             'event_id' => $event->event_id,
             'penerima_akun_id' => $vendor->id,
             'judul' => 'Menyiapkan konsumsi acara',
-            'deskripsi' => 'Menyiapkan konsumsi untuk panitia.',
-            'tanggal_deadline' => now()->addDays(3)->toDateTimeString(),
-        ])
-        ->assertCreated()
-        ->assertJsonPath('message', 'Tugas berhasil dibuat.')
-        ->assertJsonPath('data.judul', 'Menyiapkan konsumsi acara')
-        ->assertJsonPath('data.event.nama', 'Festival Budaya')
-        ->assertJsonPath('data.penerima.id', $vendor->id)
-        ->assertJsonPath('data.status', Tugas::STATUS_BELUM);
+            'status_tugas' => Tugas::STATUS_BELUM,
+        ]);
+    }
 
-    $this->assertDatabaseHas('tugas', [
-        'event_id' => $event->event_id,
-        'penerima_akun_id' => $vendor->id,
-        'judul' => 'Menyiapkan konsumsi acara',
-        'status_tugas' => Tugas::STATUS_BELUM,
-    ]);
-}
-public function test_eo_hanya_melihat_tugas_dari_event_miliknya(): void
-{
-    [$user, $eo] = $this->eoAktif();
-    [, $eoLain] = $this->eoAktif();
+    public function test_eo_hanya_melihat_tugas_dari_event_miliknya(): void
+    {
+        [$user, $eo] = $this->eoAktif();
+        [, $eoLain] = $this->eoAktif();
 
-    $eventSaya = $this->buatEvent($eo, 'Festival Saya');
-    $eventLain = $this->buatEvent($eoLain, 'Festival EO Lain');
+        $eventSaya = $this->buatEvent($eo, 'Festival Saya');
+        $eventLain = $this->buatEvent($eoLain, 'Festival EO Lain');
 
-    $vendorSaya = $this->vendorDiterima($eventSaya);
-    $vendorLain = $this->vendorDiterima($eventLain);
+        $vendorSaya = $this->vendorDiterima($eventSaya);
+        $vendorLain = $this->vendorDiterima($eventLain);
 
-    Tugas::create([
-        'event_id' => $eventSaya->event_id,
-        'penerima_akun_id' => $vendorSaya->id,
-        'judul' => 'Tugas milik saya',
-        'tanggal_deadline' => now()->addDays(3),
-        'status_tugas' => Tugas::STATUS_BELUM,
-    ]);
+        Tugas::create([
+            'event_id' => $eventSaya->event_id,
+            'penerima_akun_id' => $vendorSaya->id,
+            'judul' => 'Tugas milik saya',
+            'tanggal_deadline' => now()->addDays(3),
+            'status_tugas' => Tugas::STATUS_BELUM,
+        ]);
 
-    Tugas::create([
-        'event_id' => $eventLain->event_id,
-        'penerima_akun_id' => $vendorLain->id,
-        'judul' => 'Tugas milik EO lain',
-        'tanggal_deadline' => now()->addDays(3),
-        'status_tugas' => Tugas::STATUS_BELUM,
-    ]);
+        Tugas::create([
+            'event_id' => $eventLain->event_id,
+            'penerima_akun_id' => $vendorLain->id,
+            'judul' => 'Tugas milik EO lain',
+            'tanggal_deadline' => now()->addDays(3),
+            'status_tugas' => Tugas::STATUS_BELUM,
+        ]);
 
-    $this->actingAs($user)
-        ->getJson('/api/v1/eo/tugas')
-        ->assertOk()
-        ->assertJsonCount(1, 'data.data')
-        ->assertJsonPath('data.data.0.judul', 'Tugas milik saya')
-        ->assertJsonMissing(['judul' => 'Tugas milik EO lain']);
-}
-public function test_eo_tidak_bisa_memberikan_tugas_kepada_anggota_yang_belum_diterima(): void
-{
-    [$user, $eo] = $this->eoAktif();
-    $event = $this->buatEvent($eo);
+        $this->actingAs($user)
+            ->getJson('/api/v1/eo/tugas')
+            ->assertOk()
+            ->assertJsonCount(1, 'data.data')
+            ->assertJsonPath('data.data.0.judul', 'Tugas milik saya')
+            ->assertJsonMissing(['judul' => 'Tugas milik EO lain']);
+    }
 
-    $vendor = User::factory()->vendor()->create();
+    public function test_eo_tidak_bisa_memberikan_tugas_kepada_anggota_yang_belum_diterima(): void
+    {
+        [$user, $eo] = $this->eoAktif();
+        $event = $this->buatEvent($eo);
 
-    VendorUmkm::create([
-        'akun_id' => $vendor->id,
-        'nama_usaha' => 'Katering Bu Sari',
-        'nama_pemilik' => 'Sari',
-        'status_verifikasi' => VendorUmkm::STATUS_DISETUJUI,
-    ]);
+        $vendor = User::factory()->vendor()->create();
 
-    KeanggotaanEvent::create([
-        'event_id' => $event->event_id,
-        'akun_id' => $vendor->id,
-        'status_keanggotaan' => KeanggotaanEvent::STATUS_MENUNGGU,
-    ]);
+        VendorUmkm::create([
+            'akun_id' => $vendor->id,
+            'nama_usaha' => 'Katering Bu Sari',
+            'nama_pemilik' => 'Sari',
+            'status_verifikasi' => VendorUmkm::STATUS_DISETUJUI,
+        ]);
 
-    $this->actingAs($user)
-        ->postJson('/api/v1/eo/tugas', [
+        KeanggotaanEvent::create([
             'event_id' => $event->event_id,
-            'penerima_akun_id' => $vendor->id,
-            'judul' => 'Menyiapkan konsumsi acara',
-            'deskripsi' => 'Menyiapkan konsumsi untuk panitia.',
-            'tanggal_deadline' => now()->addDays(3)->toDateTimeString(),
-        ])
-        ->assertUnprocessable()
-        ->assertJsonValidationErrors('penerima_akun_id');
+            'akun_id' => $vendor->id,
+            'status_keanggotaan' => KeanggotaanEvent::STATUS_MENUNGGU,
+        ]);
 
-    $this->assertDatabaseCount('tugas', 0);
-}
+        $this->actingAs($user)
+            ->postJson('/api/v1/eo/tugas', [
+                'event_id' => $event->event_id,
+                'penerima_akun_id' => $vendor->id,
+                'judul' => 'Menyiapkan konsumsi acara',
+                'deskripsi' => 'Menyiapkan konsumsi untuk panitia.',
+                'tanggal_deadline' => now()->addDays(3)->toDateTimeString(),
+            ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('penerima_akun_id');
+
+        $this->assertDatabaseCount('tugas', 0);
+    }
 }

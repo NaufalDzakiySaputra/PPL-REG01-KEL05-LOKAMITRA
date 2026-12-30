@@ -86,7 +86,9 @@ export function kunciItem(item: ItemJadwal): string {
 
 // Teks waktu di atas judul: jam agenda, atau "Tenggat 16:00" untuk tugas.
 export function labelWaktuItem(item: ItemJadwal): string {
-    return item.jenis === 'tenggat' ? `Tenggat ${jamDari(item.mulai)}` : labelJam(item);
+    return item.jenis === 'tenggat'
+        ? `Tenggat ${jamDari(item.mulai)}`
+        : labelJam(item);
 }
 
 // "08:00 - 09:00", atau "08:00" bila tidak ada waktu selesai.
@@ -100,7 +102,9 @@ export function labelJam(item: ItemJadwal): string {
         : `${jamDari(item.mulai)} - ${labelTanggalPendek(kunciTanggal(item.selesai))} ${jamDari(item.selesai)}`;
 }
 
-export function kelompokkanPerTanggal(items: ItemJadwal[]): Map<string, ItemJadwal[]> {
+export function kelompokkanPerTanggal(
+    items: ItemJadwal[],
+): Map<string, ItemJadwal[]> {
     const peta = new Map<string, ItemJadwal[]>();
     const urut = [...items].sort((a, b) => a.mulai.localeCompare(b.mulai));
 

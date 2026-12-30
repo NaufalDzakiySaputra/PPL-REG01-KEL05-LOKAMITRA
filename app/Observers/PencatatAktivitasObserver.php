@@ -48,7 +48,7 @@ class PencatatAktivitasObserver
                 'dokumen_diperbarui', "Memperbarui dokumen \"{$model->nama_dokumen}\"."
             );
         }
-                if ($model instanceof Tugas && $model->wasChanged('status_tugas')) {
+        if ($model instanceof Tugas && $model->wasChanged('status_tugas')) {
             $status = str_replace('_', ' ', $model->status_tugas);
 
             $this->catat(

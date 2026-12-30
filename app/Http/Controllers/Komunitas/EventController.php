@@ -4,10 +4,10 @@ namespace App\Http\Controllers\Komunitas;
 
 use App\Http\Controllers\Controller;
 use App\Models\Event;
+use App\Models\KeanggotaanEvent;
 use App\Models\Tugas;
 use App\Services\Dashboard\PengunjungDashboardService;
 use App\Services\ForumAksesService;
-use App\Models\KeanggotaanEvent;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Inertia\Inertia;
@@ -38,47 +38,47 @@ class EventController extends Controller
     }
 
     // Detail event beserta jadwal kegiatan yang sudah dipublikasikan.
-    
+
     public function show(
-    Request $request,
-    Event $event,
-    PengunjungDashboardService $katalog,
-    ForumAksesService $akses
-): Response {
-    $tersediaUmum = $event->status_event === Event::STATUS_DIPUBLIKASIKAN
-        && $event->tanggal_selesai->endOfDay()->isFuture();
+        Request $request,
+        Event $event,
+        PengunjungDashboardService $katalog,
+        ForumAksesService $akses
+    ): Response {
+        $tersediaUmum = $event->status_event === Event::STATUS_DIPUBLIKASIKAN
+            && $event->tanggal_selesai->endOfDay()->isFuture();
 
-    abort_unless(
-        $tersediaUmum || $akses->bolehMengakses($request->user(), $event),
-        404,
-    );
+        abort_unless(
+            $tersediaUmum || $akses->bolehMengakses($request->user(), $event),
+            404,
+        );
 
-    $data = $katalog->detailEvent($event);
+        $data = $katalog->detailEvent($event);
 
-    // PBI-065: Mengambil tugas yang diberikan kepada Komunitas Lokal.
-    $komunitas = $request->user();
+        // PBI-065: Mengambil tugas yang diberikan kepada Komunitas Lokal.
+        $komunitas = $request->user();
 
-    $tugasKomunitas = $event->tugas()
-        ->where('penerima_akun_id', $komunitas->id)
-        ->orderBy('tanggal_deadline')
-        ->get()
-        ->map(fn (Tugas $tugas) => [
-            'id' => $tugas->tugas_id,
-            'judul' => $tugas->judul,
-            'deskripsi' => $tugas->deskripsi,
-            'deadline' => $tugas->tanggal_deadline?->toIso8601String(),
-            'status_tugas' => $tugas->status_tugas,
-        ])
-        ->all();
+        $tugasKomunitas = $event->tugas()
+            ->where('penerima_akun_id', $komunitas->id)
+            ->orderBy('tanggal_deadline')
+            ->get()
+            ->map(fn (Tugas $tugas) => [
+                'id' => $tugas->tugas_id,
+                'judul' => $tugas->judul,
+                'deskripsi' => $tugas->deskripsi,
+                'deadline' => $tugas->tanggal_deadline?->toIso8601String(),
+                'status_tugas' => $tugas->status_tugas,
+            ])
+            ->all();
 
-    $data['event']['tugas_komunitas'] = $tugasKomunitas;
+        $data['event']['tugas_komunitas'] = $tugasKomunitas;
 
-    $data['event']['punya_riwayat'] = KeanggotaanEvent::query()
-        ->where('event_id', $event->event_id)
-        ->where('akun_id', $komunitas->id)
-        ->where('status_keanggotaan', KeanggotaanEvent::STATUS_DITERIMA)
-        ->exists();
+        $data['event']['punya_riwayat'] = KeanggotaanEvent::query()
+            ->where('event_id', $event->event_id)
+            ->where('akun_id', $komunitas->id)
+            ->where('status_keanggotaan', KeanggotaanEvent::STATUS_DITERIMA)
+            ->exists();
 
-    return Inertia::render('komunitas/events/Show', $data);
-}
+        return Inertia::render('komunitas/events/Show', $data);
+    }
 }

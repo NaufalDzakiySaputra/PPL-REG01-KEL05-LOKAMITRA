@@ -191,7 +191,11 @@ async function hapusAgenda(): Promise<void> {
         toast.success(hasil.message);
         router.reload({ only: ['rundown'] });
     } catch (error) {
-        toast.error(error instanceof ApiError && error.message ? error.message : 'Gagal menghapus agenda.');
+        toast.error(
+            error instanceof ApiError && error.message
+                ? error.message
+                : 'Gagal menghapus agenda.',
+        );
     } finally {
         memprosesHapus.value = false;
     }
@@ -211,7 +215,9 @@ async function hapusAgenda(): Promise<void> {
             </div>
 
             <div v-if="events.length > 0" class="w-full sm:w-72">
-                <label class="text-xs font-medium" for="pilih-event">Event</label>
+                <label class="text-xs font-medium" for="pilih-event"
+                    >Event</label
+                >
                 <select
                     id="pilih-event"
                     :value="event?.id"
@@ -219,7 +225,11 @@ async function hapusAgenda(): Promise<void> {
                     data-test="pilih-event"
                     @change="gantiEvent"
                 >
-                    <option v-for="item in events" :key="item.id" :value="item.id">
+                    <option
+                        v-for="item in events"
+                        :key="item.id"
+                        :value="item.id"
+                    >
                         {{ item.nama }} ({{ item.periode }})
                     </option>
                 </select>
@@ -243,9 +253,13 @@ async function hapusAgenda(): Promise<void> {
                 <div class="flex flex-wrap items-center justify-between gap-3">
                     <div>
                         <p class="font-bold">{{ event.nama }}</p>
-                        <p class="text-sm text-neutral-500">{{ event.periode }}</p>
+                        <p class="text-sm text-neutral-500">
+                            {{ event.periode }}
+                        </p>
                     </div>
-                    <span class="rounded-full bg-neutral-100 px-3 py-1 text-xs font-semibold dark:bg-accent">
+                    <span
+                        class="rounded-full bg-neutral-100 px-3 py-1 text-xs font-semibold dark:bg-accent"
+                    >
                         {{ labelStatus[event.status] ?? event.status }}
                     </span>
                 </div>
@@ -293,9 +307,15 @@ async function hapusAgenda(): Promise<void> {
                     tidak dapat diubah.
                 </p>
 
-                <form v-else class="grid gap-3 sm:grid-cols-2" @submit.prevent="simpanRundown">
+                <form
+                    v-else
+                    class="grid gap-3 sm:grid-cols-2"
+                    @submit.prevent="simpanRundown"
+                >
                     <div class="space-y-1 sm:col-span-2">
-                        <label class="text-xs font-medium" for="rundown-judul">Judul aktivitas</label>
+                        <label class="text-xs font-medium" for="rundown-judul"
+                            >Judul aktivitas</label
+                        >
                         <input
                             id="rundown-judul"
                             v-model="form.judul_aktivitas"
@@ -308,7 +328,9 @@ async function hapusAgenda(): Promise<void> {
                     </div>
 
                     <div class="space-y-1">
-                        <label class="text-xs font-medium" for="rundown-mulai">Waktu mulai</label>
+                        <label class="text-xs font-medium" for="rundown-mulai"
+                            >Waktu mulai</label
+                        >
                         <input
                             id="rundown-mulai"
                             v-model="form.waktu_mulai"
@@ -322,7 +344,9 @@ async function hapusAgenda(): Promise<void> {
                     </div>
 
                     <div class="space-y-1">
-                        <label class="text-xs font-medium" for="rundown-selesai">Waktu selesai (opsional)</label>
+                        <label class="text-xs font-medium" for="rundown-selesai"
+                            >Waktu selesai (opsional)</label
+                        >
                         <input
                             id="rundown-selesai"
                             v-model="form.waktu_selesai"
@@ -336,7 +360,11 @@ async function hapusAgenda(): Promise<void> {
                     </div>
 
                     <div class="space-y-1 sm:col-span-2">
-                        <label class="text-xs font-medium" for="rundown-deskripsi">Deskripsi (opsional)</label>
+                        <label
+                            class="text-xs font-medium"
+                            for="rundown-deskripsi"
+                            >Deskripsi (opsional)</label
+                        >
                         <textarea
                             id="rundown-deskripsi"
                             v-model="form.deskripsi"
@@ -349,7 +377,11 @@ async function hapusAgenda(): Promise<void> {
                     </div>
 
                     <div class="sm:col-span-2">
-                        <Button type="submit" :disabled="memproses" data-test="simpan-rundown">
+                        <Button
+                            type="submit"
+                            :disabled="memproses"
+                            data-test="simpan-rundown"
+                        >
                             {{ memproses ? 'Menyimpan...' : 'Simpan rundown' }}
                         </Button>
                     </div>
@@ -361,13 +393,16 @@ async function hapusAgenda(): Promise<void> {
                 <DialogHeader>
                     <DialogTitle>Ubah agenda</DialogTitle>
                     <DialogDescription>
-                        Anggota event akan menerima pemberitahuan jika judul atau waktu agenda berubah.
+                        Anggota event akan menerima pemberitahuan jika judul
+                        atau waktu agenda berubah.
                     </DialogDescription>
                 </DialogHeader>
 
                 <form class="grid gap-3" @submit.prevent="simpanPerubahan">
                     <div class="space-y-1">
-                        <label class="text-xs font-medium" for="ubah-judul">Judul aktivitas</label>
+                        <label class="text-xs font-medium" for="ubah-judul"
+                            >Judul aktivitas</label
+                        >
                         <input
                             id="ubah-judul"
                             v-model="formUbah.judul_aktivitas"
@@ -381,7 +416,9 @@ async function hapusAgenda(): Promise<void> {
 
                     <div class="grid gap-3 sm:grid-cols-2">
                         <div class="space-y-1">
-                            <label class="text-xs font-medium" for="ubah-mulai">Waktu mulai</label>
+                            <label class="text-xs font-medium" for="ubah-mulai"
+                                >Waktu mulai</label
+                            >
                             <input
                                 id="ubah-mulai"
                                 v-model="formUbah.waktu_mulai"
@@ -394,7 +431,11 @@ async function hapusAgenda(): Promise<void> {
                             <InputError :message="galatUbah.waktu_mulai" />
                         </div>
                         <div class="space-y-1">
-                            <label class="text-xs font-medium" for="ubah-selesai">Waktu selesai (opsional)</label>
+                            <label
+                                class="text-xs font-medium"
+                                for="ubah-selesai"
+                                >Waktu selesai (opsional)</label
+                            >
                             <input
                                 id="ubah-selesai"
                                 v-model="formUbah.waktu_selesai"
@@ -409,7 +450,9 @@ async function hapusAgenda(): Promise<void> {
                     </div>
 
                     <div class="space-y-1">
-                        <label class="text-xs font-medium" for="ubah-deskripsi">Deskripsi (opsional)</label>
+                        <label class="text-xs font-medium" for="ubah-deskripsi"
+                            >Deskripsi (opsional)</label
+                        >
                         <textarea
                             id="ubah-deskripsi"
                             v-model="formUbah.deskripsi"
@@ -422,11 +465,24 @@ async function hapusAgenda(): Promise<void> {
                     </div>
 
                     <DialogFooter class="gap-2">
-                        <Button type="button" variant="secondary" :disabled="memprosesUbah" @click="dialogUbah = false">
+                        <Button
+                            type="button"
+                            variant="secondary"
+                            :disabled="memprosesUbah"
+                            @click="dialogUbah = false"
+                        >
                             Batal
                         </Button>
-                        <Button type="submit" :disabled="memprosesUbah" data-test="simpan-perubahan">
-                            {{ memprosesUbah ? 'Menyimpan...' : 'Simpan perubahan' }}
+                        <Button
+                            type="submit"
+                            :disabled="memprosesUbah"
+                            data-test="simpan-perubahan"
+                        >
+                            {{
+                                memprosesUbah
+                                    ? 'Menyimpan...'
+                                    : 'Simpan perubahan'
+                            }}
                         </Button>
                     </DialogFooter>
                 </form>
@@ -438,12 +494,18 @@ async function hapusAgenda(): Promise<void> {
                 <DialogHeader>
                     <DialogTitle>Hapus agenda ini?</DialogTitle>
                     <DialogDescription>
-                        Agenda <strong>{{ agendaDihapus?.judul }}</strong> akan dihapus dari timeline dan anggota
-                        event akan diberi tahu bahwa agenda dibatalkan.
+                        Agenda <strong>{{ agendaDihapus?.judul }}</strong> akan
+                        dihapus dari timeline dan anggota event akan diberi tahu
+                        bahwa agenda dibatalkan.
                     </DialogDescription>
                 </DialogHeader>
                 <DialogFooter class="gap-2">
-                    <Button type="button" variant="secondary" :disabled="memprosesHapus" @click="dialogHapus = false">
+                    <Button
+                        type="button"
+                        variant="secondary"
+                        :disabled="memprosesHapus"
+                        @click="dialogHapus = false"
+                    >
                         Batal
                     </Button>
                     <Button

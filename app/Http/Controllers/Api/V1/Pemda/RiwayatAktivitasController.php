@@ -92,8 +92,7 @@ class RiwayatAktivitasController extends Controller
             ->when(
                 $filter['q'] ?? null,
                 fn (Collection $items, string $q) => $items->filter(
-                    fn (array $item) =>
-                        str_contains(mb_strtolower($item['event'] ?? ''), mb_strtolower($q))
+                    fn (array $item) => str_contains(mb_strtolower($item['event'] ?? ''), mb_strtolower($q))
                         || str_contains(mb_strtolower($item['jenis']), mb_strtolower($q))
                         || str_contains(mb_strtolower($item['deskripsi'] ?? ''), mb_strtolower($q))
                 )

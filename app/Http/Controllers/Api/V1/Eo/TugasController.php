@@ -78,8 +78,7 @@ class TugasController extends Controller
                         foreach ($kategori as $role => $relation) {
                             $roleQuery->orWhere(function ($subQuery) use ($role, $relation) {
                                 $subQuery->where('role', $role)
-                                    ->whereHas($relation, fn ($profile) =>
-                                        $profile->where('status_verifikasi', 'disetujui')
+                                    ->whereHas($relation, fn ($profile) => $profile->where('status_verifikasi', 'disetujui')
                                     );
                             });
                         }
@@ -137,8 +136,7 @@ class TugasController extends Controller
                         foreach ($kategori as $role => $relation) {
                             $roleQuery->orWhere(function ($subQuery) use ($role, $relation) {
                                 $subQuery->where('role', $role)
-                                    ->whereHas($relation, fn ($profile) =>
-                                        $profile->where('status_verifikasi', 'disetujui')
+                                    ->whereHas($relation, fn ($profile) => $profile->where('status_verifikasi', 'disetujui')
                                     );
                             });
                         }

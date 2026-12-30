@@ -34,14 +34,18 @@ const props = defineProps<{
 const kataKunci = ref(props.q);
 
 const totalHasil = computed(
-    () => props.hasil.events.length + props.hasil.tugas.length
+    () => props.hasil.events.length + props.hasil.tugas.length,
 );
 
 const cari = () => {
-    router.get('/vendor/pencarian', { q: kataKunci.value }, {
-        preserveState: true,
-        preserveScroll: true,
-    });
+    router.get(
+        '/vendor/pencarian',
+        { q: kataKunci.value },
+        {
+            preserveState: true,
+            preserveScroll: true,
+        },
+    );
 };
 
 const formatTanggal = (tanggal: string | null) => {
@@ -71,9 +75,7 @@ const labelStatus = (status: string) => {
     <div class="min-h-screen bg-gray-50 px-4 py-6 sm:px-6 lg:px-8">
         <div class="mx-auto max-w-6xl space-y-6">
             <div>
-                <p class="text-sm text-gray-500">
-                    Dashboard / Pencarian
-                </p>
+                <p class="text-sm text-gray-500">Dashboard / Pencarian</p>
                 <h1 class="mt-2 text-2xl font-bold text-gray-900">
                     Pencarian Event dan Tugas
                 </h1>
@@ -185,7 +187,10 @@ const labelStatus = (status: string) => {
                             <div class="mt-4 space-y-1 text-sm text-gray-500">
                                 <p>Event: {{ tugas.event || '-' }}</p>
                                 <p>Status: {{ labelStatus(tugas.status) }}</p>
-                                <p>Deadline: {{ formatTanggal(tugas.deadline) }}</p>
+                                <p>
+                                    Deadline:
+                                    {{ formatTanggal(tugas.deadline) }}
+                                </p>
                             </div>
 
                             <a
@@ -210,12 +215,10 @@ const labelStatus = (status: string) => {
                 v-else
                 class="rounded-xl border border-dashed border-gray-300 bg-white px-6 py-12 text-center"
             >
-                <h2 class="font-semibold text-gray-800">
-                    Mulai Pencarian
-                </h2>
+                <h2 class="font-semibold text-gray-800">Mulai Pencarian</h2>
                 <p class="mt-2 text-sm text-gray-500">
-                    Masukkan kata kunci untuk mencari event dan tugas yang
-                    dapat Anda akses.
+                    Masukkan kata kunci untuk mencari event dan tugas yang dapat
+                    Anda akses.
                 </p>
             </div>
         </div>

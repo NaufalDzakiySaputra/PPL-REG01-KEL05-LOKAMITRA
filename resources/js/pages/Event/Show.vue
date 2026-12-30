@@ -67,9 +67,7 @@ async function bergabung(): Promise<void> {
     galat.value = '';
 
     try {
-        await api.post(
-            `/api/v1/pengunjung/events/${props.event.id}/bergabung`,
-        );
+        await api.post(`/api/v1/pengunjung/events/${props.event.id}/bergabung`);
         berhasil.value = true;
     } catch (error) {
         galat.value =

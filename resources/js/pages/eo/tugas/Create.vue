@@ -72,9 +72,7 @@ async function ambilAnggota(): Promise<void> {
     try {
         const response = await api.get<{
             data: AnggotaItem[];
-        }>(
-            `/api/v1/eo/events/${form.event_id}/anggota`,
-        );
+        }>(`/api/v1/eo/events/${form.event_id}/anggota`);
 
         anggota.value = response.data;
     } catch {
@@ -161,7 +159,11 @@ defineOptions({
                             :aria-invalid="Boolean(errors.event_id)"
                         >
                             <option value="" class="bg-white text-gray-900">
-                                {{ loadingEvent ? 'Memuat event...' : 'Pilih event' }}
+                                {{
+                                    loadingEvent
+                                        ? 'Memuat event...'
+                                        : 'Pilih event'
+                                }}
                             </option>
 
                             <option
@@ -215,7 +217,11 @@ defineOptions({
                         <InputError :message="errors.penerima_akun_id" />
 
                         <p
-                            v-if="form.event_id && !loadingAnggota && anggota.length === 0"
+                            v-if="
+                                form.event_id &&
+                                !loadingAnggota &&
+                                anggota.length === 0
+                            "
                             class="text-xs text-neutral-500"
                         >
                             Belum ada stakeholder yang memenuhi syarat sebagai

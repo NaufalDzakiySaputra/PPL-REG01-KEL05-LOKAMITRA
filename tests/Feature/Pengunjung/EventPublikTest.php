@@ -69,34 +69,33 @@ class EventPublikTest extends TestCase
                 ->where('events.data.0.nama', 'Event Uji Uji Publik'));
     }
 
-public function test_pencarian_event_publik_berdasarkan_kata_kunci(): void
-{
-    $cocok = $this->buatEvent(Event::STATUS_DIPUBLIKASIKAN);
-    $cocok->update(['nama_event' => 'Festival Musik Banyumas']);
+    public function test_pencarian_event_publik_berdasarkan_kata_kunci(): void
+    {
+        $cocok = $this->buatEvent(Event::STATUS_DIPUBLIKASIKAN);
+        $cocok->update(['nama_event' => 'Festival Musik Banyumas']);
 
-    $lain = $this->buatEvent(Event::STATUS_DIPUBLIKASIKAN);
-    $lain->update(['nama_event' => 'Pameran UMKM Purwokerto']);
+        $lain = $this->buatEvent(Event::STATUS_DIPUBLIKASIKAN);
+        $lain->update(['nama_event' => 'Pameran UMKM Purwokerto']);
 
-    $this->get(route('events.index', ['q' => 'Festival Musik']))
-        ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page
-            ->has('events.data', 1)
-            ->where('events.data.0.nama', 'Festival Musik Banyumas')
-            ->where('filter.q', 'Festival Musik'));
-}
+        $this->get(route('events.index', ['q' => 'Festival Musik']))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->has('events.data', 1)
+                ->where('events.data.0.nama', 'Festival Musik Banyumas')
+                ->where('filter.q', 'Festival Musik'));
+    }
 
-public function test_pencarian_event_publik_tanpa_hasil_menampilkan_daftar_kosong(): void
-{
-    $this->buatEvent(Event::STATUS_DIPUBLIKASIKAN);
+    public function test_pencarian_event_publik_tanpa_hasil_menampilkan_daftar_kosong(): void
+    {
+        $this->buatEvent(Event::STATUS_DIPUBLIKASIKAN);
 
-    $this->get(route('events.index', ['q' => 'Event Tidak Ditemukan']))
-        ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page
-            ->has('events.data', 0)
-            ->where('events.total', 0)
-            ->where('filter.q', 'Event Tidak Ditemukan'));
-}
-
+        $this->get(route('events.index', ['q' => 'Event Tidak Ditemukan']))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->has('events.data', 0)
+                ->where('events.total', 0)
+                ->where('filter.q', 'Event Tidak Ditemukan'));
+    }
 
     public function test_event_yang_sudah_lewat_tanggal_selesai_tidak_tampil(): void
     {

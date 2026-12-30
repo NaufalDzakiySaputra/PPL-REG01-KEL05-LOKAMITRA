@@ -5,16 +5,17 @@ use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\EventController as AdminEventController;
 use App\Http\Controllers\Admin\LaporanAktivitasController as AdminLaporanAktivitasController;
 use App\Http\Controllers\Admin\PengajuanController;
+use App\Http\Controllers\Admin\RiwayatAktivitasController;
 use App\Http\Controllers\Akademisi\DashboardController as AkademisiDashboardController;
 use App\Http\Controllers\Akademisi\EventController as AkademisiEventController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Chat\HalamanChatController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Eo\DashboardController as EoDashboardController;
-use App\Http\Controllers\Eo\PencarianController as EoPencarianController;
 use App\Http\Controllers\Eo\EventController as EoEventController;
 use App\Http\Controllers\Eo\LaporanEvaluasiController as EoLaporanEvaluasiController;
 use App\Http\Controllers\Eo\PartnershipController as EoPartnershipController;
+use App\Http\Controllers\Eo\PencarianController as EoPencarianController;
 use App\Http\Controllers\Eo\StakeholderController as EoStakeholderController;
 use App\Http\Controllers\Eo\TimelineController as EoTimelineController;
 use App\Http\Controllers\Eo\TugasController as EoTugasController;
@@ -120,7 +121,7 @@ Route::middleware(['auth', PreventBackHistory::class])->group(function () {
             ->whereNumber('event')
             ->name('events.archive');
 
-        Route::get('/riwayat', [\App\Http\Controllers\Admin\RiwayatAktivitasController::class, 'index'])
+        Route::get('/riwayat', [RiwayatAktivitasController::class, 'index'])
             ->name('riwayat.index');
 
         // PBI-080: tinjauan laporan aktivitas keseluruhan untuk Pengelola Platform.
@@ -195,16 +196,16 @@ Route::middleware(['auth', PreventBackHistory::class])->group(function () {
     // Informasi event publik untuk Vendor/UMKM (F-06 / PBI-039):
     // hanya event yang sudah dipublikasikan dan belum berakhir.
     Route::prefix('vendor')->name('vendor.')->middleware('role:vendor')->group(function () {
-    Route::get('/events', [VendorEventController::class, 'index'])
-        ->name('events.index');
+        Route::get('/events', [VendorEventController::class, 'index'])
+            ->name('events.index');
 
-    // Pencarian Event dan Tugas Vendor (F-15 / PBI-093).
-    Route::get('/pencarian', [VendorPencarianController::class, 'index'])
-        ->name('pencarian.index');
+        // Pencarian Event dan Tugas Vendor (F-15 / PBI-093).
+        Route::get('/pencarian', [VendorPencarianController::class, 'index'])
+            ->name('pencarian.index');
 
-    Route::get('/events/{event}', [VendorEventController::class, 'show'])
-        ->whereNumber('event')
-        ->name('events.show');
+        Route::get('/events/{event}', [VendorEventController::class, 'show'])
+            ->whereNumber('event')
+            ->name('events.show');
 
         Route::get('/events/{event}', [VendorEventController::class, 'show'])
             ->whereNumber('event')
@@ -236,7 +237,7 @@ Route::middleware(['auth', PreventBackHistory::class])->group(function () {
             ->whereNumber('event')
             ->name('events.show');
 
-        Route::get( '/events/{event}/dokumen-permohonan-izin/{dokumen}/download', [PemdaEventController::class, 'downloadPermohonanIzin'])
+        Route::get('/events/{event}/dokumen-permohonan-izin/{dokumen}/download', [PemdaEventController::class, 'downloadPermohonanIzin'])
             ->whereNumber(['event', 'dokumen'])
             ->name('events.dokumen-permohonan-izin');
     });

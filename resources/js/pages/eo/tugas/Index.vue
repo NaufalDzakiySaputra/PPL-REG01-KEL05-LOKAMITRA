@@ -83,7 +83,9 @@ defineOptions({
         <header class="flex flex-wrap items-center justify-between gap-3">
             <div>
                 <h1 class="text-2xl font-extrabold">Tugas Operasional</h1>
-                <p class="mt-1 text-sm text-neutral-600 dark:text-muted-foreground">
+                <p
+                    class="mt-1 text-sm text-neutral-600 dark:text-muted-foreground"
+                >
                     Kelola dan pantau tugas stakeholder pada event Anda.
                 </p>
             </div>
@@ -104,11 +106,17 @@ defineOptions({
                 </p>
             </div>
 
-            <div v-if="loading" class="py-10 text-center text-sm text-neutral-500">
+            <div
+                v-if="loading"
+                class="py-10 text-center text-sm text-neutral-500"
+            >
                 Memuat daftar tugas...
             </div>
 
-            <div v-else-if="error" class="py-10 text-center text-sm text-red-600">
+            <div
+                v-else-if="error"
+                class="py-10 text-center text-sm text-red-600"
+            >
                 {{ error }}
                 <button
                     type="button"
@@ -126,7 +134,8 @@ defineOptions({
                 <div class="text-4xl">📋</div>
                 <p class="font-semibold">Belum ada tugas</p>
                 <p class="text-sm text-neutral-500">
-                    Berikan tugas kepada stakeholder yang sudah diterima dalam event Anda.
+                    Berikan tugas kepada stakeholder yang sudah diterima dalam
+                    event Anda.
                 </p>
                 <Link
                     href="/eo/tugas/buat"
@@ -137,14 +146,26 @@ defineOptions({
             </div>
 
             <div v-else class="overflow-x-auto">
-                <table class="w-full min-w-[900px] table-fixed text-left text-sm">
+                <table
+                    class="w-full min-w-[900px] table-fixed text-left text-sm"
+                >
                     <thead>
                         <tr class="border-b text-xs text-neutral-500">
-                            <th class="w-[30%] px-3 py-3 font-semibold">Judul Tugas</th>
-                            <th class="w-[20%] px-3 py-3 font-semibold">Event</th>
-                            <th class="w-[18%] px-3 py-3 font-semibold">Penerima</th>
-                            <th class="w-[17%] px-3 py-3 font-semibold">Deadline</th>
-                            <th class="w-[15%] px-3 py-3 font-semibold">Status</th>
+                            <th class="w-[30%] px-3 py-3 font-semibold">
+                                Judul Tugas
+                            </th>
+                            <th class="w-[20%] px-3 py-3 font-semibold">
+                                Event
+                            </th>
+                            <th class="w-[18%] px-3 py-3 font-semibold">
+                                Penerima
+                            </th>
+                            <th class="w-[17%] px-3 py-3 font-semibold">
+                                Deadline
+                            </th>
+                            <th class="w-[15%] px-3 py-3 font-semibold">
+                                Status
+                            </th>
                         </tr>
                     </thead>
 
@@ -157,13 +178,19 @@ defineOptions({
                             <td class="px-3 py-4">
                                 <p class="font-semibold">{{ item.judul }}</p>
                                 <p class="mt-1 text-xs text-neutral-500">
-                                    {{ item.deskripsi || 'Tidak ada deskripsi' }}
+                                    {{
+                                        item.deskripsi || 'Tidak ada deskripsi'
+                                    }}
                                 </p>
                             </td>
                             <td class="px-3 py-4">{{ item.event.nama }}</td>
                             <td class="px-3 py-4">
-                                <p class="font-semibold">{{ item.penerima.nama }}</p>
-                                <p class="whitespace-nowrap text-xs text-neutral-500 capitalize">
+                                <p class="font-semibold">
+                                    {{ item.penerima.nama }}
+                                </p>
+                                <p
+                                    class="text-xs whitespace-nowrap text-neutral-500 capitalize"
+                                >
                                     {{ item.penerima.role }}
                                 </p>
                             </td>
@@ -171,7 +198,9 @@ defineOptions({
                                 {{ formatTanggal(item.tanggal_deadline) }}
                             </td>
                             <td class="px-3 py-4">
-                                <span class="rounded-full bg-neutral-100 px-3 py-1 text-xs font-medium capitalize text-neutral-700 dark:bg-white/10 dark:text-neutral-200">
+                                <span
+                                    class="rounded-full bg-neutral-100 px-3 py-1 text-xs font-medium text-neutral-700 capitalize dark:bg-white/10 dark:text-neutral-200"
+                                >
                                     {{ formatStatus(item.status) }}
                                 </span>
                             </td>

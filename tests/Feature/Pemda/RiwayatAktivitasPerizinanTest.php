@@ -6,7 +6,6 @@ use App\Models\DokumenEvent;
 use App\Models\Eo;
 use App\Models\Event;
 use App\Models\KeanggotaanEvent;
-use App\Models\RiwayatAktivitas;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;

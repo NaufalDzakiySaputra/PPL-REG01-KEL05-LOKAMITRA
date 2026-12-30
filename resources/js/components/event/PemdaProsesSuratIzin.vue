@@ -17,9 +17,7 @@ const props = defineProps<{
     suratIzinAwal: ButirSuratIzin[];
 }>();
 
-const suratIzin = ref<ButirSuratIzin[]>([
-    ...props.suratIzinAwal,
-]);
+const suratIzin = ref<ButirSuratIzin[]>([...props.suratIzinAwal]);
 
 const namaDokumen = ref('');
 const berkas = ref<File | null>(null);
@@ -70,10 +68,7 @@ async function unggahSuratIzin(): Promise<void> {
         const hasil = await api.post<{
             message: string;
             data: ButirSuratIzin;
-        }>(
-            `/api/v1/pemda/events/${props.eventId}/surat-izin`,
-            data,
-        );
+        }>(`/api/v1/pemda/events/${props.eventId}/surat-izin`, data);
 
         suratIzin.value.unshift(hasil.data);
 
@@ -88,9 +83,7 @@ async function unggahSuratIzin(): Promise<void> {
     } catch (error) {
         if (error instanceof ApiError) {
             galat.value = error.fieldErrors;
-            toast.error(
-                error.message || 'Gagal mengunggah surat izin.',
-            );
+            toast.error(error.message || 'Gagal mengunggah surat izin.');
         } else {
             toast.error('Gagal mengunggah surat izin.');
         }
@@ -103,9 +96,9 @@ async function unggahSuratIzin(): Promise<void> {
 <template>
     <DashCard judul="Pemrosesan Surat Izin">
         <p class="mb-4 text-sm text-neutral-600 dark:text-muted-foreground">
-            Unggah surat izin hasil pemeriksaan dokumen pengajuan.
-            Setelah tersimpan, surat izin dapat diakses dan diunduh
-            oleh EO pemilik event.
+            Unggah surat izin hasil pemeriksaan dokumen pengajuan. Setelah
+            tersimpan, surat izin dapat diakses dan diunduh oleh EO pemilik
+            event.
         </p>
 
         <form
@@ -114,10 +107,7 @@ async function unggahSuratIzin(): Promise<void> {
             @submit.prevent="unggahSuratIzin"
         >
             <div class="space-y-1">
-                <label
-                    for="nama_surat_izin"
-                    class="text-xs font-medium"
-                >
+                <label for="nama_surat_izin" class="text-xs font-medium">
                     Nama surat izin
                 </label>
 
@@ -137,10 +127,7 @@ async function unggahSuratIzin(): Promise<void> {
             </div>
 
             <div class="space-y-1">
-                <label
-                    for="file_surat_izin"
-                    class="text-xs font-medium"
-                >
+                <label for="file_surat_izin" class="text-xs font-medium">
                     Berkas surat izin
                 </label>
 
@@ -180,9 +167,7 @@ async function unggahSuratIzin(): Promise<void> {
         </form>
 
         <div class="mt-6 border-t pt-5">
-            <h3 class="font-semibold">
-                Surat izin yang telah dikirim
-            </h3>
+            <h3 class="font-semibold">Surat izin yang telah dikirim</h3>
 
             <ul
                 v-if="suratIzin.length > 0"
