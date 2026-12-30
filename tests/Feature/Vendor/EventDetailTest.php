@@ -5,7 +5,9 @@ namespace Tests\Feature\Vendor;
 use App\Models\DokumenEvent;
 use App\Models\Eo;
 use App\Models\Event;
+use App\Models\KeanggotaanEvent;
 use App\Models\KontakDaruratEvent;
+use App\Models\PermintaanKerjaSama;
 use App\Models\Timeline;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -355,5 +357,53 @@ class EventDetailTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page
                 ->where('menu.items.1.label', 'Event')
                 ->where('menu.items.1.href', '/vendor/events'));
+    }
+
+    public function test_penanda_punya_riwayat_bernilai_false_jika_vendor_tidak_terlibat(): void
+    {
+        $event = $this->buatEvent(Event::STATUS_DIPUBLIKASIKAN);
+        $vendor = $this->vendor();
+
+        $this->actingAs($vendor)
+            ->get(route('vendor.events.show', $event->event_id))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('vendor/events/Show')
+                ->where('event.punya_riwayat', false));
+    }
+
+    public function test_penanda_punya_riwayat_bernilai_true_jika_vendor_terlibat(): void
+    {
+        $event = $this->buatEvent(Event::STATUS_DIPUBLIKASIKAN);
+        $vendorAjakan = $this->vendor();
+        $vendorAnggota = $this->vendor();
+
+        PermintaanKerjaSama::create([
+            'event_id' => $event->event_id,
+            'stakeholder_akun_id' => $vendorAjakan->id,
+            'status' => PermintaanKerjaSama::STATUS_MENUNGGU,
+        ]);
+
+        KeanggotaanEvent::create([
+            'event_id' => $event->event_id,
+            'akun_id' => $vendorAnggota->id,
+            'status_keanggotaan' => KeanggotaanEvent::STATUS_DITERIMA,
+            'tanggal_bergabung' => now(),
+            'tanggal_respons' => now(),
+        ]);
+
+        $this->actingAs($vendorAjakan)
+            ->get(route('vendor.events.show', $event->event_id))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('vendor/events/Show')
+                ->where('event.punya_riwayat', true));
+
+        $this->actingAs($vendorAnggota)
+            ->get(route('vendor.events.show', $event->event_id))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('vendor/events/Show')
+                ->where('event.punya_riwayat', true));
     }
 }
